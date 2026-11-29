@@ -54,6 +54,10 @@ public sealed partial class MainViewModel
 
     private void InitMissions()
     {
+        // The "Next spawn" form edits _spawnDefaults when no pin is selected; subscribe it too so changing its
+        // Kind refreshes EditSpawnTypes (a selected pin gets this via SelectedSpawn). Without this the Type list
+        // stays on the previous kind's options in "Next spawn" mode.
+        _spawnDefaults.PropertyChanged += MissionObjectChanged;
         if (_profile.Prefabs.Count == 0)
         {
             var sample = new MissionPrefab { Name = "Rager patrol" };
@@ -131,8 +135,21 @@ public sealed partial class MainViewModel
 
     private void MissionObjectChanged(object? sender, PropertyChangedEventArgs e)
     {
-        if (e.PropertyName == nameof(MissionSpawn.Kind)) Raise(nameof(EditSpawnTypes));
+        if (e.PropertyName == nameof(MissionSpawn.Kind))
+        {
+            Raise(nameof(EditSpawnTypes));
+            if (sender is MissionSpawn s) SyncTypeToKind(s);
+        }
         MapChanged?.Invoke();
+    }
+
+    /// <summary>When the kind changes, drop a now-wrong type to that kind's default (or clear it), so the Type field tracks the Kind.</summary>
+    private void SyncTypeToKind(MissionSpawn s)
+    {
+        var types = TypesFor(s.Kind);
+        if (!string.IsNullOrEmpty(s.Type) && types.Contains(s.Type, StringComparer.OrdinalIgnoreCase)) return;
+        var preferred = GmDefaults.TryGetValue(s.Kind, out var d) ? d.Type : "";
+        s.Type = !string.IsNullOrEmpty(preferred) && types.Contains(preferred, StringComparer.OrdinalIgnoreCase) ? preferred : "";
     }
 
     public IReadOnlyList<string> EditSpawnTypes => TypesFor(EditSpawn.Kind);
