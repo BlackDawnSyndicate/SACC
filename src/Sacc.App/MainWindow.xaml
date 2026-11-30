@@ -871,11 +871,11 @@
                                 </StackPanel>
                                 </ScrollViewer>
                             </TabItem>
-                            <TabItem Header="Water">
+                            <TabItem Header="Water" Visibility="{Binding IsDevMode, Converter={StaticResource BoolToVisibility}}">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                     <StackPanel Margin="0,6,0,0">
                                         <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
-                                                   Text="The water drawn on the map, yours to reshape by hand. Edits save to your own copy; the traced original stays put."/>
+                                                   Text="Dev tool (SACC_DEV): reshape the water by hand and save it to the source data. Players get this water read-only."/>
                                         <CheckBox Content="Edit water by hand" IsChecked="{Binding MapWaterEditMode}" FontWeight="Bold" Margin="0,0,0,4"
                                                   ToolTip="Show editing handles on the selected shape and let the map's left button reshape water instead of panning. Forces the water layer visible."/>
                                         <WrapPanel Margin="0,0,0,4">

@@ -25,6 +25,10 @@ public sealed partial class MainViewModel
     private WaterOverlay? _waterBaseline;
     private const int WaterUndoCap = 40;
 
+    /// <summary>Dev-only: whether the hand-editable Water tab shows. Players get the finalized water read-only;
+    /// editing the source data is gated behind the SACC_DEV env var (<see cref="AppPaths.DevMode"/>).</summary>
+    public bool IsDevMode => AppPaths.DevMode;
+
     /// <summary>The editable water overlay (lazy: the bundled seed, or the user's edited copy if present).</summary>
     public WaterOverlay? WaterLayer
     {

@@ -10,6 +10,10 @@ public static class AppPaths
             ? dir
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SACC");
 
+    /// <summary>Dev tooling (set the SACC_DEV env var to any value) exposes authoring UI — e.g. the hand-editable
+    /// Water layer — that players don't see. The finalized data is bundled; editing it is a dev-only activity.</summary>
+    public static bool DevMode { get; } = Environment.GetEnvironmentVariable("SACC_DEV") is { Length: > 0 };
+
     public static string Profile => Path.Combine(Root, "profile.json");
     public static string Log => Path.Combine(Root, "sacc.log");
     /// <summary>Ground heights learned from GM spawn climbs; kept apart from the profile so it can be shared.</summary>
