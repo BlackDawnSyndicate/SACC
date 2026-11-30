@@ -324,6 +324,7 @@ public sealed partial class MapView : FrameworkElement
 
         DrawGrid(dc);
         DrawFeatures(dc);
+        DrawFishing(dc);
 
         // Markers: small enough not to bury the map when zoomed out.
         var r = Math.Clamp(2 + _zoom * 1.2, 3, 9);
@@ -1042,6 +1043,7 @@ public sealed partial class MapView : FrameworkElement
             if (_pressPlayer is { } pl && ReferenceEquals(PlayerNear(p), pl)) PlayerSelected?.Invoke(pl);
             else if (_pressVehicle is { } v && ReferenceEquals(VehicleNear(p), v)) VehicleSelected?.Invoke(v);
             else if (WorldAt(p) is { } w) Clicked?.Invoke(w, MarkerNear(p));
+            FishingClick(p);   // read-only: "what's biting here now" (no-op unless the fishing overlay is on)
         }
         _dragStart = null;
         _pressPlayer = null;

@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.22
+
+Added a Fishing map. On the Map tab's new Fishing panel, turn on "Show fishing map" and a time-of-day slider drives the whole island: drag it and the fish that are actually biting at that hour light up. Each of the 14 base-game species is listed with its water (sea or rivers and lakes), its size, and the hours it bites — all read from the game's own fishing data. Tick "Tint water" to shade the fresh water apart from the sea, and "Scatter fish" to sprinkle the biting species' icons over the water they live in. Click a lake, river or the sea to read off exactly what's biting there right now, or click a species to highlight its water. (Bait and the radioactive nuclear-plant water are coming in a later pass.)
+Changed the hand water-editing tools to be dev-only (set the SACC_DEV environment variable): the water now ships finalized and read-only, and the Fishing map draws on it.
+
 ## 0.8.21
 
 Changed the hand-editable Water layer to keep the sea from the game's own detection instead of an editable sea shape: the saltwater sea is drawn from the terrain (everything below sea level, the island and the Z archipelago) underneath your hand-drawn water, so the detected sea and your rivers and lakes read as one complete hydrology map. Edit your fresh water — rivers and lakes — and leave the sea to the detection.

@@ -166,6 +166,9 @@ public partial class MainWindow : Window
         MapCanvas.DrawModeEnded += _vm.OnWaterDrawEnded;
         MapCanvas.UndoRequested += _vm.UndoWater;
         MapCanvas.RedoRequested += _vm.RedoWater;
+        // Fishing map (read-only): legend selection highlights on the map; a water click says what's biting there.
+        _vm.FishSelectPush += f => MapCanvas.SelectedFish = f;
+        MapCanvas.FishWaterClicked += _vm.FishWaterPicked;
         _vm.WaterEditPush += PushWaterEdit;
         _vm.WaterSelectPush += f => MapCanvas.SelectedWater = f;
         PushWaterEdit();
@@ -223,6 +226,12 @@ public partial class MainWindow : Window
         v.ShowLocations = _vm.MapShowLocations;
         v.ShowWater = _vm.MapShowWater;
         v.WaterOverlay = _vm.WaterLayer;   // the editable overlay supersedes the mined water when present
+        v.ShowFishing = _vm.MapShowFishing;
+        v.FishSet = _vm.MapFishSpecies;
+        v.FishTint = _vm.FishTint;
+        v.FishScatter = _vm.FishScatter;
+        v.FishHour = _vm.FishHour;
+        v.SelectedFish = _vm.SelectedFishSpecies?.Model;
         v.Terrain = _vm.MapTerrainGrid;
         v.ShowTemperature = _vm.MapShowTemperature;   // only used if BaseLayers is empty (fallback)
         v.BaseLayers = BuildBaseLayers();             // stacked tile types + temperature; the minimap mirrors it too
