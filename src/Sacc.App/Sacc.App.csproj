@@ -49,6 +49,11 @@
     <Content Include="..\..\data\mapfeatures\NOTICE.txt" Link="data\mapfeatures\NOTICE.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
     </Content>
+    <!-- Fishing map species data (water type, size, per-hour activity), mined from the base game. Plain JSON, so
+         single-file publish embeds it fine; no ExcludeFromSingleFile needed. -->
+    <Content Include="..\..\data\fish\*.json" Link="data\fish\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
   </ItemGroup>
 
 </Project>

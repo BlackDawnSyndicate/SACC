@@ -65,6 +65,12 @@ public static class AppPaths
     /// <summary>The metadata SACC actually uses: your own if present, else the bundled one. The returned path may not exist.</summary>
     public static string ActiveItemMeta => File.Exists(UserItemMeta) ? UserItemMeta : BundledItemMeta;
 
+    /// <summary>The fishing map's species data (water type, size, hourly activity), mined from the base game; your copy overrides the bundled one.</summary>
+    public static string UserFishData => Path.Combine(Root, "fish.json");
+    public static string BundledFishData => Path.Combine(AppContext.BaseDirectory, "data", "fish", "fish.json");
+    /// <summary>The fish data SACC actually uses: your own if present, else the bundled one. The returned path may not exist.</summary>
+    public static string ActiveFishData => File.Exists(UserFishData) ? UserFishData : BundledFishData;
+
     /// <summary>SCUM's client log, where #ListItems output ends up.</summary>
     public static string ScumClientLog =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SCUM", "Saved", "Logs", "SCUM.log");
