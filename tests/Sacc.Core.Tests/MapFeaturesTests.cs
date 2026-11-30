@@ -75,6 +75,83 @@ public class MapFeaturesTests
     }
 
     [Fact]
+    public void ReadsWaterBodies()
+    {
+        var f = Parse("""
+            {
+              "version": 1,
+              "waterBodies": [
+                { "kind": "river", "name": "River_01", "points": [[0,0],[500,100],[900,400]] },
+                { "kind": "ocean", "name": "Ocean_1", "points": [[0,0],[1000,0],[1000,1000],[0,1000]] }
+              ]
+            }
+            """);
+        Assert.Equal(2, f.WaterBodies.Count);
+        var river = f.WaterBodies[0];
+        Assert.Equal("river", river.Kind);
+        Assert.Equal(3, river.Points.Count);
+        Assert.False(river.IsClosed);
+        Assert.False(river.IsSaltwater);
+        var ocean = f.WaterBodies[1];
+        Assert.True(ocean.IsClosed);
+        Assert.True(ocean.IsSaltwater);
+        Assert.Equal((1000.0, 1000.0, 0.0), ocean.Points[2]);
+    }
+
+    [Theory]
+    [InlineData("river", false, false, false)]
+    [InlineData("lake", true, false, false)]
+    [InlineData("ocean", true, true, false)]
+    [InlineData("island", true, false, true)]
+    public void WaterKindFlags(string kind, bool closed, bool salt, bool land)
+    {
+        var w = new WaterBody(kind, "x", new[] { (0.0, 0.0, 0.0), (1.0, 1.0, 0.0) });
+        Assert.Equal(closed, w.IsClosed);
+        Assert.Equal(salt, w.IsSaltwater);
+        Assert.Equal(land, w.IsLand);
+    }
+
+    [Fact]
+    public void DropsWaterBodiesWithFewerThanTwoPoints()
+    {
+        var f = Parse("""{ "version": 1, "waterBodies": [ { "kind": "lake", "points": [[0,0]] } ] }""");
+        Assert.Empty(f.WaterBodies);
+    }
+
+    [Fact]
+    public void ReadsRiverWidth()
+    {
+        var f = Parse("""
+            {
+              "version": 1,
+              "waterBodies": [
+                { "kind": "river", "name": "River_01", "points": [[0,0],[500,100]], "width": 730 },
+                { "kind": "lake", "name": "Lake_1", "points": [[0,0],[10,0],[10,10]] }
+              ]
+            }
+            """);
+        Assert.Equal(730, f.WaterBodies[0].Width);
+        Assert.Equal(0, f.WaterBodies[1].Width);   // absent width defaults to 0 (lakes carry an outline, not a width)
+    }
+
+    [Fact]
+    public void ReadsRiverFilledFlag()
+    {
+        var f = Parse("""
+            {
+              "version": 1,
+              "waterBodies": [
+                { "kind": "river", "name": "Filled", "points": [[0,0],[10,0],[10,10]], "filled": true },
+                { "kind": "river", "name": "Centreline", "points": [[0,0],[500,100]], "width": 730 }
+              ]
+            }
+            """);
+        Assert.True(f.WaterBodies[0].Filled);    // a valley-filled river carries a closed outline to fill
+        Assert.False(f.WaterBodies[0].IsClosed); // still a river kind, so it draws through the river path, not the lake path
+        Assert.False(f.WaterBodies[1].Filled);   // absent flag defaults to false (stroke the centreline)
+    }
+
+    [Fact]
     public void MissingArraysBecomeEmpty()
     {
         var f = Parse("""{ "version": 1 }""");
@@ -82,6 +159,7 @@ public class MapFeaturesTests
         Assert.Empty(f.ThreatZones);
         Assert.Empty(f.Locations);
         Assert.Empty(f.PatrolPaths);
+        Assert.Empty(f.WaterBodies);
     }
 
     [Fact]

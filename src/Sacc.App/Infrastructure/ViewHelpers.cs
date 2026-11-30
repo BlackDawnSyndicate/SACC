@@ -57,6 +57,7 @@ public sealed class SectorConverter : IValueConverter
     public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => value switch
     {
         PlayerRecord { Location: { } l } => Sacc.Core.SectorGrid.Island.KeypadName(l.X, l.Y),
+        VehicleRecord v => Sacc.Core.SectorGrid.Island.KeypadName(v.Location.X, v.Location.Y),
         Bookmark b => Sacc.Core.SectorGrid.Island.KeypadName(b.X, b.Y),
         _ => "",
     };
@@ -100,5 +101,31 @@ public sealed class InverseBoolToVisibilityConverter : IValueConverter
         value is true ? Visibility.Collapsed : Visibility.Visible;
 
     public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>Whether a kit folder group is expanded (not collapsed), for the kit list's group Expanders. The lookup is
+/// wired to the view model so the collapsed state survives the list's refreshes.</summary>
+public sealed class KitFolderExpandedConverter : IValueConverter
+{
+    /// <summary>Set by the view model: given a group name, is that folder expanded? Default: everything expanded.</summary>
+    public static Func<object?, bool> IsExpanded { get; set; } = _ => true;
+
+    public object Convert(object value, Type targetType, object parameter, CultureInfo culture) => IsExpanded(value);
+
+    public object ConvertBack(object value, Type targetType, object parameter, CultureInfo culture) =>
+        throw new NotSupportedException();
+}
+
+/// <summary>True when the first value (a code) contains the second (the add-item text), case-insensitively and
+/// only while that text is non-empty. Drives the "this row matches what you're typing" highlight on kit rows.</summary>
+public sealed class TextContainsConverter : IMultiValueConverter
+{
+    public object Convert(object[] values, Type targetType, object parameter, CultureInfo culture) =>
+        values.Length == 2 && values[0] is string code
+        && values[1] is string term && term.Trim() is { Length: > 0 } t
+        && code.Contains(t, StringComparison.OrdinalIgnoreCase);
+
+    public object[] ConvertBack(object value, Type[] targetTypes, object parameter, CultureInfo culture) =>
         throw new NotSupportedException();
 }

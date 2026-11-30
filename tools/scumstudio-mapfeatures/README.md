@@ -43,10 +43,20 @@ Little-endian is irrelevant — it is JSON, version 1. The reader is `MapFeature
 {
   "version": 1,
   "huntingAreas": [ { "x": cm, "y": cm, "r": cm, "biome": "BD_Village" } ],
-  "threatZones":  [ { "x": cm, "y": cm, "rx": cm, "ry": cm, "yaw": deg, "settings": "MTZ_Settlement_Large" } ]
+  "threatZones":  [ { "x": cm, "y": cm, "rx": cm, "ry": cm, "yaw": deg, "settings": "MTZ_Settlement_Large" } ],
+  "locations":    [ { "x": cm, "y": cm, "name": "Samobor" } ],
+  "patrolPaths":  [ { "points": [ [cm, cm], … ] } ],
+  "waterBodies":  [ { "kind": "river|lake|ocean|island", "name": "…", "points": [ [cm, cm], … ] } ]
 }
 ```
 
 All coordinates are UE world centimetres — the same X/Y that `#Location` uses — so SACC draws them with no projection.
 Hunting areas are circles (centre + radius); threat zones are ellipses (centre + semi-axes + yaw). The zone tier comes
 from the `settings` prefix: `HTZ_` = High, `MTZ_` = Medium, `LTZ_` = Low.
+
+Water bodies come from the island's `ConZWaterSpline*` actors in the `WaterSplines` sublevel. Lakes, the ocean and the
+islands within the water carry their outline on the actor's `SplineComponent` (read from `SplineCurves`), so they are
+closed loops; rivers have no such curve and are traced instead from the chain of `SplineMeshComponent` bank segments, so
+they are open polylines. `kind` is the `ConZWaterSpline*` suffix (`river`/`lake`/`ocean`/`island`). This is the first of
+the layers we mine ourselves to replace the unsupported third-party map overlays; the reader now exposes spline control
+points (`ComponentRecord.SplinePoints`), reusable for any authored spline (paths, outlines) in future layers.

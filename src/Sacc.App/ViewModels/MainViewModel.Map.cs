@@ -301,6 +301,14 @@ public sealed partial class MainViewModel
         set { if (value == Settings.MapShowLocations) return; Settings.MapShowLocations = value; Raise(); Save(); MapChanged?.Invoke(); }
     }
 
+    public string MapWaterLabel => MapFeatures is { } f ? $"Water bodies ({f.WaterBodies.Count})" : "Water bodies";
+
+    public bool MapShowWater
+    {
+        get => Settings.MapShowWater;
+        set { if (value == Settings.MapShowWater) return; Settings.MapShowWater = value; Raise(); Save(); MapChanged?.Invoke(); }
+    }
+
     /// <summary>The loaded terrain height grid, for the map's temperature overlay (same grid the GM spawn uses).</summary>
     public GroundGrid? MapTerrainGrid => Terrain;
 

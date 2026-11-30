@@ -25,6 +25,7 @@ SACC's own additions:
 
 | Feature | Notes |
 |---|---|
+| ⚙️ **Water bodies** (rivers, lakes, the ocean, islands within water) | Mined from the island's `ConZWaterSpline*` actors by our `asset map-features` tool (spline outlines / bank segments), bundled in `data/mapfeatures/map-features.json`. Base-game geometry, our own extraction — **not** scum-map's hunting/water SVGs. Added SACC 0.8.0. The first layer in the plan to retire the unsupported the map operator overlays in favour of self-mined data. |
 | ⚙️ **Keypad sub-grid** (3×3 per sector, numbered like a numeric keypad: 7-8-9 on top, e.g. "B27") | A generic convention applied to the base-game sectors. |
 | ⚙️ **Whole-map 15×15 cell names** (A0 at top-left) | Grid arithmetic. |
 | ⚙️ **World ↔ map coordinate conversion** | Our own measurement, checked against scum-map's Copy TP output, the old tool's sector labels, and player positions. |

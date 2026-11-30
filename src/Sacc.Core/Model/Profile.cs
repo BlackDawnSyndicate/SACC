@@ -43,6 +43,10 @@ public sealed class Settings
     public bool MissionIgnoreMe { get; set; } = true;
     public bool DryRun { get; set; } = true;
     public bool ConfirmDangerous { get; set; } = true;
+    /// <summary>Kits tab: save all kits automatically 10 minutes after the last change (with a 60-second warning).</summary>
+    public bool KitAutosave { get; set; } = true;
+    /// <summary>Set by "Don't show this again" on the Vehicles tab's "destroy this vehicle?" (Health → 0) prompt.</summary>
+    public bool SuppressDestroyVehiclePrompt { get; set; }
     public bool AlwaysOnTop { get; set; }
     /// <summary>Your own SteamID64, used as the default target for self-commands.</summary>
     public string MySteamId { get; set; } = "";
@@ -110,6 +114,8 @@ public sealed class Settings
     public bool MapShowPatrolPaths { get; set; }
     /// <summary>Map tab: draw the island's location names (from the bundled map-features), off by default.</summary>
     public bool MapShowLocations { get; set; }
+    /// <summary>Map tab: draw the island's water bodies — rivers, lakes, the ocean (from the bundled map-features), off by default.</summary>
+    public bool MapShowWater { get; set; }
     /// <summary>Map tab: draw the altitude-based average-temperature heatmap (needs the terrain grid), off by default.</summary>
     public bool MapShowTemperature { get; set; }
     /// <summary>Map tab: the base-map layer stack (tile types + temperature), top-to-bottom, with per-layer
@@ -168,6 +174,23 @@ public sealed class VehicleRecord
     public Vec3 Location { get; set; }
     /// <summary>The owner's SteamID64 ("STEAMID:…" in #ListSpawnedVehicles); empty for unowned vehicles.</summary>
     public string OwnerSteamId { get; set; } = "";
+
+    /// <summary>The blueprint code without its "BPC_"/"BP_" prefix, for display (e.g. "Kinglet_Duster").</summary>
+    [JsonIgnore]
+    public string Name
+    {
+        get
+        {
+            var c = Code;
+            if (c.StartsWith("BPC_", StringComparison.OrdinalIgnoreCase)) c = c[4..];
+            else if (c.StartsWith("BP_", StringComparison.OrdinalIgnoreCase)) c = c[3..];
+            return c.Length == 0 ? "Vehicle" : c;
+        }
+    }
+
+    /// <summary>Name plus the in-game ID when there is one, e.g. "Kinglet_Duster #36045890".</summary>
+    [JsonIgnore]
+    public string Display => Id.Length > 0 ? $"{Name} #{Id}" : Name;
 }
 
 /// <summary>A base flag from #ListFlags.</summary>
@@ -297,6 +320,45 @@ public sealed class Kit
             ExtraCommands = ExtraCommands.ToList(),
             FillMagazines = FillMagazines,
         };
+    }
+
+    /// <summary>
+    /// A faithful deep copy (same name, folder and source), for snapshotting a kit's last-saved
+    /// state so in-progress edits can be saved deliberately or discarded. Unlike <see cref="Clone"/>,
+    /// nothing is renamed and the Source is kept.
+    /// </summary>
+    public Kit Snapshot() => new()
+    {
+        Name = Name,
+        Group = Group,
+        Description = Description,
+        Items = Items.Select(i => new KitItem
+        {
+            Code = i.Code, Amount = i.Amount, StackCount = i.StackCount, StackFull = i.StackFull, SahId = i.SahId,
+        }).ToList(),
+        ExtraCommands = ExtraCommands.ToList(),
+        FillMagazines = FillMagazines,
+        Source = Source,
+        SourceDate = SourceDate,
+    };
+
+    /// <summary>
+    /// Restore this kit's editable state from a <see cref="Snapshot"/>, keeping this instance's
+    /// identity so anything bound to it updates in place.
+    /// </summary>
+    public void RestoreFrom(Kit snapshot)
+    {
+        Name = snapshot.Name;
+        Group = snapshot.Group;
+        Description = snapshot.Description;
+        Items = snapshot.Items.Select(i => new KitItem
+        {
+            Code = i.Code, Amount = i.Amount, StackCount = i.StackCount, StackFull = i.StackFull, SahId = i.SahId,
+        }).ToList();
+        ExtraCommands = snapshot.ExtraCommands.ToList();
+        FillMagazines = snapshot.FillMagazines;
+        Source = snapshot.Source;
+        SourceDate = snapshot.SourceDate;
     }
 }
 

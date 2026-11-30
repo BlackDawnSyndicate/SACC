@@ -20,12 +20,13 @@ public sealed partial class MainViewModel
         get => _selectedKit;
         set
         {
+            // No leave prompt any more: kit edits are global and autosaved (or saved with "Save all kits").
             if (!Set(ref _selectedKit, value)) return;
             Raise(nameof(SelectedKitItems));
             Raise(nameof(SelectedKitFolder));
             Raise(nameof(ContainerToKitLabel));
             SelectedKitItem = null;
-            ApplyKitItemFilter();   // carry the add-item filter onto the newly selected kit's grid
+            ApplyKitItemHighlight();   // carry the add-item highlight onto the newly selected kit's grid
             CommandManager.InvalidateRequerySuggested();
         }
     }
@@ -49,6 +50,34 @@ public sealed partial class MainViewModel
     public ICommand DeleteKitCommand { get; private set; } = null!;
     public ICommand DeleteKitGroupCommand { get; private set; } = null!;
 
+    /// <summary>
+    /// Set by the view to refresh the kit list while keeping its scroll position. Editing a kit re-sorts the list, which
+    /// otherwise jumps the view to the top; this lets items shuffle underneath while what you're looking at stays put.
+    /// Falls back to a plain refresh before the view wires it.
+    /// </summary>
+    public Action? KitListRefresh { get; set; }
+
+    /// <summary>Refresh the kit list, keeping the scroll position (see <see cref="KitListRefresh"/>).</summary>
+    private void RefreshKitsView()
+    {
+        if (KitListRefresh is { } refresh) refresh();
+        else KitsView.Refresh();
+    }
+
+    // ---- collapsed folder groups in the kit list (kept here so the state survives the list's refreshes).
+    private readonly HashSet<string> _collapsedKitFolders = new(StringComparer.OrdinalIgnoreCase);
+
+    /// <summary>True when the kit folder <paramref name="folder"/> is collapsed in the list.</summary>
+    public bool IsKitFolderCollapsed(string? folder) => folder is not null && _collapsedKitFolders.Contains(folder);
+
+    /// <summary>Remember whether a kit folder group is collapsed, so it stays that way as the list re-sorts.</summary>
+    public void SetKitFolderCollapsed(string? folder, bool collapsed)
+    {
+        if (folder is null) return;
+        if (collapsed) _collapsedKitFolders.Add(folder);
+        else _collapsedKitFolders.Remove(folder);
+    }
+
     private void InitKits()
     {
         Kits = new(_profile.Kits);
@@ -64,6 +93,7 @@ public sealed partial class MainViewModel
         KitToMacroCommand = new RelayCommand(KitToMacro, () => SelectedKit != null);
         CloneKitCommand = new RelayCommand(() =>
         {
+            if (!FlushKitEditsForNavigation()) return;   // settle the current kit's edits before leaving it
             var copy = SelectedKit!.Clone(Kits.Select(k => k.Name));
             Kits.Add(copy);
             SelectedKit = copy;
@@ -72,13 +102,14 @@ public sealed partial class MainViewModel
         }, () => SelectedKit != null);
         DeleteKitCommand = new RelayCommand(() =>
         {
-            if (SelectedKit != null && _confirm($"Delete kit '{SelectedKit.Label}'?")) { Kits.Remove(SelectedKit); Save(); }
+            if (SelectedKit != null && _confirm($"Delete kit '{SelectedKit.Label}'?")) { ClearKitDirty(); Kits.Remove(SelectedKit); Save(); }
         }, () => SelectedKit != null);
         DeleteKitGroupCommand = new RelayCommand(() =>
         {
             var group = SelectedKit!.Group;
             var doomed = Kits.Where(k => k.Group == group).ToList();
             if (!_confirm($"Delete all {doomed.Count} kit(s) in '{(group.Length == 0 ? "(no folder)" : group)}'?")) return;
+            ClearKitDirty();
             foreach (var k in doomed) Kits.Remove(k);
             Save();
         }, () => SelectedKit != null);
@@ -150,8 +181,8 @@ public sealed partial class MainViewModel
         // Drop rows the user added but left without a code (imported rows keep their SAH id to resolve later).
         if (SelectedKit?.Items.RemoveAll(i => string.IsNullOrWhiteSpace(i.Code) && i.SahId == null) > 0)
             Raise(nameof(SelectedKitItems));
-        KitsView.Refresh();
-        Save();
+        RefreshKitsView();   // keep the kit list's scroll position
+        MarkKitDirty();
     }
 
     private void ResolveKits()
@@ -160,6 +191,7 @@ public sealed partial class MainViewModel
         RefreshKitItems();
         Status = $"Resolved {n} item(s); {Kits.Sum(k => k.UnresolvedCount)} still unresolved.";
         Save();
+        MarkKitsSaved();   // resolve writes to disk, so the kits are clean
     }
 
     private List<string>? KitLines(Kit kit, out int skipped)

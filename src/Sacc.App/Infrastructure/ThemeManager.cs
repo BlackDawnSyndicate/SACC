@@ -51,6 +51,10 @@ public static class ThemeManager
         Set(res, "TextBrush", theme.Text);
         Set(res, "FieldBrush", theme.Field);
         Set(res, "BorderBrush", theme.Border);
+
+        // A translucent tint of the accent, for highlighting kit rows that match the add-item text.
+        var accent = (Color)ColorConverter.ConvertFromString(theme.Accent);
+        res["MatchHighlightBrush"] = new SolidColorBrush(Color.FromArgb(0x3C, accent.R, accent.G, accent.B));
     }
 
     // Replace the resource (not mutate): resources can resolve frozen, and DynamicResource consumers update on replace.

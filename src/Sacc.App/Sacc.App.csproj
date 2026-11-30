@@ -12,7 +12,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>SACC</AssemblyName>
     <RootNamespace>Sacc.App</RootNamespace>
-    <Version>0.7.3</Version>
+    <Version>0.8.21</Version>
     <Product>SACC - SCUM Admin Command Console</Product>
     <Authors>Lurid Phoenix and Maddog Murphy</Authors>
     <Description>Clean-room admin command console for SCUM servers.</Description>
@@ -38,6 +38,13 @@
     <!-- Bundled island map overlays (threat zones, hunting areas); the glob matches nothing until one is generated. -->
     <Content Include="..\..\data\mapfeatures\*.json" Link="data\mapfeatures\%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+    <!-- The editable water overlay seed (GeoJSON), traced from the base-game map; the user's edited copy in the data
+         folder overrides it. ExcludeFromSingleFile keeps it a loose file next to the exe (so AppPaths.BundledWaterOverlay
+         finds it); the single-file publisher otherwise embeds this unknown extension into SACC.exe (as with .scgh). -->
+    <Content Include="..\..\data\mapfeatures\*.geojson" Link="data\mapfeatures\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
     </Content>
     <Content Include="..\..\data\mapfeatures\NOTICE.txt" Link="data\mapfeatures\NOTICE.txt">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>

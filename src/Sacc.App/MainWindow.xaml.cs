@@ -20,8 +20,13 @@ public partial class MainWindow : Window
         InitializeComponent();
         _vm = new MainViewModel(
             confirm: msg => MessageBox.Show(this, msg, "SACC", MessageBoxButton.YesNo, MessageBoxImage.Warning) == MessageBoxResult.Yes,
-            ownWindow: () => new WindowInteropHelper(this).Handle);
+            confirmSave: AskSaveKit,
+            ownWindow: () => new WindowInteropHelper(this).Handle,
+            confirmDontShowAgain: msg => ConfirmDialog.Ask(this, msg));
         DataContext = _vm;
+        _vm.KitListRefresh = RefreshKitListKeepingScroll;
+        _vm.AutosaveConfirm = () => AutosaveDialog.Ask(this);
+        Infrastructure.KitFolderExpandedConverter.IsExpanded = name => !_vm.IsKitFolderCollapsed(name as string ?? "");
         ThemeManager.Apply(_vm.Theme);
         WireMap();
         WireMinimap();
@@ -29,6 +34,7 @@ public partial class MainWindow : Window
 
     // ---- position minimap: watch the clipboard for SCUM's Ctrl+C coordinates and show them on an overlay map.
 
+    private bool _restoringKitsTab;
     private ClipboardMonitor? _clipboard;
     private MinimapWindow? _minimap;
     private Vec3? _lastPos;
@@ -136,6 +142,7 @@ public partial class MainWindow : Window
         MapCanvas.ContextRequested += _vm.MapPointPicked;
         MapCanvas.PlayerSelected += p => _vm.SelectPlayerFromMap(p);
         MapCanvas.PlayerActivated += p => { _vm.SelectPlayerFromMap(p); OpenPlayerDetails(); };
+        MapCanvas.VehicleSelected += v => _vm.SelectVehicleFromMap(v);
         _vm.MapChanged += SyncMap;
         _vm.MapGoRequested += (world, zoom) => MapCanvas.CenterOn(world.X, world.Y, zoom);
         // One selected player, highlighted on every map; a list/UI selection of an online player recentres.
@@ -145,6 +152,23 @@ public partial class MainWindow : Window
             if (_minimap != null) _minimap.Map.SelectedPlayer = _vm.SelectedPlayer;
         };
         _vm.CenterOnPlayerRequested += p => { if (p.Location is { } l) MapCanvas.CenterOn(l.X, l.Y); };
+        // One selected vehicle, highlighted on every map; "Show on map" recentres on it.
+        _vm.SelectedVehicleChanged += () =>
+        {
+            MapCanvas.SelectedVehicle = _vm.SelectedVehicle;
+            if (_minimap != null) _minimap.Map.SelectedVehicle = _vm.SelectedVehicle;
+        };
+        _vm.CenterOnVehicleRequested += v => MapCanvas.CenterOn(v.Location.X, v.Location.Y);
+
+        // Editable water: the VM pushes edit/draw/overlay state onto the canvas; the canvas reports edits back.
+        MapCanvas.WaterEdited += _vm.WaterEdited;
+        MapCanvas.WaterSelectionChanged += _vm.WaterSelectedFromMap;
+        MapCanvas.DrawModeEnded += _vm.OnWaterDrawEnded;
+        MapCanvas.UndoRequested += _vm.UndoWater;
+        MapCanvas.RedoRequested += _vm.RedoWater;
+        _vm.WaterEditPush += PushWaterEdit;
+        _vm.WaterSelectPush += f => MapCanvas.SelectedWater = f;
+        PushWaterEdit();
 
         MissionCanvas.Data = _vm.MapDataService;
         MissionCanvas.Players = _vm.Players;
@@ -155,7 +179,20 @@ public partial class MainWindow : Window
         tabs.SelectionChanged += async (_, e) =>
         {
             // SelectionChanged bubbles up from lists inside tabs too; only react to the tab strip itself.
-            if (e.OriginalSource == tabs && (tabs.SelectedItem == MapTab || tabs.SelectedItem == MissionTab))
+            if (e.OriginalSource != tabs) return;
+
+            // Leaving the Kits tab with unsaved kit edits: ask first; Cancel keeps you on the tab.
+            if (!_restoringKitsTab && e.RemovedItems.Contains(KitsTab) && _vm.KitEditorDirty)
+            {
+                if (!_vm.FlushKitEditsForNavigation())
+                {
+                    _restoringKitsTab = true;
+                    try { tabs.SelectedItem = KitsTab; } finally { _restoringKitsTab = false; }
+                    return;
+                }
+            }
+
+            if (tabs.SelectedItem == MapTab || tabs.SelectedItem == MissionTab)
             {
                 await _vm.EnsureMapLoadedAsync();
                 // After layout: framing needs the map's size.
@@ -184,11 +221,22 @@ public partial class MainWindow : Window
         v.ShowHuntingAreas = _vm.MapShowHuntingAreas;
         v.ShowPatrolPaths = _vm.MapShowPatrolPaths;
         v.ShowLocations = _vm.MapShowLocations;
+        v.ShowWater = _vm.MapShowWater;
+        v.WaterOverlay = _vm.WaterLayer;   // the editable overlay supersedes the mined water when present
         v.Terrain = _vm.MapTerrainGrid;
         v.ShowTemperature = _vm.MapShowTemperature;   // only used if BaseLayers is empty (fallback)
         v.BaseLayers = BuildBaseLayers();             // stacked tile types + temperature; the minimap mirrors it too
         v.GridStyle = _vm.MapGrid;
         v.SelectedPlayer = _vm.SelectedPlayer;
+        v.SelectedVehicle = _vm.SelectedVehicle;
+    }
+
+    /// <summary>Push the water editor's state (overlay, edit mode, draw mode) onto the main map canvas.</summary>
+    private void PushWaterEdit()
+    {
+        MapCanvas.WaterOverlay = _vm.WaterLayer;
+        MapCanvas.WaterEditMode = _vm.MapWaterEditMode;
+        MapCanvas.DrawMode = _vm.MapWaterDrawMode;
     }
 
     // ---- player pop-outs: a single reused details window and the full-table database window.
@@ -227,6 +275,12 @@ public partial class MainWindow : Window
 
     // Right-click selects the row before its context menu opens, so "Show last location" acts on it.
     private void PlayerRow_RightButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (sender is DataGridRow row) row.IsSelected = true;
+    }
+
+    // Same, for the Vehicles bar: right-click selects the row so "Show on map" acts on it.
+    private void VehicleRow_RightButtonDown(object sender, MouseButtonEventArgs e)
     {
         if (sender is DataGridRow row) row.IsSelected = true;
     }
@@ -274,6 +328,8 @@ public partial class MainWindow : Window
 
     protected override void OnClosing(CancelEventArgs e)
     {
+        // Save unsaved kit edits on exit so nothing is lost (the model is autosave now, no leave prompt).
+        if (_vm.KitEditorDirty) _vm.SaveAllKits();
         if (_minimap != null)
         {
             _vm.Settings.MinimapLeft = _minimap.Left;
@@ -371,15 +427,256 @@ public partial class MainWindow : Window
         box.CaretIndex = box.Text.Length;
     }
 
-    private void KitOption_Click(object sender, RoutedEventArgs e) => _vm.Save();
+    private void KitOption_Click(object sender, RoutedEventArgs e) => _vm.MarkKitDirty();
+
+    private bool _suppressKitScroll;
+
+    // Remember a kit folder group's collapsed state so it survives the list's refreshes.
+    private void KitFolder_Expanded(object sender, RoutedEventArgs e) => UpdateKitFolderCollapsed(sender, false);
+    private void KitFolder_Collapsed(object sender, RoutedEventArgs e) => UpdateKitFolderCollapsed(sender, true);
+
+    private void UpdateKitFolderCollapsed(object sender, bool collapsed)
+    {
+        if ((sender as FrameworkElement)?.DataContext is System.Windows.Data.CollectionViewGroup group)
+        {
+            _vm.SetKitFolderCollapsed(group.Name as string ?? "", collapsed);
+        }
+    }
 
     private void KitList_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
+        // During a scroll-preserving refresh, don't scroll the selected kit into view — that would nudge the view.
+        if (_suppressKitScroll) return;
         if (KitList.SelectedItem != null) KitList.ScrollIntoView(KitList.SelectedItem);
     }
 
-    // Kit name edits: refresh the list label and save.
-    private void KitDetail_LostFocus(object sender, RoutedEventArgs e) => _vm.KitItemsChanged();
+    // Refresh the kit list (to re-sort/re-group after an edit) without the view jumping: remember the scroll offset,
+    // refresh, force the re-layout now and restore the offset, then re-assert it after any late layout, keeping
+    // SelectionChanged from re-scrolling meanwhile. (The kit list is non-virtualized so its height stays constant,
+    // which is what lets the restore actually hold.)
+    private void RefreshKitListKeepingScroll()
+    {
+        var scroll = FindScrollViewer(KitList);
+        if (scroll is null) { _vm.KitsView.Refresh(); return; }
+
+        var offset = scroll.VerticalOffset;
+        _suppressKitScroll = true;
+        _vm.KitsView.Refresh();
+        KitList.UpdateLayout();                    // settle the re-measure now so the offset maps correctly
+        scroll.ScrollToVerticalOffset(offset);
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            scroll.ScrollToVerticalOffset(offset); // catch anything that nudged it after this pass
+            _suppressKitScroll = false;
+        }), System.Windows.Threading.DispatcherPriority.Background);
+    }
+
+    // ---- drag kit items from the open kit onto another kit in the list, to move them there.
+    private Point _kitDragStart;
+    private List<KitItem>? _kitDragItems;
+    // When a press lands on an already-multi-selected row we suppress the grid's mouse-down (which would collapse the
+    // selection to that one row); if the gesture turns out to be a plain click, not a drag, we collapse to it on mouse-up.
+    private KitItem? _kitDragPendingRow;
+
+    private void KitItemsGrid_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _kitDragStart = e.GetPosition(null);
+        _kitDragItems = null;
+        _kitDragPendingRow = null;
+        // Let Ctrl/Shift clicks build the multi-selection — don't arm a drag that a stray move would hijack.
+        if ((Keyboard.Modifiers & (ModifierKeys.Control | ModifierKeys.Shift)) != 0) return;
+        // Preview runs before the grid updates selection, so SelectedItems is still the multi-selection the drag means.
+        if (RowItemUnder(e.OriginalSource as DependencyObject) is not { } clicked) return;
+        var selected = KitItemsGrid.SelectedItems.Cast<KitItem>().ToList();
+        if (selected.Count > 1 && selected.Contains(clicked))
+        {
+            // Dragging an existing batch: keep the whole selection, and stop the grid from collapsing it on mouse-down.
+            _kitDragItems = selected;
+            _kitDragPendingRow = clicked;
+            e.Handled = true;
+        }
+        else
+        {
+            // A single row (or one outside the selection): let the grid select/edit as usual; still allow dragging it.
+            _kitDragItems = [clicked];
+        }
+    }
+
+    private void KitItemsGrid_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || _kitDragItems is not { Count: > 0 } items) return;
+        var p = e.GetPosition(null);
+        if (Math.Abs(p.X - _kitDragStart.X) < SystemParameters.MinimumHorizontalDragDistance
+            && Math.Abs(p.Y - _kitDragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        _kitDragItems = null;
+        _kitDragPendingRow = null;   // it's a drag, not a click — don't collapse the selection on mouse-up
+        // Commit any in-progress cell edit first: a view Refresh during the move throws "not allowed during EditItem".
+        try { KitItemsGrid.CommitEdit(DataGridEditingUnit.Row, true); } catch { /* nothing to commit */ }
+        // WPF raises no wheel events during a drag, and the OLE drag loop doesn't surface them to WPF's dispatcher, so
+        // install a low-level mouse hook for the duration to let the wheel scroll the kit list (reaching off-screen kits).
+        InstallDragWheelHook();
+        try
+        {
+            DragDrop.DoDragDrop(KitItemsGrid, new DataObject(typeof(List<KitItem>), items), DragDropEffects.Move | DragDropEffects.Copy);
+        }
+        finally
+        {
+            RemoveDragWheelHook();
+        }
+    }
+
+    // ---- low-level mouse-wheel hook, active only during a kit-item drag, to scroll the kit list under the cursor.
+    private const int WH_MOUSE_LL = 14;
+    private const int WM_MOUSEWHEEL = 0x020A;
+    private IntPtr _dragWheelHook = IntPtr.Zero;
+    private LowLevelMouseProc? _dragWheelProc;
+
+    private delegate IntPtr LowLevelMouseProc(int nCode, IntPtr wParam, IntPtr lParam);
+
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential)]
+    private struct MsllHookStruct { public int X; public int Y; public uint MouseData; public uint Flags; public uint Time; public IntPtr ExtraInfo; }
+
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+    private static extern IntPtr SetWindowsHookExW(int idHook, LowLevelMouseProc lpfn, IntPtr hMod, uint dwThreadId);
+    [System.Runtime.InteropServices.DllImport("user32.dll", SetLastError = true)]
+    private static extern bool UnhookWindowsHookEx(IntPtr hhk);
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern IntPtr CallNextHookEx(IntPtr hhk, int nCode, IntPtr wParam, IntPtr lParam);
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    private static extern IntPtr GetModuleHandleW(string? lpModuleName);
+
+    private void InstallDragWheelHook()
+    {
+        _dragWheelProc = DragWheelHookCallback;   // keep the delegate alive for the hook's lifetime
+        _dragWheelHook = SetWindowsHookExW(WH_MOUSE_LL, _dragWheelProc, GetModuleHandleW(null), 0);
+    }
+
+    private void RemoveDragWheelHook()
+    {
+        if (_dragWheelHook != IntPtr.Zero) { UnhookWindowsHookEx(_dragWheelHook); _dragWheelHook = IntPtr.Zero; }
+        _dragWheelProc = null;
+    }
+
+    private IntPtr DragWheelHookCallback(int nCode, IntPtr wParam, IntPtr lParam)
+    {
+        if (nCode >= 0 && (int)wParam == WM_MOUSEWHEEL)
+        {
+            var data = System.Runtime.InteropServices.Marshal.PtrToStructure<MsllHookStruct>(lParam);
+            var delta = (short)((data.MouseData >> 16) & 0xFFFF);
+            if (delta != 0)
+            {
+                try
+                {
+                    var local = KitList.PointFromScreen(new Point(data.X, data.Y));
+                    if (local.X >= 0 && local.Y >= 0 && local.X <= KitList.ActualWidth && local.Y <= KitList.ActualHeight
+                        && FindScrollViewer(KitList) is { } scroll)
+                    {
+                        for (var i = 0; i < 3; i++) { if (delta > 0) scroll.LineUp(); else scroll.LineDown(); }
+                        return (IntPtr)1;   // handled: don't pass the wheel on
+                    }
+                }
+                catch { /* ignore transient layout issues during the drag */ }
+            }
+        }
+
+        return CallNextHookEx(_dragWheelHook, nCode, wParam, lParam);
+    }
+
+    private static ScrollViewer? FindScrollViewer(DependencyObject root)
+    {
+        if (root is ScrollViewer sv) return sv;
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            if (FindScrollViewer(System.Windows.Media.VisualTreeHelper.GetChild(root, i)) is { } found) return found;
+        }
+
+        return null;
+    }
+
+    private void KitItemsGrid_PreviewMouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    {
+        // A press on a multi-selection that never became a drag: now it's a plain click, so collapse to that row.
+        if (_kitDragPendingRow is { } row)
+        {
+            KitItemsGrid.SelectedItems.Clear();
+            KitItemsGrid.SelectedItem = row;
+        }
+
+        _kitDragItems = null;
+        _kitDragPendingRow = null;
+    }
+
+    private void KitList_DragOver(object sender, DragEventArgs e)
+    {
+        var target = KitUnder(e.OriginalSource as DependencyObject);
+        var ok = e.Data.GetDataPresent(typeof(List<KitItem>)) && target != null && !ReferenceEquals(target, _vm.SelectedKit);
+        e.Effects = ok ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void KitList_Drop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(typeof(List<KitItem>)) is not List<KitItem> { Count: > 0 } items) return;
+        if (KitUnder(e.OriginalSource as DependencyObject) is not { } target || ReferenceEquals(target, _vm.SelectedKit)) return;
+
+        // The copy/move choice lives in two places: the panel checkbox sets the default, and the drop prompt shows it
+        // pre-ticked so you can change it for this drop. The prompt's checkbox is the final say, and the panel follows it.
+        var (choice, move) = ChoiceDialog.Ask(this,
+            $"Drop {items.Count} item(s) onto kit '{target.Label}'.",
+            "Move them (remove from this kit) — otherwise they're copied", MoveItemsCheck.IsChecked == true,
+            "Ignore Duplicates", "Add All", "Just Remove", "Cancel");
+        KitMoveMode? mode = choice switch
+        {
+            "Ignore Duplicates" => KitMoveMode.IgnoreDuplicates,
+            "Add All" => KitMoveMode.AddAll,
+            "Just Remove" => KitMoveMode.JustRemove,
+            _ => null,
+        };
+        if (mode is { } m)
+        {
+            MoveItemsCheck.IsChecked = move;   // keep the panel checkbox in step with what was chosen on the prompt
+            // Just Remove always takes rows out of the source; for the other actions, the checkbox decides copy vs move.
+            _vm.MoveKitItems(target, items, m, copy: m != KitMoveMode.JustRemove && !move);
+        }
+    }
+
+    private static KitItem? RowItemUnder(DependencyObject? node)
+    {
+        for (var n = node; n != null; n = System.Windows.Media.VisualTreeHelper.GetParent(n))
+            if (n is DataGridRow row)
+            {
+                return row.Item as KitItem;
+            }
+
+        return null;
+    }
+
+    private static Kit? KitUnder(DependencyObject? node)
+    {
+        for (var n = node; n != null; n = System.Windows.Media.VisualTreeHelper.GetParent(n))
+            if (n is ListBoxItem item)
+            {
+                return item.DataContext as Kit;
+            }
+
+        return null;
+    }
+
+    // Ask what to do with a kit's unsaved edits: Yes = save, No = discard, Cancel = stay.
+    private SaveChoice AskSaveKit(string msg) => MessageBox.Show(this, msg, "SACC",
+        MessageBoxButton.YesNoCancel, MessageBoxImage.Warning) switch
+    {
+        MessageBoxResult.Yes => SaveChoice.Save,
+        MessageBoxResult.No => SaveChoice.Discard,
+        _ => SaveChoice.Cancel,
+    };
+
+    // Kit name edits are metadata: commit the text, then save the name/folder immediately (not via the item "unsaved" flow).
+    private void KitDetail_LostFocus(object sender, RoutedEventArgs e)
+    {
+        KitNameBox.GetBindingExpression(TextBox.TextProperty)?.UpdateSource();
+        _vm.SaveKitNameAndFolder();
+    }
 
     // ---- Kit add-item row: Down enters the suggestions, Enter picks (in the list) or adds (in the box).
 
@@ -442,13 +739,41 @@ public partial class MainWindow : Window
     private void BookmarksGrid_RowEditEnding(object sender, DataGridRowEditEndingEventArgs e) =>
         Dispatcher.BeginInvoke(new Action(() => BookmarksGrid.Items.Refresh()), System.Windows.Threading.DispatcherPriority.Background);
 
-    // Row add/delete changes the item count shown in the kit list, so refresh it after saving.
+    // Delete the whole selection (Ctrl/Shift multi-select) after a confirm.
+    private void BookmarksDelete_Click(object sender, RoutedEventArgs e) => _vm.DeleteBookmarks(BookmarksGrid.SelectedItems);
+
+    private void BookmarksGrid_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        // Only when a row/cell has focus — not while typing into a cell's editor.
+        if (e.Key == Key.Delete && e.OriginalSource is DataGridCell or DataGridRow && BookmarksGrid.SelectedItems.Count > 0)
+        {
+            _vm.DeleteBookmarks(BookmarksGrid.SelectedItems);
+            e.Handled = true;
+        }
+    }
+
+    // Kit item cell edits are held in memory until the user saves the kit.
+    private void KitItems_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e) =>
+        Dispatcher.BeginInvoke(new Action(_vm.MarkKitDirty));
+
+    // Row add/delete changes the item count shown in the kit list, so refresh it (and mark the kit dirty).
     private void KitItems_RowEditEnding(object sender, DataGridRowEditEndingEventArgs e) =>
         Dispatcher.BeginInvoke(new Action(_vm.KitItemsChanged));
 
     protected override void OnPreviewKeyUp(KeyEventArgs e)
     {
         base.OnPreviewKeyUp(e);
-        if (e.Key == Key.Delete && e.OriginalSource is DataGridCell or DataGridRow) _vm.KitItemsChanged();
+        // A built-in row delete in the kit items grid: refresh the list count and mark the kit dirty.
+        // Scope to that grid so deletes in other grids (e.g. Locations) don't touch kit state.
+        if (e.Key == Key.Delete && e.OriginalSource is DependencyObject src
+            && (src is DataGridCell or DataGridRow) && OwnedBy(src, KitItemsGrid))
+            _vm.KitItemsChanged();
+    }
+
+    private static bool OwnedBy(DependencyObject node, DependencyObject ancestor)
+    {
+        for (var n = node; n != null; n = System.Windows.Media.VisualTreeHelper.GetParent(n))
+            if (ReferenceEquals(n, ancestor)) return true;
+        return false;
     }
 }

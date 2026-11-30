@@ -383,7 +383,7 @@
             </TabItem>
 
             <!-- ============================================================ Kits -->
-            <TabItem Header="Kits">
+            <TabItem Header="Kits" x:Name="KitsTab">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="340"/>
@@ -404,16 +404,58 @@
                                  ToolTip="Search kit names, folders and item codes"/>
                         <ListBox x:Name="KitList" ItemsSource="{Binding KitsView}" SelectedItem="{Binding SelectedKit}"
                                  SelectionChanged="KitList_SelectionChanged"
+                                 AllowDrop="True" DragOver="KitList_DragOver" Drop="KitList_Drop"
                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch"
-                                 VirtualizingPanel.IsVirtualizingWhenGrouping="True">
+                                 VirtualizingPanel.IsVirtualizing="False" VirtualizingPanel.IsVirtualizingWhenGrouping="False"
+                                 ScrollViewer.CanContentScroll="False"
+                                 ToolTip="Drag selected items from a kit's item list onto another kit here to move them.">
                             <ListBox.GroupStyle>
                                 <GroupStyle>
-                                    <GroupStyle.HeaderTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding Name, TargetNullValue='(no folder)'}" FontWeight="Bold"
-                                                       Foreground="{DynamicResource AccentBrush}" Margin="2,8,0,2" TextWrapping="Wrap"/>
-                                        </DataTemplate>
-                                    </GroupStyle.HeaderTemplate>
+                                    <!-- Each folder group is a collapsible Expander; the collapsed state lives in the
+                                         view model so it survives the list's frequent refreshes. -->
+                                    <GroupStyle.ContainerStyle>
+                                        <Style TargetType="GroupItem">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="GroupItem">
+                                                        <StackPanel Margin="0,4,0,0">
+                                                            <ToggleButton x:Name="FolderToggle" Focusable="False" HorizontalContentAlignment="Stretch"
+                                                                          IsChecked="{Binding Name, Converter={StaticResource KitFolderExpanded}, Mode=OneWay, FallbackValue=True}"
+                                                                          Checked="KitFolder_Expanded" Unchecked="KitFolder_Collapsed"
+                                                                          ToolTip="Click to collapse or expand this folder">
+                                                                <ToggleButton.Template>
+                                                                    <ControlTemplate TargetType="ToggleButton">
+                                                                        <Border Background="Transparent" Padding="2,3,2,3">
+                                                                            <DockPanel LastChildFill="True">
+                                                                                <TextBlock x:Name="Chevron" DockPanel.Dock="Left" Text="&#x25BE;" FontSize="10" Width="14"
+                                                                                           Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                                                                <TextBlock Text="{Binding Name, TargetNullValue='(no folder)'}" FontWeight="Bold"
+                                                                                           Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                                            </DockPanel>
+                                                                        </Border>
+                                                                        <ControlTemplate.Triggers>
+                                                                            <Trigger Property="IsChecked" Value="False">
+                                                                                <Setter TargetName="Chevron" Property="Text" Value="&#x25B8;"/>
+                                                                            </Trigger>
+                                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                                <Setter TargetName="Chevron" Property="Opacity" Value="0.6"/>
+                                                                            </Trigger>
+                                                                        </ControlTemplate.Triggers>
+                                                                    </ControlTemplate>
+                                                                </ToggleButton.Template>
+                                                            </ToggleButton>
+                                                            <ItemsPresenter x:Name="FolderItems" Margin="14,0,0,2"/>
+                                                        </StackPanel>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger SourceName="FolderToggle" Property="IsChecked" Value="False">
+                                                                <Setter TargetName="FolderItems" Property="Visibility" Value="Collapsed"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </GroupStyle.ContainerStyle>
                                 </GroupStyle>
                             </ListBox.GroupStyle>
                             <ListBox.ItemTemplate>
@@ -455,6 +497,12 @@
                                 </TextBlock.Style>
                             </TextBlock>
                             <WrapPanel Margin="0,8,0,0">
+                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveKitCommand}" Content="Save all kits"
+                                        ToolTip="Write all kits to disk now. Kit edits also save automatically 10 minutes after your last change, unless Autosave is off."/>
+                                <CheckBox Content="Autosave" IsChecked="{Binding KitAutosave}" VerticalAlignment="Center" Margin="4,0,12,6"
+                                          ToolTip="Save all kits automatically 10 minutes after your last change, with a 60-second warning you can stop. Off: save manually with Save all kits."/>
+                                <TextBlock Text="{Binding KitDirtyLabel}" Foreground="{StaticResource ErrorBrush}" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" Margin="2,0,12,6"/>
                                 <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnKitCommand}" Content="Spawn kit"/>
                                 <CheckBox Content="Fill magazines" IsChecked="{Binding SelectedKit.FillMagazines}" VerticalAlignment="Center" Margin="0,0,12,6"
                                           Click="KitOption_Click"
@@ -481,8 +529,9 @@
                                                  IsEnabled="{Binding NewItemFull, Converter={StaticResource InverseBool}}"/>
                                         <CheckBox Content="Full" IsChecked="{Binding NewItemFull}" VerticalAlignment="Center" Margin="8,0,8,0"/>
                                         <Button Style="{StaticResource PrimaryButton}" Command="{Binding AddKitItemCommand}" Content="Add item" Margin="0" MinWidth="0"/>
-                                        <Button Command="{Binding RemoveKitItemCommand}" Content="Remove item" Margin="6,0,0,0" MinWidth="0"
-                                                ToolTip="Remove the selected row from this kit"/>
+                                        <Button Command="{Binding RemoveKitItemCommand}" CommandParameter="{Binding SelectedItems, ElementName=KitItemsGrid}"
+                                                Content="Remove item" Margin="6,0,0,0" MinWidth="0"
+                                                ToolTip="Remove the selected row(s) from this kit (Ctrl/Shift-click to select several)"/>
                                     </StackPanel>
                                     <Border Width="28" Height="28" Margin="0,0,6,0" Background="#1F2A30" CornerRadius="3">
                                         <Image Source="{Binding NewItemCode, Converter={StaticResource CodeToIcon}}" Stretch="Uniform"
@@ -513,6 +562,9 @@
                                           FontFamily="Cascadia Mono, Consolas"
                                           ToolTip="Saved containers (build and ☆ Save them on Spawner → Container)"/>
                             </DockPanel>
+                            <CheckBox x:Name="MoveItemsCheck" Content="Move items when dragging to another kit (unchecked = copy)"
+                                      Margin="0,0,0,2"
+                                      ToolTip="When you drag items onto another kit in the list: unchecked copies them (keeps them in this kit); checked moves them (removes them from this kit). Default: copy."/>
                         </StackPanel>
                         <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding SelectedKit.ExtraCommands}" Margin="0,6,0,0">
                             <ItemsControl.ItemTemplate>
@@ -521,9 +573,31 @@
                                 </DataTemplate>
                             </ItemsControl.ItemTemplate>
                         </ItemsControl>
-                        <DataGrid ItemsSource="{Binding SelectedKitItems}" SelectedItem="{Binding SelectedKitItem}" CellEditEnding="Bookmarks_CellEditEnding"
+                        <DataGrid x:Name="KitItemsGrid" ItemsSource="{Binding SelectedKitItems}" SelectedItem="{Binding SelectedKitItem}" CellEditEnding="KitItems_CellEditEnding"
                                   CanUserAddRows="False" CanUserDeleteRows="True" RowEditEnding="KitItems_RowEditEnding"
-                                  ToolTip="Edit codes, amounts and stacks in place; select a row and press Delete (or Remove item) to remove it">
+                                  SelectionMode="Extended" SelectionUnit="FullRow"
+                                  PreviewMouseLeftButtonDown="KitItemsGrid_PreviewMouseLeftButtonDown" MouseMove="KitItemsGrid_MouseMove"
+                                  PreviewMouseLeftButtonUp="KitItemsGrid_PreviewMouseLeftButtonUp"
+                                  ToolTip="Edit in place; Ctrl/Shift-click to multi-select, then drag the selection onto another kit in the list to copy it there (tick Move to move instead)">
+                            <DataGrid.RowStyle>
+                                <!-- Rows whose code matches the add-item text above float to the top and are tinted,
+                                     so you can see the item is already in the kit without it looking selected. -->
+                                <Style TargetType="DataGridRow">
+                                    <Setter Property="Tag">
+                                        <Setter.Value>
+                                            <MultiBinding Converter="{StaticResource TextContains}">
+                                                <Binding Path="Code"/>
+                                                <Binding Path="DataContext.NewItemCode" RelativeSource="{RelativeSource AncestorType=DataGrid}"/>
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource MatchHighlightBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
                             <DataGrid.Columns>
                                 <DataGridTemplateColumn Header="" Width="40" IsReadOnly="True">
                                     <DataGridTemplateColumn.CellTemplate>
@@ -618,11 +692,8 @@
                                 <CheckBox Content="{Binding MapVehiclesLabel}" IsChecked="{Binding MapShowVehicles}" VerticalAlignment="Center"
                                           ToolTip="{Binding MapVehiclesTip}"/>
                             </DockPanel>
-                            <DockPanel Margin="18,0,0,4">
-                                <TextBlock Text="Car ID" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBox Text="{Binding MapVehicleIdFilter, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Car ID"
-                                         ToolTip="Type a car's ID (e.g. 36293735): the map keeps only vehicles whose ID starts with it, labelled with their ID, and centres on the car once one is left. Empty = all vehicles."/>
-                            </DockPanel>
+                            <TextBlock Margin="18,0,0,4" Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                       Text="Filter and act on vehicles in the Vehicles tab on the right →"/>
                             <CheckBox Content="{Binding MapTracksLabel}" IsChecked="{Binding MapShowTracks}" Margin="0,0,0,2"
                                       ToolTip="Where tracked players went: a ring and time where a run starts, a dot and time where it ends. No line joins separate sessions."/>
                             <DockPanel Margin="18,0,0,4">
@@ -651,8 +722,10 @@
                                       ToolTip="The island's hunting areas, where animals live (brown); purple = a mutant den. From the data bundled with SACC."/>
                             <CheckBox Content="{Binding MapPatrolPathsLabel}" IsChecked="{Binding MapShowPatrolPaths}" Margin="0,0,0,2"
                                       ToolTip="The routes the sentry mechs walk at military locations (orange dashed line, a dot at each spawner). From the data bundled with SACC."/>
-                            <CheckBox Content="{Binding MapLocationsLabel}" IsChecked="{Binding MapShowLocations}" Margin="0,0,0,8"
+                            <CheckBox Content="{Binding MapLocationsLabel}" IsChecked="{Binding MapShowLocations}" Margin="0,0,0,2"
                                       ToolTip="The island's place names (towns and POIs) at their centres. Names show as you zoom in. From the data bundled with SACC."/>
+                            <CheckBox Content="{Binding MapWaterLabel}" IsChecked="{Binding MapShowWater}" Margin="0,0,0,8"
+                                      ToolTip="The island's water: the saltwater sea (from the terrain grid — everything below sea level, coastline and the Z islands included) plus freshwater rivers and lakes mined from the base game. Fish are freshwater in rivers/lakes, saltwater at sea."/>
                         </StackPanel>
                         <TextBlock DockPanel.Dock="Bottom" Text="{Binding MapStatus}" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
                         <TabControl>
@@ -798,6 +871,50 @@
                                 </StackPanel>
                                 </ScrollViewer>
                             </TabItem>
+                            <TabItem Header="Water">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,6,0,0">
+                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                                   Text="The water drawn on the map, yours to reshape by hand. Edits save to your own copy; the traced original stays put."/>
+                                        <CheckBox Content="Edit water by hand" IsChecked="{Binding MapWaterEditMode}" FontWeight="Bold" Margin="0,0,0,4"
+                                                  ToolTip="Show editing handles on the selected shape and let the map's left button reshape water instead of panning. Forces the water layer visible."/>
+                                        <WrapPanel Margin="0,0,0,4">
+                                            <ToggleButton Content="New area" IsChecked="{Binding IsDrawingArea, Mode=OneWay}" Command="{Binding NewWaterAreaCommand}"
+                                                          Margin="0,0,4,0" ToolTip="Trace a new lake or sea polygon by clicking the map"/>
+                                            <ToggleButton Content="New path" IsChecked="{Binding IsDrawingPath, Mode=OneWay}" Command="{Binding NewWaterPathCommand}"
+                                                          ToolTip="Trace a new river or creek line by clicking the map"/>
+                                        </WrapPanel>
+                                        <WrapPanel Margin="0,0,0,4">
+                                            <Button Content="↶ Undo" Command="{Binding UndoWaterCommand}" Margin="0,0,4,0" Padding="6,0" MinWidth="0"
+                                                    ToolTip="Undo the last water edit (Ctrl+Z)"/>
+                                            <Button Content="↷ Redo" Command="{Binding RedoWaterCommand}" Padding="6,0" MinWidth="0"
+                                                    ToolTip="Redo (Ctrl+Y or Ctrl+Shift+Z)"/>
+                                        </WrapPanel>
+                                        <TextBlock Text="{Binding WaterEditHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <DockPanel Margin="0,0,0,4">
+                                            <Button DockPanel.Dock="Right" Content="Reset to traced" Command="{Binding ResetWaterSeedCommand}" Padding="6,0" MinWidth="0"
+                                                    ToolTip="Discard your hand edits and reload the traced seed"/>
+                                            <TextBlock Text="{Binding WaterFeaturesLabel}" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
+                                        </DockPanel>
+                                        <ListBox ItemsSource="{Binding WaterFeatures}" SelectedItem="{Binding SelectedWaterFeature}" MaxHeight="420"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                 ToolTip="Click a row to select that shape on the map; tick 'salt' to flag it as sea water.">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" Content="✕" MinWidth="0" Padding="5,0" Margin="4,0,0,0"
+                                                                Command="{Binding DataContext.DeleteWaterFeatureCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}" ToolTip="Delete this shape"/>
+                                                        <CheckBox DockPanel.Dock="Right" IsChecked="{Binding IsSalt}" Content="salt" VerticalAlignment="Center" Margin="4,0,0,0"
+                                                                  ToolTip="Salt water (sea) vs fresh (lake/river): sets which fish live here"/>
+                                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
                         </TabControl>
                     </DockPanel>
 
@@ -852,58 +969,128 @@
                         </Grid>
                     </DockPanel>
 
-                    <!-- Right bar: the players list (the old Players tab, condensed). Double-click a row for the full pop-out. -->
-                    <DockPanel Grid.Column="4">
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                            <TextBlock Text="Players" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            <Button DockPanel.Dock="Right" Click="PlayerDatabase_Click" Content="Database…" Padding="6,0" Margin="4,0,0,0"
-                                    ToolTip="Open the full player table in its own window"/>
-                            <Button DockPanel.Dock="Right" Command="{Binding PastePlayersCommand}" Content="Paste" Padding="6,0" Margin="4,0,0,0"
-                                    ToolTip="Parse #ListPlayers output you copied yourself"/>
-                            <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding RefreshPlayersCommand}" Content="Refresh" Padding="6,0" Margin="4,0,0,0"
-                                    ToolTip="Sends #ListPlayers true and reads the clipboard"/>
-                        </DockPanel>
-                        <TextBox DockPanel.Dock="Top" Text="{Binding PlayerSearch, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,4"
-                                 VerticalContentAlignment="Center" ToolTip="The list shows who's online now; type a name or SteamID64 to search everyone, including offline"/>
-                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-                            <CheckBox Content="{Binding MapOnlineLabel}" IsChecked="{Binding MapShowOnline}" VerticalAlignment="Center" Margin="0,0,10,0"
-                                      ToolTip="{Binding MapOnlineTip}"/>
-                            <CheckBox Content="Offline dots" IsChecked="{Binding MapShowPlayers}" VerticalAlignment="Center"
-                                      ToolTip="Everyone else, where they were last seen (grey)"/>
-                        </WrapPanel>
-                        <Border DockPanel.Dock="Bottom" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,6" Margin="0,6,0,0">
-                            <StackPanel>
-                                <TextBlock Text="{Binding SelectedPlayer.Display, FallbackValue='Select a player'}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                                <WrapPanel>
-                                    <Button Command="{Binding PlayerActionCommand}" CommandParameter="teleport-to-player" Content="Go to"
-                                            ToolTip="Teleport you to the selected player (#TeleportTo player)"/>
-                                    <Button Command="{Binding PlayerActionCommand}" CommandParameter="teleport-to-me" Content="Bring"
-                                            ToolTip="Teleport the selected player to you (#TeleportToMe)"/>
-                                    <Button Command="{Binding PlayerActionCommand}" CommandParameter="location" Content="Locate"/>
-                                </WrapPanel>
-                                <TextBlock Text="Double-click a player (list or map dot) for all details and actions." Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                            </StackPanel>
-                        </Border>
-                        <DataGrid ItemsSource="{Binding PlayersView}" SelectedItem="{Binding SelectedPlayer}" IsReadOnly="True"
-                                  AutoGenerateColumns="False" HeadersVisibility="Column" MouseDoubleClick="PlayersBar_MouseDoubleClick"
-                                  ToolTip="Click to select (highlights on the map); right-click for Show last location; double-click for the full pop-out">
-                            <DataGrid.RowStyle>
-                                <Style TargetType="DataGridRow">
-                                    <EventSetter Event="PreviewMouseRightButtonDown" Handler="PlayerRow_RightButtonDown"/>
-                                </Style>
-                            </DataGrid.RowStyle>
-                            <DataGrid.ContextMenu>
-                                <ContextMenu>
-                                    <MenuItem Header="Show last location" Command="{Binding ShowLastLocationCommand}"/>
-                                </ContextMenu>
-                            </DataGrid.ContextMenu>
-                            <DataGrid.Columns>
-                                <DataGridTextColumn Header="Name" Binding="{Binding Nickname}" Width="*"/>
-                                <DataGridTextColumn Header="Sector" Binding="{Binding Converter={StaticResource Sector}}" Width="60"/>
-                                <DataGridTextColumn Header="Seen" Binding="{Binding LastSeen, StringFormat='MMM d HH:mm'}" Width="100"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </DockPanel>
+                    <!-- Right bar: Players / Vehicles tabs. Double-click a player row for the full pop-out. -->
+                    <TabControl Grid.Column="4">
+                        <TabItem Header="Players">
+                          <DockPanel Margin="0,4,0,0">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                <Button DockPanel.Dock="Right" Click="PlayerDatabase_Click" Content="Database…" Padding="6,0" Margin="4,0,0,0"
+                                        ToolTip="Open the full player table in its own window"/>
+                                <Button DockPanel.Dock="Right" Command="{Binding PastePlayersCommand}" Content="Paste" Padding="6,0" Margin="4,0,0,0"
+                                        ToolTip="Parse #ListPlayers output you copied yourself"/>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding RefreshPlayersCommand}" Content="Refresh" Padding="6,0" Margin="4,0,0,0"
+                                        ToolTip="Sends #ListPlayers true and reads the clipboard"/>
+                                <TextBlock/>
+                            </DockPanel>
+                            <TextBox DockPanel.Dock="Top" Text="{Binding PlayerSearch, UpdateSourceTrigger=PropertyChanged}" Margin="0,0,0,4"
+                                     VerticalContentAlignment="Center" ToolTip="The list shows who's online now; type a name or SteamID64 to search everyone, including offline"/>
+                            <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                                <CheckBox Content="{Binding MapOnlineLabel}" IsChecked="{Binding MapShowOnline}" VerticalAlignment="Center" Margin="0,0,10,0"
+                                          ToolTip="{Binding MapOnlineTip}"/>
+                                <CheckBox Content="Offline dots" IsChecked="{Binding MapShowPlayers}" VerticalAlignment="Center"
+                                          ToolTip="Everyone else, where they were last seen (grey)"/>
+                            </WrapPanel>
+                            <Border DockPanel.Dock="Bottom" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,6" Margin="0,6,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SelectedPlayer.Display, FallbackValue='Select a player'}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                    <WrapPanel>
+                                        <Button Command="{Binding PlayerActionCommand}" CommandParameter="teleport-to-player" Content="Go to"
+                                                ToolTip="Teleport you to the selected player (#TeleportTo player)"/>
+                                        <Button Command="{Binding PlayerActionCommand}" CommandParameter="teleport-to-me" Content="Bring"
+                                                ToolTip="Teleport the selected player to you (#TeleportToMe)"/>
+                                        <Button Command="{Binding PlayerActionCommand}" CommandParameter="location" Content="Locate"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="Double-click a player (list or map dot) for all details and actions." Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <DataGrid ItemsSource="{Binding PlayersView}" SelectedItem="{Binding SelectedPlayer}" IsReadOnly="True"
+                                      AutoGenerateColumns="False" HeadersVisibility="Column" MouseDoubleClick="PlayersBar_MouseDoubleClick"
+                                      ToolTip="Click to select (highlights on the map); right-click for Show last location; double-click for the full pop-out">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow">
+                                        <EventSetter Event="PreviewMouseRightButtonDown" Handler="PlayerRow_RightButtonDown"/>
+                                    </Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Show last location" Command="{Binding ShowLastLocationCommand}"/>
+                                    </ContextMenu>
+                                </DataGrid.ContextMenu>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Name" Binding="{Binding Nickname}" Width="*"/>
+                                    <DataGridTextColumn Header="Sector" Binding="{Binding Converter={StaticResource Sector}}" Width="60"/>
+                                    <DataGridTextColumn Header="Seen" Binding="{Binding LastSeen, StringFormat='MMM d HH:mm'}" Width="100"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                          </DockPanel>
+                        </TabItem>
+
+                        <TabItem Header="Vehicles">
+                          <DockPanel Margin="0,4,0,0">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                <Button DockPanel.Dock="Right" Command="{Binding PasteVehiclesCommand}" Content="Paste" Padding="6,0" Margin="4,0,0,0"
+                                        ToolTip="Read #ListSpawnedVehicles output you copied yourself"/>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding RefreshVehiclesCommand}" Content="Refresh" Padding="6,0" Margin="4,0,0,0"
+                                        ToolTip="Sends #ListSpawnedVehicles true and reads the clipboard"/>
+                                <CheckBox Content="Show on map" IsChecked="{Binding MapShowVehicles}" VerticalAlignment="Center"
+                                          ToolTip="Draw the spawned vehicles on the map (blue markers)"/>
+                            </DockPanel>
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                                <TextBlock Text="Car ID" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBox Text="{Binding MapVehicleIdFilter, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Car ID"
+                                         VerticalContentAlignment="Center"
+                                         ToolTip="Type a car's ID (e.g. 36293735): the list and map keep only vehicles whose ID starts with it, and the map centres on the car once one is left. Empty = all vehicles."/>
+                            </DockPanel>
+                            <Border DockPanel.Dock="Bottom" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,6" Margin="0,6,0,0">
+                                <StackPanel>
+                                    <TextBlock Text="{Binding SelectedVehicleLabel}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                    <WrapPanel>
+                                        <Button Command="{Binding TeleportToVehicleCommand}" Content="Teleport to"
+                                                ToolTip="Teleport you to the selected vehicle (#TeleportToVehicle id)"/>
+                                        <Button Command="{Binding DeleteVehicleCommand}" Content="Delete"
+                                                ToolTip="Destroy the selected vehicle (#DestroyVehicle id). Asks first."/>
+                                    </WrapPanel>
+                                    <TextBlock Text="Set a property on the vehicle you're sitting in:" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,6,0,2"/>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBox DockPanel.Dock="Right" Width="56" Margin="4,0,0,0" Text="{Binding MountedValue, UpdateSourceTrigger=PropertyChanged}"
+                                                 VerticalContentAlignment="Center" AutomationProperties.Name="Property value" ToolTip="A number for Set to Value, e.g. 50"/>
+                                        <ComboBox ItemsSource="{Binding MountedProperties}" SelectedItem="{Binding SelectedMountedProperty}"
+                                                  AutomationProperties.Name="Vehicle property"
+                                                  ToolTip="Which property to set on the vehicle you're mounted in"/>
+                                    </DockPanel>
+                                    <WrapPanel>
+                                        <Button Command="{Binding SetMountedFullCommand}" Content="Set Full"
+                                                ToolTip="Set the chosen property to full (100)"/>
+                                        <Button Command="{Binding SetMountedEmptyCommand}" Content="Set Empty"
+                                                ToolTip="Set the chosen property to 0. Health to 0 destroys the vehicle (asks first)."/>
+                                        <Button Command="{Binding SetMountedValueCommand}" Content="Set to Value"
+                                                ToolTip="Set the chosen property to the number in the box"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="Affects the vehicle you're mounted in now, not the selected one. Full/Empty assume a 0–100 scale; needs Elevated rights and is unverified — test in-game." Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                </StackPanel>
+                            </Border>
+                            <DataGrid ItemsSource="{Binding VehiclesView}" SelectedItem="{Binding SelectedVehicle}" IsReadOnly="True"
+                                      AutoGenerateColumns="False" HeadersVisibility="Column"
+                                      ToolTip="Click to select (highlights on the map); right-click for Show on map">
+                                <DataGrid.RowStyle>
+                                    <Style TargetType="DataGridRow">
+                                        <EventSetter Event="PreviewMouseRightButtonDown" Handler="VehicleRow_RightButtonDown"/>
+                                    </Style>
+                                </DataGrid.RowStyle>
+                                <DataGrid.ContextMenu>
+                                    <ContextMenu>
+                                        <MenuItem Header="Show on map" Command="{Binding ShowVehicleLocationCommand}"/>
+                                    </ContextMenu>
+                                </DataGrid.ContextMenu>
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Vehicle" Binding="{Binding Name}" Width="*"/>
+                                    <DataGridTextColumn Header="ID" Binding="{Binding Id}" Width="90"/>
+                                    <DataGridTextColumn Header="Sector" Binding="{Binding Converter={StaticResource Sector}}" Width="54"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                          </DockPanel>
+                        </TabItem>
+                    </TabControl>
                 </Grid>
             </TabItem>
 
@@ -1137,14 +1324,16 @@
                         <Button Command="{Binding AddBookmarkCommand}" Content="Add"/>
                         <Button Command="{Binding CaptureLocationCommand}" Content="{Binding CaptureLocationLabel}"
                                 ToolTip="Sends #Location &lt;target&gt; true and saves the coordinates it returns. With no target it captures your own location."/>
-                        <Button Style="{StaticResource DangerButton}" Command="{Binding DeleteBookmarkCommand}" Content="Delete"/>
+                        <Button Style="{StaticResource DangerButton}" Click="BookmarksDelete_Click" Content="Delete"
+                                ToolTip="Delete the selected location(s). Ctrl-click or Shift-click to select several; SACC asks before deleting."/>
                         <TextBlock Text="Target:" VerticalAlignment="Center" Margin="12,0,6,6"/>
                         <TextBox Width="200" Margin="0,0,6,6" Text="{Binding BookmarkTarget, UpdateSourceTrigger=PropertyChanged}"
                                  ToolTip="SteamID64 or name of the player to move. Empty = you."/>
                         <Button Style="{StaticResource PrimaryButton}" Command="{Binding TeleportBookmarkCommand}" Content="Teleport target here"/>
                     </WrapPanel>
                     <DataGrid x:Name="BookmarksGrid" ItemsSource="{Binding Bookmarks}" SelectedItem="{Binding SelectedBookmark}" CellEditEnding="Bookmarks_CellEditEnding"
-                              RowEditEnding="BookmarksGrid_RowEditEnding">
+                              RowEditEnding="BookmarksGrid_RowEditEnding" SelectionMode="Extended" CanUserDeleteRows="False"
+                              PreviewKeyDown="BookmarksGrid_PreviewKeyDown">
                         <DataGrid.Columns>
                             <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*"/>
                             <DataGridTextColumn Header="Sector" Binding="{Binding Converter={StaticResource Sector}}" Width="60" IsReadOnly="True"/>

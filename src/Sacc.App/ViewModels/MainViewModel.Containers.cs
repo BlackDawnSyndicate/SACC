@@ -141,7 +141,7 @@ public sealed partial class MainViewModel
         var row = kit.AddItem(line, amount, null, false);
         RefreshKitItems();
         SelectedKitItem = row;
-        Save();
+        MarkKitDirty();
         Status = $"Added {p.Summary} to '{kit.Name}' (×{row.Amount}).";
     }
 

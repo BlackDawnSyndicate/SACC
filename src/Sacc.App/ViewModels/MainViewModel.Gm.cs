@@ -314,10 +314,11 @@ public sealed partial class MainViewModel
         ? $"Nearest vehicle height ({_profile.Vehicles.Count}, listed {at:MMM d HH:mm})"
         : "Nearest vehicle height (list them under Layers → Vehicles)";
 
-    /// <summary>The vehicles the map draws: all of them, or those whose ID starts with <see cref="MapVehicleIdFilter"/>.</summary>
+    /// <summary>The vehicles the map draws: all of them, or those whose ID starts with <see cref="MapVehicleIdFilter"/>.
+    /// Shares the list the Vehicles bar binds to (<see cref="VehicleItems"/>) so both show the same vehicles.</summary>
     public IReadOnlyList<VehicleRecord> MapVehicles => _mapVehicleIdFilter.Length == 0
-        ? _profile.Vehicles
-        : _profile.Vehicles.Where(v => v.Id.StartsWith(_mapVehicleIdFilter, StringComparison.OrdinalIgnoreCase)).ToList();
+        ? VehicleItems
+        : VehicleItems.Where(v => v.Id.StartsWith(_mapVehicleIdFilter, StringComparison.OrdinalIgnoreCase)).ToList();
 
     private string _mapVehicleIdFilter = "";
     /// <summary>Car ID typed in the Vehicles layer; narrows the map as you type and centres on the car once one is left.</summary>
@@ -329,6 +330,7 @@ public sealed partial class MainViewModel
             if (!Set(ref _mapVehicleIdFilter, (value ?? "").Trim())) return;
             var shown = MapVehicles;
             Raise(nameof(MapVehiclesLabel));
+            VehiclesView.Refresh();   // the Vehicles bar list narrows with the same Car ID filter as the map
             if (_mapVehicleIdFilter.Length > 0) MapShowVehicles = true;
             MapChanged?.Invoke();
             if (_mapVehicleIdFilter.Length > 0 && shown.Count == 1) MapGoRequested?.Invoke(shown[0].Location, 4);
@@ -365,6 +367,7 @@ public sealed partial class MainViewModel
         if (parsed.Count == 0) { Status = "No vehicle locations (X= Y= Z=) found in that text."; return; }
         _profile.Vehicles = parsed;
         _profile.VehiclesListedAt = DateTime.Now;
+        RebuildVehicleItems();   // refresh the Vehicles bar list to match
         Raise(nameof(GmVehiclesLabel));
         Raise(nameof(MapVehiclesLabel));
         Raise(nameof(MapVehiclesTip));

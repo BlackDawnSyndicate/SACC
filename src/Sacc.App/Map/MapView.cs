@@ -14,7 +14,7 @@ namespace Sacc.App.Map;
 /// (0..320 both ways, y down), and at zoom z one map unit is 2^z pixels. Draws tiles from
 /// <see cref="MapDataService"/>, then markers, saved locations and players on top.
 /// </summary>
-public sealed class MapView : FrameworkElement
+public sealed partial class MapView : FrameworkElement
 {
     public MapDataService? Data { get; set; }
 
@@ -96,6 +96,12 @@ public sealed class MapView : FrameworkElement
     public bool LabelVehicleIds { get => _labelVehicleIds; set { _labelVehicleIds = value; InvalidateVisual(); } }
     private bool _labelVehicleIds;
     private bool _showVehicles;
+
+    /// <summary>The globally selected vehicle, drawn with a highlight; null = none.</summary>
+    public VehicleRecord? SelectedVehicle { get => _selectedVehicle; set { _selectedVehicle = value; InvalidateVisual(); } }
+    private VehicleRecord? _selectedVehicle;
+    /// <summary>Raised when a vehicle icon is clicked (select it in the Vehicles bar).</summary>
+    public event Action<VehicleRecord>? VehicleSelected;
     /// <summary>Player tracks, one list per unbroken run of positions.</summary>
     public IReadOnlyList<IReadOnlyList<TrackPoint>> Tracks { get => _tracks; set { _tracks = value ?? Array.Empty<IReadOnlyList<TrackPoint>>(); InvalidateVisual(); } }
     private IReadOnlyList<IReadOnlyList<TrackPoint>> _tracks = Array.Empty<IReadOnlyList<TrackPoint>>();
@@ -111,6 +117,8 @@ public sealed class MapView : FrameworkElement
     private bool _showThreat;
     public bool ShowHuntingAreas { get => _showHunting; set { _showHunting = value; InvalidateVisual(); } }
     private bool _showHunting;
+    public bool ShowWater { get => _showWater; set { _showWater = value; InvalidateVisual(); } }
+    private bool _showWater;
     public bool ShowPatrolPaths { get => _showPatrol; set { _showPatrol = value; InvalidateVisual(); } }
     private bool _showPatrol;
     public bool ShowLocations { get => _showLocations; set { _showLocations = value; InvalidateVisual(); } }
@@ -120,13 +128,20 @@ public sealed class MapView : FrameworkElement
     public GroundGrid? Terrain
     {
         get => _terrain;
-        set { if (!ReferenceEquals(_terrain, value)) { _terrain = value; _tempBitmap = null; InvalidateVisual(); } }
+        set { if (!ReferenceEquals(_terrain, value)) { _terrain = value; _tempBitmap = null; _seaBitmap = null; InvalidateVisual(); } }
     }
     private GroundGrid? _terrain;
     public bool ShowTemperature { get => _showTemp; set { _showTemp = value; InvalidateVisual(); } }
     private bool _showTemp;
     private WriteableBitmap? _tempBitmap;
     private double _tempMinC, _tempMaxC, _tempFarX, _tempFarY;
+
+    // The saltwater sea, derived from the terrain grid: ground below sea level (world Z = 0). Covers the whole island
+    // and the Z archipelago, which the single ocean-spline water body does not. Rasterised once, like the temperature overlay.
+    private const double SeaLevelCm = 0;
+    private WriteableBitmap? _seaBitmap;
+    private double _seaFarX, _seaFarY;
+    private static readonly uint SeaPixel = (0x74u << 24) | (0x2Eu << 16) | (0x6Cu << 8) | 0xA6u; // saltwater #2E6CA6, ~45% alpha
 
     public GridStyle GridStyle { get => _gridStyle; set { _gridStyle = value; InvalidateVisual(); } }
 
@@ -174,6 +189,15 @@ public sealed class MapView : FrameworkElement
     private static readonly Pen PatrolPen = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0xFF, 0x6D, 0x3A)), 2) { LineJoin = PenLineJoin.Round, DashStyle = DashStyles.Dash });
     private static readonly Brush PatrolDot = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0x6D, 0x3A)));
     private static readonly Brush LocationFill = Frozen(new SolidColorBrush(Color.FromRgb(0xF2, 0xD7, 0x4E)));
+    // Freshwater: lakes and valley-filled rivers filled from their mined outline.
+    private static readonly (Pen Pen, Brush Fill) WaterFresh = AreaStyle("#3D9BE0");
+    private static readonly Brush LakeFill = Frozen(new SolidColorBrush(Color.FromArgb(0x88, 0x3D, 0x9B, 0xE0)));
+    // Rivers: normally a closed, valley-filled outline (mined with WaterBody.Filled) filled with this brush. The width
+    // and min-pixel floor below are only for the fallback — an older map-features.json, or a river whose valley the
+    // miner couldn't trace, which carries a centreline stroked at the river mesh's real world width instead.
+    private static readonly Brush RiverBrush = Frozen(new SolidColorBrush(Color.FromArgb(0x9A, 0x3D, 0x9B, 0xE0)));
+    private const double RiverWidthCm = 730;       // fallback stroke width when a river carries no valley fill or width
+    private const double RiverMinPixels = 3;       // keep a thin fallback river visible when the whole island is in view
 
     private static (Pen, Brush) AreaStyle(string hex)
     {
@@ -353,6 +377,9 @@ public sealed class MapView : FrameworkElement
                 var (mx, my) = _projection.ToMap(v.Location.X, v.Location.Y);
                 var p = ToScreen(mx, my);
                 dc.DrawRoundedRectangle(VehicleFill, MarkerOutline, new Rect(p.X - 6, p.Y - 4, 12, 8), 2, 2);
+                if (_selectedVehicle != null && (ReferenceEquals(v, _selectedVehicle)
+                        || (v.Id.Length > 0 && v.Id == _selectedVehicle.Id)))
+                    dc.DrawRoundedRectangle(null, SelectedRing, new Rect(p.X - 9, p.Y - 7, 18, 14), 3, 3);
                 var name = v.Code.StartsWith("BPC_", StringComparison.OrdinalIgnoreCase) ? v.Code[4..] : v.Code;
                 // While filtering by car ID, the few cars left are labelled with their ID at any zoom.
                 if (_labelVehicleIds)
@@ -383,6 +410,7 @@ public sealed class MapView : FrameworkElement
         if (anyTemperature && _terrain != null) DrawTemperatureLegend(dc);
         DrawSelf(dc);
         DrawHoverLabel(dc);
+        if (_waterEditMode || _drawMode != WaterDrawMode.None) DrawWaterEditing(dc);
     }
 
     /// <summary>Label the hovered marker with its toggle-category, so the anonymous dots say what they are when the
@@ -610,6 +638,47 @@ public sealed class MapView : FrameworkElement
         return bmp;
     }
 
+    private WriteableBitmap BuildSeaBitmap(GroundGrid grid)
+    {
+        var step = Math.Max(1, (int)Math.Ceiling(grid.Width / 1400.0));
+        var w = (grid.Width + step - 1) / step;
+        var h = (grid.Height + step - 1) / step;
+        _seaFarX = grid.OriginXCm + (w * step * (double)grid.CellSizeCm);
+        _seaFarY = grid.OriginYCm + (h * step * (double)grid.CellSizeCm);
+        var pixels = new uint[w * h];
+        for (var j = 0; j < h; j++)
+        {
+            for (var i = 0; i < w; i++)
+            {
+                // Below sea level = saltwater; land and no-terrain stay transparent.
+                if (grid.HeightAtCell(i * step, j * step) is { } cm && cm < SeaLevelCm)
+                {
+                    pixels[(j * w) + i] = SeaPixel;
+                }
+            }
+        }
+
+        var bmp = new WriteableBitmap(w, h, 96, 96, PixelFormats.Bgra32, null);
+        bmp.WritePixels(new Int32Rect(0, 0, w, h), pixels, w * 4, 0);
+        bmp.Freeze();
+        return bmp;
+    }
+
+    /// <summary>The saltwater sea (terrain below sea level) as a flat translucent fill, under the spline water and markers.</summary>
+    private void DrawSeaCore(DrawingContext dc)
+    {
+        if (_terrain is not { } grid || _projection == null) return;
+
+        var bmp = _seaBitmap ??= BuildSeaBitmap(grid);
+        var s0 = WorldToScreen(new Vec3(grid.OriginXCm, grid.OriginYCm, 0));
+        var s1 = WorldToScreen(new Vec3(_seaFarX, _seaFarY, 0));
+        var a = (s1.X - s0.X) / bmp.PixelWidth;
+        var c = (s1.Y - s0.Y) / bmp.PixelHeight;
+        dc.PushTransform(new MatrixTransform(a, 0, 0, c, s0.X, s0.Y));
+        dc.DrawImage(bmp, new Rect(0, 0, bmp.PixelWidth, bmp.PixelHeight));
+        dc.Pop();
+    }
+
     /// <summary>The altitude-based temperature overlay, a half-transparent heatmap under the grid and markers.
     /// Caller sets any layer opacity (via PushOpacity); this just paints the heatmap at its own per-pixel alpha.</summary>
     private void DrawTemperatureCore(DrawingContext dc)
@@ -676,6 +745,50 @@ public sealed class MapView : FrameworkElement
         if (_projection == null || _features == null) return;
         var labels = _zoom >= 4.5;
 
+        // A hand-editable water overlay, once present, supersedes the mined rivers and lakes. The saltwater sea stays the
+        // terrain detection (below sea level), drawn underneath, so the hand-drawn fresh water marries with the detected
+        // sea into one hydrology overlay — the overlay carries rivers and lakes, the terrain carries the sea.
+        if (_showWater && _waterOverlay is { } overlay)
+        {
+            DrawSeaCore(dc);
+            DrawEditableWater(dc, overlay);
+        }
+        else if (_showWater)
+        {
+            DrawSeaCore(dc);   // saltwater sea from the terrain grid (covers the island and the Z archipelago)
+
+            // Rivers: each river's water surface is mined as a closed, valley-filled outline — flooded out to its banks
+            // from the terrain below the water line and bounded so it can't overspill — so fill it like a lake. Older
+            // data (or a river whose valley couldn't be traced) carries a centreline instead, stroked at the river
+            // mesh's real world width with round joins/caps.
+            foreach (var w in _features.WaterBodies)
+            {
+                if (w.IsClosed || w.IsSaltwater || w.IsLand) continue;
+                var pts = w.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
+                if (w.Filled)
+                {
+                    if (pts.Count >= 3) dc.DrawGeometry(RiverBrush, WaterFresh.Pen, PolyGeometry(pts, true));
+                    continue;
+                }
+
+                if (pts.Count < 2) continue;
+                var widthCm = w.Width > 0 ? w.Width : RiverWidthCm;
+                var thickness = Math.Max(RiverMinPixels, WorldToPixels(new Vec3(w.Points[0].X, w.Points[0].Y, 0), widthCm));
+                dc.DrawGeometry(null, new Pen(RiverBrush, thickness)
+                {
+                    LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round,
+                }, PolyGeometry(pts, false));
+            }
+
+            // Lakes and reservoirs: filled from their own mined outline (the spline is the real shape).
+            foreach (var w in _features.WaterBodies)
+            {
+                if (!w.IsClosed || w.IsSaltwater || w.IsLand) continue;
+                var pts = w.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
+                if (pts.Count >= 3) dc.DrawGeometry(LakeFill, WaterFresh.Pen, PolyGeometry(pts, true));
+            }
+        }
+
         if (_showThreat)
             foreach (var z in _features.ThreatZones)
             {
@@ -736,6 +849,19 @@ public sealed class MapView : FrameworkElement
                 dc.DrawGeometry(LocationFill, MarkerOutline, Diamond(p, 4));
                 if (_zoom >= 2.5) Label(dc, loc.Name, p, 5);
             }
+    }
+
+    private static StreamGeometry PolyGeometry(IReadOnlyList<Point> pts, bool closed)
+    {
+        var g = new StreamGeometry();
+        using (var c = g.Open())
+        {
+            c.BeginFigure(pts[0], closed, closed);
+            c.PolyLineTo(pts.Skip(1).ToList(), true, true);
+        }
+
+        g.Freeze();
+        return g;
     }
 
     private static StreamGeometry Diamond(Point p, double r)
@@ -866,7 +992,11 @@ public sealed class MapView : FrameworkElement
     {
         Focus();
         var pos = e.GetPosition(this);
+        // In water-edit (or draw) mode the editor owns the left button: drag vertices, move or draw shapes, pan on empty.
+        if ((_waterEditMode || _drawMode != WaterDrawMode.None) && WaterEditDown(pos, e.ClickCount)) { e.Handled = true; return; }
         _pressPlayer = PlayerNear(pos);
+        // A player dot under the cursor wins; otherwise a vehicle icon may be the press target.
+        _pressVehicle = _pressPlayer == null ? VehicleNear(pos) : null;
         if (e.ClickCount == 2 && _pressPlayer is { } dbl)
         {
             // A double-click on a dot activates it (open details); don't start a pan.
@@ -882,10 +1012,12 @@ public sealed class MapView : FrameworkElement
         e.Handled = true;
     }
     private PlayerRecord? _pressPlayer;
+    private VehicleRecord? _pressVehicle;
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
         var p = e.GetPosition(this);
+        if ((_waterEditMode || _drawMode != WaterDrawMode.None) && WaterEditMove(p)) { e.Handled = true; return; }
         if (_dragStart is { } start && e.LeftButton == MouseButtonState.Pressed)
         {
             var d = p - start;
@@ -903,19 +1035,24 @@ public sealed class MapView : FrameworkElement
     {
         ReleaseMouseCapture();
         var p = e.GetPosition(this);
+        if ((_waterEditMode || _drawMode != WaterDrawMode.None) && WaterEditUp(p)) { e.Handled = true; return; }
         if (_dragStart != null && !_dragged)
         {
-            // A click that landed on a player dot selects it; otherwise it picks the map spot.
+            // A click that landed on a player dot selects it, then a vehicle icon; otherwise it picks the map spot.
             if (_pressPlayer is { } pl && ReferenceEquals(PlayerNear(p), pl)) PlayerSelected?.Invoke(pl);
+            else if (_pressVehicle is { } v && ReferenceEquals(VehicleNear(p), v)) VehicleSelected?.Invoke(v);
             else if (WorldAt(p) is { } w) Clicked?.Invoke(w, MarkerNear(p));
         }
         _dragStart = null;
         _pressPlayer = null;
+        _pressVehicle = null;
     }
 
     protected override void OnMouseRightButtonDown(MouseButtonEventArgs e)
     {
         var p = e.GetPosition(this);
+        // While editing water, a right-click on a vertex deletes it (the context menu is suppressed in edit mode).
+        if (_waterEditMode && WaterEditRightDown(p)) { e.Handled = true; return; }
         if (WorldAt(p) is { } w) ContextRequested?.Invoke(w, MarkerNear(p));
     }
 
@@ -961,6 +1098,22 @@ public sealed class MapView : FrameworkElement
             var s = ToScreen(mx, my);
             var d = (s.X - p.X) * (s.X - p.X) + (s.Y - p.Y) * (s.Y - p.Y);
             if (d < bestD) { bestD = d; best = pl; }
+        }
+        return best;
+    }
+
+    /// <summary>The visible vehicle icon within ~9px of the point (nearest wins); null when vehicles are hidden.</summary>
+    private VehicleRecord? VehicleNear(Point p)
+    {
+        if (_projection == null || !_showVehicles) return null;
+        VehicleRecord? best = null;
+        var bestD = 9.0 * 9.0;
+        foreach (var v in _vehicles)
+        {
+            var (mx, my) = _projection.ToMap(v.Location.X, v.Location.Y);
+            var s = ToScreen(mx, my);
+            var d = (s.X - p.X) * (s.X - p.X) + (s.Y - p.Y) * (s.Y - p.Y);
+            if (d < bestD) { bestD = d; best = v; }
         }
         return best;
     }

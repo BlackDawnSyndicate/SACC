@@ -4,6 +4,109 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.21
+
+Changed the hand-editable Water layer to keep the sea from the game's own detection instead of an editable sea shape: the saltwater sea is drawn from the terrain (everything below sea level, the island and the Z archipelago) underneath your hand-drawn water, so the detected sea and your rivers and lakes read as one complete hydrology map. Edit your fresh water — rivers and lakes — and leave the sea to the detection.
+
+## 0.8.20
+
+Added undo and redo to water editing. Press Ctrl+Z to take back your last change — move, add or delete a vertex, move or delete a whole shape, draw a new one, or flip salt/fresh — and Ctrl+Y (or Ctrl+Shift+Z) to put it back. The Water tab also has Undo and Redo buttons.
+
+## 0.8.19
+
+Added a hand-editable Water layer. The Map tab now has a Water tab: turn on "Edit water by hand" and the water becomes shapes you can reshape yourself, the way you'd edit a shape on an online map — drag a vertex to move it, click the dot on an edge to add a vertex, right-click a vertex to delete it, or drag a whole shape to move it (Delete removes the selected shape).
+Added "New area" and "New path" to trace your own lakes, seas and rivers: click the map to lay down points, then double-click or Enter to finish (Esc cancels, Backspace undoes a point).
+Added a per-shape salt/fresh flag in the shape list, so you can mark which water is sea and which is lake or river.
+Changed the Water layer to start from the whole island's water traced from the base-game map, and to draw that editable water instead of the older mined version. Your edits save to your own copy automatically; "Reset to traced" restores the original.
+
+## 0.8.18
+
+Changed rivers on the Water bodies layer to fill the valley they run through again: each river's water is traced out to its real banks — flooded from the terrain below the water line and bounded so it can't spill onto dry land — then smoothed, so a river widens through basins and river mouths and narrows in gorges instead of being a fixed-width ribbon.
+
+## 0.8.17
+
+Changed lakes on the Water bodies layer to stop at the real waterline — trimmed to where the ground actually sits below the water, so they no longer spill onto the banks — with the shoreline smoothed so the trim reads as a clean curve instead of a jagged edge. Lakes whose bed the game doesn't model keep their full smooth outline.
+
+## 0.8.16
+
+Fixed lakes on the Water bodies layer drawing with jagged, sawtooth edges; they're back to the smooth shoreline outlines traced from the game's water meshes.
+
+## 0.8.14
+
+Changed lakes and ponds on the Water bodies layer to follow their real shoreline, traced from the game's own water-surface meshes, instead of the rough four-corner box they were drawn as before — so a lake now hugs its banks and no longer spills a straight-edged slab across the surrounding land.
+
+## 0.8.13
+
+Changed rivers on the Water bodies layer to draw at their true in-game width: a fixed-width ribbon, taken straight from the game's own river mesh, laid along each river's course — so rivers read at a consistent, realistic size, join up with their tributaries, and no longer flood out across the valley or pinch to a thin line.
+
+## 0.8.12
+
+Fixed the kit list scrolling to a different spot whenever you edited a kit — the view now stays exactly where you're looking while kits re-sort and item counts update underneath.
+
+## 0.8.8
+
+Changed the kit folder collapse control to a themed chevron that fits the rest of the app.
+Changed the Kits "Remove item" button to remove every selected item at once, not just one (Ctrl- or Shift-click to select several).
+
+## 0.8.7
+
+Added collapsing kit folders: click a folder's header in the kit list to fold its kits away, so a long list stays manageable; folders stay folded as you keep editing.
+Fixed the kit list still nudging its scroll position when you edited a kit — the view now holds firm while kits re-sort underneath.
+
+## 0.8.6
+
+Added moving or copying items between kits by dragging: multi-select items (Ctrl- or Shift-click) and drag them onto another kit in the list — copied by default, or tick Move to take them out of the first kit, with a prompt to add all, skip duplicates, or just remove.
+Added mouse-wheel scrolling of the kit list while you drag items over it, so you can reach kits that are off-screen.
+Changed kit saving to "Save all kits" with autosave: kit edits save automatically 10 minutes after your last change (with a 60-second warning you can stop), on demand, and on exit — turn autosave off in the Kits tab.
+Changed a kit's name and folder to save the moment you finish editing them.
+Fixed the kit list jumping to the top when you edit a kit; the view now stays put while kits re-sort underneath.
+
+## 0.8.5
+
+Changed rivers on the Water bodies layer to fill the valley floor they actually run through — flooded from the terrain below each river's water line and kept to the channel — instead of a drawn band that could pinch thin or throw stray segments. Lakes and reservoirs fill from their own mined shape.
+
+## 0.8.4
+
+Changed rivers on the Water bodies layer to follow the land: each river is now filled out to its real banks, worked out from the valley the river carved into the terrain, so it widens through basins and river mouths and narrows in gorges instead of being a fixed-width line.
+
+## 0.8.3
+
+Changed rivers on the Water bodies layer to stay readable as ribbons when the whole map is in view, widening to their real size as you zoom in (they were showing as a thin centre line).
+Fixed dragging items between kits: Ctrl- or Shift-clicking to multi-select no longer starts a drag by accident, and a crash when dragging while a cell was being edited is gone.
+
+## 0.8.2
+
+Changed the Water bodies layer so it matches the real map: the sea is now drawn from the terrain (everywhere below sea level), so it follows the true coastline and includes the southern Z islands, and the stray off-map patch in the north is gone. Rivers now show at their real width instead of a thin centre line.
+
+## 0.8.1
+
+Added moving items between kits by dragging: multi-select items in a kit's list (Ctrl- or Shift-click), drag them onto another kit in the left-hand list, and choose whether to add them all, skip ones that kit already has, or just remove them from the first kit.
+
+## 0.8.0
+
+Added a Water bodies map layer: the island's rivers, lakes and the ocean, drawn over the Map tab — rivers as blue lines, lakes in light blue, the sea in a deeper blue. Toggle it under Island overlays. It's mined straight from the base game, so it matches the real coastline and waterways; freshwater fish live in the rivers and lakes, saltwater fish in the sea.
+
+## 0.7.7
+
+Changed how the add-item box highlights a kit's existing items: instead of hiding everything that doesn't match what you type, every item stays on the list — the matching ones rise to the top and are tinted, so you can see at a glance whether an item is already in the kit.
+
+## 0.7.6
+
+Changed the "set a property" controls on the Vehicles tab: pick Health, Fuel or Battery from a list, then Set Full, Set Empty, or Set to Value with your own number — instead of typing the property name.
+Added a "Destroy this vehicle?" prompt, with a "Don't show this again" option, when you set Health to 0 on the vehicle you're sitting in, since that destroys it.
+
+## 0.7.5
+
+Added a Vehicles tab to the Map's right bar, next to Players: the spawned vehicles as a list (name, ID, sector) that stays in step with the map — click a vehicle on the map to select it in the list, or a list row to highlight it on the map.
+Added vehicle actions in that tab: Teleport to (moves you to the vehicle), Delete (destroys it, asking first), and a Set field for the vehicle you're currently sitting in (health, fuel, battery and the like).
+Changed the Car ID filter: it moved from the Map's left Layers panel onto the Vehicles tab, and now narrows both the list and the map together.
+
+## 0.7.4
+
+Changed deleting locations: select several at once (Ctrl-click or Shift-click, or Delete key) and remove them in one step, and SACC now asks before any location is deleted.
+
+Changed how kits save: edits are kept in memory and written only when you press Save, with a red "unsaved changes" marker, a Revert button, and a Save / Discard / Cancel prompt before you leave a kit with unsaved edits — switching kits, switching tabs, or closing — so a kit's work is hard to lose or overwrite by accident.
+
 ## 0.7.3
 
 A big one: player management now lives on the map, base map layers stack with transparency, and the spawner knows far more about every item.

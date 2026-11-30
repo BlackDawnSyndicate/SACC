@@ -95,6 +95,10 @@
       "notes": "Verified in-game 2026-11-11: Bring with a player selected moves them to the admin.",
       "confidence": "Verified",
       "params": [ { "name": "player", "kind": "Player" } ] },
+    { "id": "teleport-to-vehicle", "name": "Teleport to vehicle", "category": "Teleport", "template": "#TeleportToVehicle {id}[ {player}]",
+      "description": "Teleports you (or the given player) to the vehicle with that alias or ID.", "confidence": "Documented",
+      "notes": "Documented at scumsa.com admin-commands reference (read 2026-11-26): #TeleportToVehicle Vehicle:vehicle [Teleportee:player]; omit the player to move yourself. Not yet verified in-game.",
+      "params": [ { "name": "id", "kind": "Text" }, { "name": "player", "kind": "Player", "optional": true } ] },
 
     { "id": "spawn-item", "name": "Spawn item", "category": "Spawning", "template": "#SpawnItem {item} {amount}[ StackCount {stack}]",
       "description": "Spawns an item in front of you. StackCount sets rounds in a magazine or units in a stack; a large value (e.g. 200) fills it, since the game caps overflow.",
@@ -205,6 +209,14 @@
       "params": [ { "name": "enabled", "kind": "Bool", "default": "true" } ] },
     { "id": "destroy-all-vehicles", "name": "Destroy ALL vehicles", "category": "World", "template": "#DestroyAllVehicles Please",
       "description": "Destroys every vehicle on the server. The literal word 'Please' is part of the command.",
-      "confidence": "Documented", "dangerous": true }
+      "confidence": "Documented", "dangerous": true },
+    { "id": "destroy-vehicle", "name": "Destroy vehicle", "category": "World", "template": "#DestroyVehicle {id}",
+      "description": "Destroys the vehicle with that alias or ID.", "confidence": "Documented",
+      "notes": "Documented at scumsa.com admin-commands reference (read 2026-11-26): #DestroyVehicle Vehicle:vehicle. Not yet verified in-game. The Vehicles bar asks before sending.",
+      "params": [ { "name": "id", "kind": "Text" } ] },
+    { "id": "set-mounted-vehicle-property", "name": "Set mounted vehicle property", "category": "World", "template": "#SetMountedVehicleProperty {property} {value}",
+      "description": "Sets a property (e.g. Health, Fuel, Battery) on the vehicle you are currently mounted in; does nothing when you are not mounted.", "confidence": "Unverified",
+      "notes": "Documented at scumsa.com admin-commands reference (read 2026-11-26) as #SetMountedVehicleProperty 'Property Name':text Value:number, at the Elevated permission level. The valid property names and the exact value format are not documented there, so this stays Unverified: test in-game.",
+      "params": [ { "name": "property", "kind": "Text", "hint": "e.g. Health" }, { "name": "value", "kind": "Text", "hint": "a number, e.g. 100" } ] }
   ]
 }

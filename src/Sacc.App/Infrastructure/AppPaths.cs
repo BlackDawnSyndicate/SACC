@@ -31,6 +31,13 @@ public static class AppPaths
     /// <summary>The overlays SACC actually uses: your own if present, else the bundled one. The returned path may not exist.</summary>
     public static string ActiveMapFeatures => File.Exists(UserMapFeatures) ? UserMapFeatures : BundledMapFeatures;
 
+    /// <summary>Your hand-edited water overlay (water-overlay.geojson), saved by the Map tab's water editor; overrides the bundled seed.</summary>
+    public static string UserWaterOverlay => Path.Combine(Root, "water-overlay.geojson");
+    /// <summary>The traced water overlay shipped with SACC in data\mapfeatures\, the seed the editor starts from.</summary>
+    public static string BundledWaterOverlay => Path.Combine(AppContext.BaseDirectory, "data", "mapfeatures", "water-overlay.geojson");
+    /// <summary>The water overlay SACC actually uses: your edited copy if present, else the bundled seed. The returned path may not exist.</summary>
+    public static string ActiveWaterOverlay => File.Exists(UserWaterOverlay) ? UserWaterOverlay : BundledWaterOverlay;
+
     /// <summary>The user's editable catalog, created on demand from the bundled one.</summary>
     public static string UserCatalog => Path.Combine(Root, "commands.json");
     public static string BundledCatalog => Path.Combine(AppContext.BaseDirectory, "data", "commands.json");

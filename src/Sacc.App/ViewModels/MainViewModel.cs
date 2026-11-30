@@ -19,15 +19,19 @@ public sealed partial class MainViewModel : ObservableObject
     private readonly GameLink _game = new();
     private readonly Profile _profile;
     private readonly Func<string, bool> _confirm;
+    private readonly Func<string, (bool Confirmed, bool DontAskAgain)> _confirmDontShowAgain;
     private readonly Func<IntPtr> _ownWindow;
     private readonly DispatcherTimer _probeTimer;
     private CancellationTokenSource? _cts;
     private CommandCatalog _catalog = new();
 
-    public MainViewModel(Func<string, bool> confirm, Func<IntPtr> ownWindow)
+    public MainViewModel(Func<string, bool> confirm, Func<string, SaveChoice> confirmSave, Func<IntPtr> ownWindow,
+        Func<string, (bool Confirmed, bool DontAskAgain)>? confirmDontShowAgain = null)
     {
         _confirm = confirm;
+        _confirmSave = confirmSave;
         _ownWindow = ownWindow;
+        _confirmDontShowAgain = confirmDontShowAgain ?? (msg => (confirm(msg), false));
         _profile = LoadProfile();
 
         Players = new(_profile.Players);
@@ -43,6 +47,7 @@ public sealed partial class MainViewModel : ObservableObject
         InitKits();
         InitContainers();
         InitTracking();
+        InitVehicles();
         InitMissions();
         InitMapLayers();
         RebuildMapLayers();   // seed from saved settings; reconciled again once the map's type list loads
@@ -65,7 +70,6 @@ public sealed partial class MainViewModel : ObservableObject
         MovePlayerToDestCommand = new AsyncCommand(MovePlayerToDestAsync, () => SelectedPlayer != null && TeleportDest != null);
 
         AddBookmarkCommand = new RelayCommand(() => { Bookmarks.Add(new Bookmark { Name = "New location" }); Save(); });
-        DeleteBookmarkCommand = new RelayCommand(() => { if (SelectedBookmark != null) { Bookmarks.Remove(SelectedBookmark); Save(); } }, () => SelectedBookmark != null);
         TeleportBookmarkCommand = new AsyncCommand(TeleportBookmarkAsync, () => SelectedBookmark != null);
         CaptureLocationCommand = new AsyncCommand(CaptureLocationAsync);
 
@@ -344,7 +348,6 @@ public sealed partial class MainViewModel : ObservableObject
     public ICommand MarkTeleportDestCommand { get; }
     public ICommand MovePlayerToDestCommand { get; }
     public ICommand AddBookmarkCommand { get; }
-    public ICommand DeleteBookmarkCommand { get; }
     public ICommand TeleportBookmarkCommand { get; }
     public ICommand CaptureLocationCommand { get; }
     public ICommand NewMacroCommand { get; }

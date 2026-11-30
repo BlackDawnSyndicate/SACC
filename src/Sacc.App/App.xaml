@@ -13,8 +13,12 @@
         <SolidColorBrush x:Key="TextBrush" Color="#23292E"/>
         <SolidColorBrush x:Key="FieldBrush" Color="#FFFFFF"/>
         <SolidColorBrush x:Key="BorderBrush" Color="#DADFE2"/>
+        <!-- Translucent accent tint for kit rows matching the add-item text; re-themed in ThemeManager. -->
+        <SolidColorBrush x:Key="MatchHighlightBrush" Color="#3CC8641E"/>
 
         <infra:ConfidenceBrushConverter x:Key="ConfidenceBrush"/>
+        <infra:TextContainsConverter x:Key="TextContains"/>
+        <infra:KitFolderExpandedConverter x:Key="KitFolderExpanded"/>
         <infra:NotEmptyToVisibilityConverter x:Key="NotEmptyToVisibility"/>
         <infra:InverseBoolToVisibilityConverter x:Key="InverseBoolToVisibility"/>
         <infra:InverseBoolConverter x:Key="InverseBool"/>
