@@ -33,6 +33,7 @@ public sealed partial class MainViewModel : ObservableObject
         _ownWindow = ownWindow;
         _confirmDontShowAgain = confirmDontShowAgain ?? (msg => (confirm(msg), false));
         _profile = LoadProfile();
+        if (AppPaths.IsPlayerEdition) _profile.Settings.PlayerMode = true;   // --player / SACC_PLAYER forces player mode on at startup
 
         Players = new(_profile.Players);
         Flags = new(_profile.Flags);
@@ -127,12 +128,30 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<ParamFieldViewModel> Fields { get; } = new();
     public ListCollectionView CommandsView { get; private set; }
 
-    /// <summary>Player edition (PNUT-SACC) hides every admin tool; admin SACC is the default. See <see cref="AppPaths.IsPlayerEdition"/>.</summary>
-    public bool IsPlayerEdition => AppPaths.IsPlayerEdition;
-    /// <summary>Inverse of <see cref="IsPlayerEdition"/>, for gating admin-only UI to Visible only outside the player edition.</summary>
-    public bool IsAdminEdition => !AppPaths.IsPlayerEdition;
-    public string EditionName => AppPaths.IsPlayerEdition ? "PNUT-SACC" : "SACC";
-    public string EditionTagline => AppPaths.IsPlayerEdition ? "Personal Navigation & Update Tracker" : "SCUM Admin Command Console";
+    /// <summary>Player edition (PNUT-SACC): hide every admin tool and run as a navigation-only app. A persisted, live
+    /// toggle (the header "PNUT" checkbox); the --player launch flag just forces it on at startup.</summary>
+    public bool IsPlayerEdition
+    {
+        get => Settings.PlayerMode;
+        set
+        {
+            if (Settings.PlayerMode == value) return;
+            Settings.PlayerMode = value;
+            Raise();
+            Raise(nameof(IsAdminEdition));
+            Raise(nameof(EditionName));
+            Raise(nameof(EditionTagline));
+            Raise(nameof(AppTitle));
+            PlayerModeChanged?.Invoke(value);
+            Save();
+        }
+    }
+    /// <summary>Inverse of <see cref="IsPlayerEdition"/>, for gating admin-only UI to Visible only outside player mode.</summary>
+    public bool IsAdminEdition => !Settings.PlayerMode;
+    /// <summary>Raised when player mode is toggled at runtime, so the window can reclaim/restore the admin layout columns.</summary>
+    public event Action<bool>? PlayerModeChanged;
+    public string EditionName => Settings.PlayerMode ? "PNUT-SACC" : "SACC";
+    public string EditionTagline => Settings.PlayerMode ? "Personal Navigation & Update Tracker" : "SCUM Admin Command Console";
 
     public string AppTitle => $"{EditionName} — {EditionTagline} {typeof(MainViewModel).Assembly.GetName().Version?.ToString(3)}";
     public bool SelfElevated => GameLink.SelfElevated;

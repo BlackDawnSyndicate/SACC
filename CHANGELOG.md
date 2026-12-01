@@ -4,6 +4,12 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.30
+
+Added a PNUT toggle up in the header (next to Dry run and On top) that switches into player mode live — hiding all the admin tools — and back, and remembers your choice.
+Added resizable, collapsible side panels on the Map: drag the dividers either side of the map to resize the left and right panels, and use the ‹ / › buttons at the map edges to hide or show them.
+Changed the Locations list to scroll sideways so all its columns are reachable in the narrow panel.
+
 ## 0.8.29
 
 Changed Locations to live with the other map tools (alongside Layers, GM spawn and Fishing on the map's left panel) instead of the Tools menu, since saved locations are map data.

@@ -141,6 +141,8 @@ public sealed class Settings
     public List<MapLayerState> MapLayers { get; set; } = new();
     /// <summary>The app's colour scheme (see ThemeManager): changes the header and accent colours. "Default" keeps the original look.</summary>
     public string Theme { get; set; } = "Default";
+    /// <summary>Player edition (PNUT-SACC): hide every admin tool and run as a navigation-only app. Toggled from the header.</summary>
+    public bool PlayerMode { get; set; }
 
     /// <summary>Units for height readouts (the minimap's AGL and MSL). Default Feet.</summary>
     public HeightUnit HeightUnit { get; set; } = HeightUnit.Feet;

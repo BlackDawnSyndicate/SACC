@@ -31,11 +31,55 @@ public partial class MainWindow : Window
         WireMap();
         WireMinimap();
 
-        if (AppPaths.IsPlayerEdition)
+        _vm.PlayerModeChanged += ApplyEditionLayout;
+        ApplyEditionLayout(_vm.IsPlayerEdition);
+    }
+
+    private double _rightBarWidth = 320, _leftPanelWidth = 270;
+
+    // Player mode hides the admin right bar, so reclaim its columns; admin mode restores them.
+    private void ApplyEditionLayout(bool player)
+    {
+        if (player)
         {
-            // Player edition (PNUT-SACC): the admin right bar is hidden, so reclaim its two columns.
+            if (RightBarCol.Width.Value > 0) _rightBarWidth = RightBarCol.Width.Value;
             RightGapCol.Width = new GridLength(0);
             RightBarCol.Width = new GridLength(0);
+        }
+        else
+        {
+            RightGapCol.Width = new GridLength(6);
+            RightBarCol.Width = new GridLength(_rightBarWidth);
+        }
+    }
+
+    private void ToggleLeftPanel_Click(object sender, RoutedEventArgs e)
+    {
+        if (LeftPanelCol.Width.Value > 0)
+        {
+            _leftPanelWidth = LeftPanelCol.Width.Value;
+            LeftPanelCol.Width = new GridLength(0);
+            LeftGapCol.Width = new GridLength(0);
+        }
+        else
+        {
+            LeftPanelCol.Width = new GridLength(_leftPanelWidth);
+            LeftGapCol.Width = new GridLength(6);
+        }
+    }
+
+    private void ToggleRightPanel_Click(object sender, RoutedEventArgs e)
+    {
+        if (RightBarCol.Width.Value > 0)
+        {
+            _rightBarWidth = RightBarCol.Width.Value;
+            RightBarCol.Width = new GridLength(0);
+            RightGapCol.Width = new GridLength(0);
+        }
+        else
+        {
+            RightBarCol.Width = new GridLength(_rightBarWidth);
+            RightGapCol.Width = new GridLength(6);
         }
     }
 
