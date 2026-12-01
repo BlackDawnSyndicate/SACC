@@ -17,7 +17,8 @@ public class FishDataTests
           "source": "test", "minedAt": "2026-11-30",
           "species": [
             { "name": "Carp", "display": "Carp", "icon": "Fish_Carp", "water": "fresh",
-              "minMass": 5, "maxMass": 10, "maxLength": 80, "bait": [],
+              "minMass": 5, "maxMass": 10, "maxLength": 80,
+              "bait": [ { "name": "Corn", "allure": 100 }, { "name": "Cheese", "allure": 80 } ],
               "activity": [0.1,0.1,0.1,0.1,0.1,0.1,0.6,0.9,1,1,1,1,1,1,0.9,0.6,0.1,0.1,0.1,0.1,0.1,0.1,0.1,0.1] },
             { "name": "Tuna", "display": "Tuna", "icon": "Fish_Tuna", "water": "salt",
               "minMass": 10, "maxMass": 50, "maxLength": 150, "bait": [], "activity": [] }
@@ -39,6 +40,9 @@ public class FishDataTests
             Assert.Equal("Fish_Carp", carp.Icon);
             Assert.Equal(80, carp.MaxLength);
             Assert.Equal(24, carp.Activity.Count);
+            Assert.Equal(2, carp.Bait.Count);
+            Assert.Equal("Corn", carp.Bait[0].Name);
+            Assert.Equal(100, carp.Bait[0].Allure);
 
             var tuna = data.Species.Single(s => s.Name == "Tuna");
             Assert.True(tuna.IsSalt);

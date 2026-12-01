@@ -1,7 +1,7 @@
 {
   "source": "SCUM base-game paks (pakchunk0-WindowsNoEditor), mined via SCUM Modding Studio `asset info`",
   "minedAt": "2026-11-30",
-  "note": "activity[h] = per-species bite activity 0..1 at hour h (0..23), sampled from Fish_<name>_TOD. water gates species (salt=sea, fresh=rivers/lakes). bait not authored in base game (deferred).",
+  "note": "activity[h] = per-species bite activity 0..1 at hour h (0..23), sampled from Fish_<name>_TOD. water gates species (salt=sea, fresh=rivers/lakes). bait not authored in base game (deferred). bait[] = recommended baits with Allure % (community documentation, not from the paks).",
   "hours": 24,
   "species": [
     {
@@ -12,7 +12,44 @@
       "minMass": 2.0,
       "maxMass": 5.0,
       "maxLength": 95.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Corn",
+          "allure": 100
+        },
+        {
+          "name": "Cheese",
+          "allure": 80
+        },
+        {
+          "name": "Cricket",
+          "allure": 80
+        },
+        {
+          "name": "Grasshopper",
+          "allure": 80
+        },
+        {
+          "name": "Meat",
+          "allure": 80
+        },
+        {
+          "name": "Red Worm",
+          "allure": 80
+        },
+        {
+          "name": "Boilies",
+          "allure": 40
+        },
+        {
+          "name": "Bread",
+          "allure": 20
+        },
+        {
+          "name": "Worm",
+          "allure": 20
+        }
+      ],
       "activity": [
         0.2,
         0.335,
@@ -48,7 +85,32 @@
       "minMass": 0.0,
       "maxMass": 3.0,
       "maxLength": 40.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Cricket",
+          "allure": 100
+        },
+        {
+          "name": "Grasshopper",
+          "allure": 100
+        },
+        {
+          "name": "Meat",
+          "allure": 100
+        },
+        {
+          "name": "Red Worm",
+          "allure": 100
+        },
+        {
+          "name": "Bleak",
+          "allure": 80
+        },
+        {
+          "name": "Boilies",
+          "allure": 50
+        }
+      ],
       "activity": [
         0.2,
         0.338,
@@ -84,7 +146,20 @@
       "minMass": 0.1,
       "maxMass": 0.3,
       "maxLength": 25.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Bread",
+          "allure": 100
+        },
+        {
+          "name": "Worm",
+          "allure": 100
+        },
+        {
+          "name": "Corn",
+          "allure": 40
+        }
+      ],
       "activity": [
         1.0,
         1.0,
@@ -120,7 +195,28 @@
       "minMass": 5.0,
       "maxMass": 10.0,
       "maxLength": 80.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Corn",
+          "allure": 100
+        },
+        {
+          "name": "Cheese",
+          "allure": 80
+        },
+        {
+          "name": "Boilies",
+          "allure": 40
+        },
+        {
+          "name": "Bread",
+          "allure": 20
+        },
+        {
+          "name": "Worm",
+          "allure": 20
+        }
+      ],
       "activity": [
         1.0,
         1.0,
@@ -156,7 +252,44 @@
       "minMass": 5.0,
       "maxMass": 50.0,
       "maxLength": 160.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Boilies",
+          "allure": 100
+        },
+        {
+          "name": "Cheese",
+          "allure": 100
+        },
+        {
+          "name": "Cricket",
+          "allure": 80
+        },
+        {
+          "name": "Grasshopper",
+          "allure": 80
+        },
+        {
+          "name": "Meat",
+          "allure": 80
+        },
+        {
+          "name": "Red Worm",
+          "allure": 80
+        },
+        {
+          "name": "Corn",
+          "allure": 60
+        },
+        {
+          "name": "Bleak",
+          "allure": 40
+        },
+        {
+          "name": "Worm",
+          "allure": 20
+        }
+      ],
       "activity": [
         1.0,
         1.0,
@@ -192,7 +325,24 @@
       "minMass": 2.0,
       "maxMass": 4.0,
       "maxLength": 70.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Cheese",
+          "allure": 100
+        },
+        {
+          "name": "Worm",
+          "allure": 100
+        },
+        {
+          "name": "Corn",
+          "allure": 40
+        },
+        {
+          "name": "Bread",
+          "allure": 20
+        }
+      ],
       "activity": [
         1.0,
         1.0,
@@ -228,7 +378,40 @@
       "minMass": 0.5,
       "maxMass": 2.0,
       "maxLength": 65.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Corn",
+          "allure": 100
+        },
+        {
+          "name": "Cheese",
+          "allure": 80
+        },
+        {
+          "name": "Boilies",
+          "allure": 40
+        },
+        {
+          "name": "Grasshopper",
+          "allure": 30
+        },
+        {
+          "name": "Meat",
+          "allure": 30
+        },
+        {
+          "name": "Red Worm",
+          "allure": 30
+        },
+        {
+          "name": "Bread",
+          "allure": 20
+        },
+        {
+          "name": "Worm",
+          "allure": 20
+        }
+      ],
       "activity": [
         1.0,
         1.0,
@@ -264,7 +447,28 @@
       "minMass": 2.0,
       "maxMass": 15.0,
       "maxLength": 55.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Bleak",
+          "allure": 100
+        },
+        {
+          "name": "Cricket",
+          "allure": 80
+        },
+        {
+          "name": "Grasshopper",
+          "allure": 80
+        },
+        {
+          "name": "Meat",
+          "allure": 80
+        },
+        {
+          "name": "Red Worm",
+          "allure": 80
+        }
+      ],
       "activity": [
         0.2,
         0.367,
@@ -300,7 +504,40 @@
       "minMass": 0.2,
       "maxMass": 2.0,
       "maxLength": 35.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Corn",
+          "allure": 100
+        },
+        {
+          "name": "Cheese",
+          "allure": 80
+        },
+        {
+          "name": "Boilies",
+          "allure": 40
+        },
+        {
+          "name": "Grasshopper",
+          "allure": 30
+        },
+        {
+          "name": "Meat",
+          "allure": 30
+        },
+        {
+          "name": "Red Worm",
+          "allure": 30
+        },
+        {
+          "name": "Bread",
+          "allure": 20
+        },
+        {
+          "name": "Worm",
+          "allure": 20
+        }
+      ],
       "activity": [
         1.0,
         1.0,
@@ -336,7 +573,20 @@
       "minMass": 0.1,
       "maxMass": 0.3,
       "maxLength": 20.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Bread",
+          "allure": 100
+        },
+        {
+          "name": "Worm",
+          "allure": 100
+        },
+        {
+          "name": "Corn",
+          "allure": 40
+        }
+      ],
       "activity": [
         1.0,
         1.0,
@@ -372,7 +622,32 @@
       "minMass": 8.0,
       "maxMass": 16.0,
       "maxLength": 160.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Sardine",
+          "allure": 100
+        },
+        {
+          "name": "Bleak",
+          "allure": 80
+        },
+        {
+          "name": "Cricket",
+          "allure": 80
+        },
+        {
+          "name": "Grasshopper",
+          "allure": 80
+        },
+        {
+          "name": "Meat",
+          "allure": 80
+        },
+        {
+          "name": "Red Worm",
+          "allure": 80
+        }
+      ],
       "activity": [
         0.2,
         0.2,
@@ -408,7 +683,36 @@
       "minMass": 2.0,
       "maxMass": 6.0,
       "maxLength": 70.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Cricket",
+          "allure": 100
+        },
+        {
+          "name": "Meat",
+          "allure": 100
+        },
+        {
+          "name": "Red Worm",
+          "allure": 100
+        },
+        {
+          "name": "Cheese",
+          "allure": 80
+        },
+        {
+          "name": "Bleak",
+          "allure": 60
+        },
+        {
+          "name": "Corn",
+          "allure": 60
+        },
+        {
+          "name": "Grasshopper",
+          "allure": 10
+        }
+      ],
       "activity": [
         0.05,
         0.062,
@@ -444,7 +748,20 @@
       "minMass": 0.1,
       "maxMass": 0.15,
       "maxLength": 15.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Bread",
+          "allure": 100
+        },
+        {
+          "name": "Corn",
+          "allure": 30
+        },
+        {
+          "name": "Worm",
+          "allure": 1
+        }
+      ],
       "activity": [
         0.2,
         0.458,
@@ -480,7 +797,36 @@
       "minMass": 10.0,
       "maxMass": 50.0,
       "maxLength": 150.0,
-      "bait": [],
+      "bait": [
+        {
+          "name": "Boilies",
+          "allure": 100
+        },
+        {
+          "name": "Sardine",
+          "allure": 100
+        },
+        {
+          "name": "Cricket",
+          "allure": 80
+        },
+        {
+          "name": "Grasshopper",
+          "allure": 80
+        },
+        {
+          "name": "Meat",
+          "allure": 80
+        },
+        {
+          "name": "Red Worm",
+          "allure": 80
+        },
+        {
+          "name": "Bleak",
+          "allure": 60
+        }
+      ],
       "activity": [
         0.05,
         0.05,
@@ -508,5 +854,6 @@
         0.525
       ]
     }
-  ]
+  ],
+  "baitSource": "Community-documented fish attraction (Allure %) from community documentation (Dec 2023). Not authored in the paks; may drift with game patches."
 }

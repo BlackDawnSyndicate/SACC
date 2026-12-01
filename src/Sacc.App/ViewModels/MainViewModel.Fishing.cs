@@ -144,6 +144,12 @@ public sealed class FishSpeciesVM : ObservableObject
     /// <summary>When this species is biting (activity ≥ 0.5), as a readable window.</summary>
     public string ActiveLabel { get; }
 
+    /// <summary>Recommended baits, best first (community wiki). Empty-safe.</summary>
+    public string BaitLabel =>
+        Model.Bait.Count == 0 ? "" : "Bait: " + string.Join(" · ", Model.Bait.Select(b => $"{b.Name} {b.Allure}%"));
+
+    public bool HasBait => Model.Bait.Count > 0;
+
     private bool _activeNow;
     public bool IsActiveNow { get => _activeNow; private set => Set(ref _activeNow, value); }
 

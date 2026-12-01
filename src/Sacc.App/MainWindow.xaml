@@ -959,6 +959,8 @@
                                                             <TextBlock Text="{Binding WaterLabel}" Style="{StaticResource Muted}" FontSize="11"/>
                                                             <TextBlock Text="{Binding SizeLabel}" Style="{StaticResource Muted}" FontSize="11"/>
                                                             <TextBlock Text="{Binding ActiveLabel}" Style="{StaticResource Muted}" FontSize="11"/>
+                                                            <TextBlock Text="{Binding BaitLabel}" Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"
+                                                                       Visibility="{Binding HasBait, Converter={StaticResource BoolToVisibility}}"/>
                                                         </StackPanel>
                                                     </DockPanel>
                                                 </DataTemplate>

@@ -22,12 +22,20 @@ public sealed record FishSpecies
     public double MinMass { get; init; }
     public double MaxMass { get; init; }
     public double MaxLength { get; init; }
-    /// <summary>Baits that catch this species. Empty for now: the base game does not author a bait↔fish map (deferred).</summary>
-    public IReadOnlyList<string> Bait { get; init; } = [];
+    /// <summary>Recommended baits for this species, best allure first. Sourced from the community wiki (the base game
+    /// authors no bait↔fish map), so it's guidance, not a mined fact.</summary>
+    public IReadOnlyList<FishBait> Bait { get; init; } = [];
     /// <summary>24 hourly activity values (0..1), index = hour of day. Empty if the curve was unavailable.</summary>
     public IReadOnlyList<double> Activity { get; init; } = [];
 
     public bool IsSalt => Water.Equals("salt", StringComparison.OrdinalIgnoreCase);
+
+    /// <summary>A bait and how well it attracts this species (0..100), per the community wiki.</summary>
+    public sealed record FishBait
+    {
+        public string Name { get; init; } = "";
+        public int Allure { get; init; }
+    }
 
     /// <summary>Bite activity (0..1) at the given hour (wrapped to 0..23); 0 when no curve was mined.</summary>
     public double ActivityAt(int hour) =>
