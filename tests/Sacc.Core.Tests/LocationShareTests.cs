@@ -6,7 +6,8 @@ public class LocationShareTests
 {
     private static SharedLocation Sample() => new()
     {
-        Id = "abc123", Name = "Bob", X = -833094.5, Y = -473196.5, Z = 1234.5,
+        Id = "d:1234567890", Name = "Bob", SteamId = "76561198000000001", DiscordId = "1234567890",
+        X = -833094.5, Y = -473196.5, Z = 1234.5,
         Updated = DateTimeOffset.FromUnixTimeMilliseconds(1_800_000_000_000),
     };
 
@@ -21,10 +22,26 @@ public class LocationShareTests
         Assert.NotNull(back);
         Assert.Equal(loc.Id, back!.Id);
         Assert.Equal(loc.Name, back.Name);
+        Assert.Equal(loc.SteamId, back.SteamId);
+        Assert.Equal(loc.DiscordId, back.DiscordId);
         Assert.Equal(loc.X, back.X);
         Assert.Equal(loc.Y, back.Y);
         Assert.Equal(loc.Z, back.Z);
         Assert.Equal(loc.Updated, back.Updated);
+    }
+
+    [Fact]
+    public void OmitsIdentityFieldsWhenAbsentAndStillParses()
+    {
+        var loc = new SharedLocation { Id = "i:guid", Name = "Anon", X = 1, Y = 2, Z = 3, Updated = DateTimeOffset.UtcNow };
+        var msg = LocationShare.Encode(loc);
+        Assert.DoesNotContain("\"s\"", msg);
+        Assert.DoesNotContain("\"d\"", msg);
+
+        var back = LocationShare.TryParse(msg);
+        Assert.NotNull(back);
+        Assert.Equal("", back!.SteamId);
+        Assert.Equal("", back.DiscordId);
     }
 
     [Fact]

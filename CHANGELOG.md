@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.33
+
+Changed location sharing to prove who each marker is, and to split the Discord access into safer pieces. Sign in with your own Discord account (Settings → Location sharing → Log in with Discord) and your marker carries your verified Discord identity; SACC also detects your SteamID64 from the local Steam install and attaches it, so a shared position is tied to a real account instead of a typed-in name. The group no longer shares one all-powerful bot token: reading the channel uses a read-only bot (invited with View Channel + Read Message History only — it can't post, delete or manage anything), and posting your own position uses a post-only channel webhook (it can't read or manage anything). Neither credential can act as an owner, and if either leaks the worst case is reading locations you already share or spamming one channel. (Discord login activates once the app's sign-in id is configured in the build.)
+
 ## 0.8.32
 
 Added location sharing (the PNUT "Update Tracker"): share your position with your group over a Discord channel and see each other on the map. One person makes a free Discord bot, invites it to a channel, and shares the bot token and channel id with the group; everyone pastes those into Settings → Location sharing, picks a display name, and turns on sharing. Broadcasting your own position is opt-in (off = watch only); friends show as green markers and drop off after a few minutes without an update. Nothing is hosted by us — the clients talk straight to Discord.

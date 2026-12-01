@@ -1588,7 +1588,23 @@
                                 <StackPanel>
                                     <TextBlock Text="Location sharing (PNUT)" FontWeight="Bold" Margin="0,0,0,6"/>
                                     <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
-                                               Text="Share your position with your group over a Discord channel and see each other on the map. One person makes a free Discord bot, invites it to a channel, and shares the bot token and channel id with the group (the token is trusted within the group). Paste them below. Broadcasting is opt-in; off means you only watch others."/>
+                                               Text="Share your position with your group over a Discord channel and see each other on the map. Sign in with your own Discord account so your marker is a verified identity (your SteamID64 is detected and attached too). Reading and posting use two low-privilege credentials — a read-only bot token and a post-only webhook — set up once per group. Broadcasting is opt-in; off means you only watch others."/>
+
+                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock Text="Your identity" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                            <TextBlock Text="{Binding ShareIdentityLabel}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                                            <WrapPanel Visibility="{Binding DiscordLoginAvailable, Converter={StaticResource BoolToVisibility}}">
+                                                <Button Command="{Binding SignInCommand}" Content="Log in with Discord" Margin="0,0,8,0"/>
+                                                <Button Command="{Binding SignOutCommand}" Content="Sign out"
+                                                        Visibility="{Binding SignedIn, Converter={StaticResource BoolToVisibility}}"/>
+                                            </WrapPanel>
+                                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                                       Visibility="{Binding DiscordLoginAvailable, Converter={StaticResource InverseBoolToVisibility}}"
+                                                       Text="Discord sign-in isn't configured in this build yet; your marker will share as name + SteamID64 only."/>
+                                        </StackPanel>
+                                    </Border>
+
                                     <CheckBox Content="Enable location sharing" IsChecked="{Binding ShareEnabled}" Margin="0,0,0,4"/>
                                     <CheckBox Content="Broadcast my location (off = watch only)" IsChecked="{Binding ShareBroadcast}" Margin="0,0,0,8"/>
                                     <DockPanel Margin="0,0,0,4">
@@ -1600,10 +1616,15 @@
                                         <TextBox Text="{Binding ShareChannelId, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left"
                                                  ToolTip="Right-click the Discord channel → Copy Channel ID (needs Developer Mode on in Discord)."/>
                                     </DockPanel>
-                                    <DockPanel Margin="0,0,0,8">
-                                        <TextBlock Text="Bot token" Width="110" VerticalAlignment="Center"/>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Read bot token" Width="110" VerticalAlignment="Center"/>
                                         <TextBox Text="{Binding ShareBotToken, UpdateSourceTrigger=LostFocus}" Width="360" HorizontalAlignment="Left"
-                                                 ToolTip="The group's Discord bot token (Bot → Reset Token in the Discord developer portal)."/>
+                                                 ToolTip="The group's read-only bot token. Invite it with only View Channel + Read Message History (no Send, no Manage). Bot → Reset Token in the Discord developer portal."/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock Text="Webhook URL" Width="110" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding ShareWebhookUrl, UpdateSourceTrigger=LostFocus}" Width="360" HorizontalAlignment="Left"
+                                                 ToolTip="The channel's post-only webhook (channel → Edit → Integrations → Webhooks → New Webhook → Copy Webhook URL). Only needed to broadcast your own position."/>
                                     </DockPanel>
                                     <WrapPanel>
                                         <Button Command="{Binding TestShareCommand}" Content="Test connection"/>

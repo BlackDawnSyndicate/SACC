@@ -10,10 +10,18 @@ namespace Sacc.Core;
 /// </summary>
 public sealed record SharedLocation
 {
-    /// <summary>Stable per-install id so a player's message is recognised and updated, not duplicated.</summary>
+    /// <summary>
+    /// Stable identity key so a player's message is recognised and updated, not duplicated. It is the player's
+    /// verified Discord id when they've signed in, else their detected SteamID64, else a per-install guid —
+    /// see <c>MainViewModel.ResolveShareIdentity</c>. Prefixed by kind ("d:"/"s:"/"i:") so the id spaces never collide.
+    /// </summary>
     public string Id { get; init; } = "";
-    /// <summary>Display name shown on the map.</summary>
+    /// <summary>Display name shown on the map (the verified Discord name by default).</summary>
     public string Name { get; init; } = "";
+    /// <summary>The player's SteamID64 if SACC could detect it locally; "" otherwise. Ties the marker to an in-game account.</summary>
+    public string SteamId { get; init; } = "";
+    /// <summary>The player's Discord user id, verified by sign-in; "" if they haven't signed in.</summary>
+    public string DiscordId { get; init; } = "";
     public double X { get; init; }
     public double Y { get; init; }
     public double Z { get; init; }
@@ -37,6 +45,8 @@ public static class LocationShare
     {
         public string Id { get; set; } = "";
         public string Name { get; set; } = "";
+        public string? S { get; set; }   // SteamID64, omitted when absent
+        public string? D { get; set; }   // Discord user id, omitted when absent
         public double X { get; set; }
         public double Y { get; set; }
         public double Z { get; set; }
@@ -51,7 +61,13 @@ public static class LocationShare
     /// <summary>The message content to post/edit for this location.</summary>
     public static string Encode(SharedLocation loc)
     {
-        var dto = new Dto { Id = loc.Id, Name = loc.Name, X = loc.X, Y = loc.Y, Z = loc.Z, T = loc.Updated.ToUnixTimeMilliseconds() };
+        var dto = new Dto
+        {
+            Id = loc.Id, Name = loc.Name,
+            S = string.IsNullOrEmpty(loc.SteamId) ? null : loc.SteamId,
+            D = string.IsNullOrEmpty(loc.DiscordId) ? null : loc.DiscordId,
+            X = loc.X, Y = loc.Y, Z = loc.Z, T = loc.Updated.ToUnixTimeMilliseconds(),
+        };
         return Prefix + JsonSerializer.Serialize(dto, Options);
     }
 
@@ -67,6 +83,8 @@ public static class LocationShare
             {
                 Id = dto.Id,
                 Name = dto.Name ?? "",
+                SteamId = dto.S ?? "",
+                DiscordId = dto.D ?? "",
                 X = dto.X,
                 Y = dto.Y,
                 Z = dto.Z,

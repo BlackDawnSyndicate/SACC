@@ -149,14 +149,20 @@ public sealed class Settings
     public bool ShareEnabled { get; set; }
     /// <summary>Opt-in: post your own position to the channel. Off = you only watch others.</summary>
     public bool ShareBroadcast { get; set; }
-    /// <summary>The group's Discord bot token (shared within a trusted group).</summary>
+    /// <summary>The group's read-only Discord bot token (View Channel + Read Message History only; shared within a trusted group).</summary>
     public string ShareBotToken { get; set; } = "";
-    /// <summary>The Discord channel id locations are posted to.</summary>
+    /// <summary>The Discord channel id locations live in (read by the bot).</summary>
     public string ShareChannelId { get; set; } = "";
-    /// <summary>Your display name on the shared map.</summary>
+    /// <summary>The post-only channel webhook URL your own position is posted through.</summary>
+    public string ShareWebhookUrl { get; set; } = "";
+    /// <summary>Your display name on the shared map (defaults to your verified Discord name).</summary>
     public string ShareName { get; set; } = "";
-    /// <summary>A stable id generated once, so your position message is updated rather than duplicated.</summary>
+    /// <summary>A stable id generated once, used only as a last-resort identity when you haven't signed in and no SteamID64 was found.</summary>
     public string ShareId { get; set; } = "";
+    /// <summary>Your verified Discord user id, from signing in; empty until you do. The primary shared identity.</summary>
+    public string ShareDiscordId { get; set; } = "";
+    /// <summary>Your verified Discord display name, captured at sign-in.</summary>
+    public string ShareDiscordName { get; set; } = "";
 
     /// <summary>Units for height readouts (the minimap's AGL and MSL). Default Feet.</summary>
     public HeightUnit HeightUnit { get; set; } = HeightUnit.Feet;
