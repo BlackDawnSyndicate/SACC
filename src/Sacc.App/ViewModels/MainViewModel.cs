@@ -847,16 +847,22 @@ public sealed partial class MainViewModel : ObservableObject
     {
         try
         {
-            var profile = JsonStore.LoadOrDefault<Profile>(AppPaths.Profile);
+            var (profile, clean) = JsonStore.LoadProfileResilient(AppPaths.Profile);
+            if (!clean)
+            {
+                // The file didn't fully parse (e.g. a schema change after an upgrade), but the player's settings were
+                // salvaged. Keep a copy of the old file rather than discarding it; the next save rewrites it cleanly.
+                var aside = AppPaths.Profile + $".broken-{DateTime.Now:yyyyMMddHHmmss}";
+                try { File.Copy(AppPaths.Profile, aside, overwrite: true); } catch (IOException) { }
+                FileLog.Write("WARN", $"Profile didn't fully parse; kept your settings and copied the old file to {aside}");
+            }
+
             profile.Migrate();
             return profile;
         }
-        catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException)
+        catch (IOException ex)
         {
-            // Keep the unreadable file for the user rather than silently overwriting it.
-            var aside = AppPaths.Profile + $".broken-{DateTime.Now:yyyyMMddHHmmss}";
-            try { File.Move(AppPaths.Profile, aside); } catch (IOException) { }
-            FileLog.Write("ERROR", $"Profile unreadable, moved to {aside}: {ex.Message}");
+            FileLog.Write("ERROR", $"Profile unreadable: {ex.Message}");
             return new Profile();
         }
     }

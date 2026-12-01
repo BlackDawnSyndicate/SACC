@@ -916,8 +916,8 @@
                                 </ScrollViewer>
                             </TabItem>
                             <TabItem Header="Fishing">
-                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-                                    <StackPanel Margin="0,6,0,0">
+                                <DockPanel Margin="0,6,0,0" LastChildFill="True">
+                                    <StackPanel DockPanel.Dock="Top">
                                         <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
                                                    Text="What's biting, and when. Saltwater fish live in the sea, freshwater fish in the rivers and lakes."/>
                                         <CheckBox Content="Show fishing map" IsChecked="{Binding MapShowFishing}" FontWeight="Bold" Margin="0,0,0,8"/>
@@ -936,9 +936,10 @@
                                         </WrapPanel>
                                         <TextBlock Text="{Binding FishHereLabel}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                         <TextBlock Text="Species" Style="{StaticResource SectionLabel}" Margin="0,0,0,2"/>
-                                        <ListBox ItemsSource="{Binding FishSpeciesList}" SelectedItem="{Binding SelectedFishSpecies}" MaxHeight="430"
-                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                                 ToolTip="Click a fish to highlight its water on the map; faded rows aren't biting at the set time.">
+                                    </StackPanel>
+                                    <ListBox ItemsSource="{Binding FishSpeciesList}" SelectedItem="{Binding SelectedFishSpecies}"
+                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                             ToolTip="Click a fish to highlight its water on the map; faded rows aren't biting at the set time.">
                                             <ListBox.ItemContainerStyle>
                                                 <Style TargetType="ListBoxItem">
                                                     <Setter Property="Opacity" Value="0.4"/>
@@ -965,9 +966,8 @@
                                                     </DockPanel>
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
-                                        </ListBox>
-                                    </StackPanel>
-                                </ScrollViewer>
+                                    </ListBox>
+                                </DockPanel>
                             </TabItem>
                         </TabControl>
                     </DockPanel>
