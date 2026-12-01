@@ -77,6 +77,17 @@ public partial class MinimapWindow : Window
         MiniMap.LabelUprightAngle = -angle;  // counter-rotate text so labels stay upright
     }
 
+    /// <summary>
+    /// Show the player's altitude: <paramref name="mslMetres"/> above sea level (always known from Z) and
+    /// <paramref name="aglMetres"/> above the terrain grid (null when no grid height is known at the position).
+    /// </summary>
+    public void SetAltitude(double mslMetres, double? aglMetres, HeightUnit unit)
+    {
+        MslText.Text = $"MSL {Units.FormatHeight(mslMetres, unit)}";
+        AglText.Text = aglMetres is { } agl ? $"AGL {Units.FormatHeight(agl, unit)}" : "AGL —";
+        AltitudePanel.Visibility = Visibility.Visible;
+    }
+
     /// <summary>Always-on mode: show and stay (no fade).</summary>
     public void ShowSteady()
     {

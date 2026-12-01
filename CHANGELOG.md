@@ -4,6 +4,15 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.25
+
+Added a Units setting: pick feet or metres for heights (the minimap's AGL and MSL) and metric or imperial for distances. Heights default to feet; distances default to metres and kilometres.
+
+## 0.8.24
+
+Added an altitude readout to the position minimap: each time your coordinates are copied it shows your height above sea level (MSL), and your height above the ground (AGL) when a terrain grid is loaded.
+Added recommended baits to the Fishing map: each fish now lists the baits that catch it, best first, with the community-documented attraction percentage (the base game doesn't publish a bait-to-fish table, so these come from community documentation).
+
 ## 0.8.23
 
 Fixed the Fishing map not showing where a saltwater fish lives: selecting one (tuna, dentex, orata, sardine) now tints the sea gold, the way selecting a freshwater fish outlines its rivers and lakes.

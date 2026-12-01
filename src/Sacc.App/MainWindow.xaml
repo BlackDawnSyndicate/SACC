@@ -1522,6 +1522,13 @@
                             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="presses Ctrl+C for you, only while SCUM is the focused window"/>
                             <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Auto-copy every (s)"/><TextBox Text="{Binding MinimapAutoCopySeconds}" AutomationProperties.Name="Auto-copy interval seconds"/></DockPanel>
                             <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Text="how often to refresh your position automatically"/>
+
+                            <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,12"/>
+                            <TextBlock Text="Units" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                            <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Height units"/><ComboBox ItemsSource="{Binding HeightUnits}" SelectedItem="{Binding HeightUnit}" AutomationProperties.Name="Height units"/></DockPanel>
+                            <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="minimap AGL and MSL (default Feet)"/>
+                            <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Distance units"/><ComboBox ItemsSource="{Binding DistanceUnits}" SelectedItem="{Binding DistanceUnit}" AutomationProperties.Name="Distance units"/></DockPanel>
+                            <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Text="Metric = metres/kilometres (default); Imperial = feet/miles"/>
                         </StackPanel>
 
                         <!-- Full-width: actions and notes -->

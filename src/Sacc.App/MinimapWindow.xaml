@@ -30,6 +30,15 @@
                         <RotateTransform x:Name="MapRotate" Angle="0"/>
                     </map:MapView.RenderTransform>
                 </map:MapView>
+                <!-- altitude readout: MSL (above sea level) and AGL (above the terrain grid); does not rotate -->
+                <Border x:Name="AltitudePanel" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6"
+                        Background="#B0000000" CornerRadius="3" Padding="6,3" Visibility="Collapsed"
+                        ToolTip="MSL = height above sea level. AGL = height above the terrain grid (ground only, not buildings), shown when a terrain grid is loaded. Units set in Settings (default feet).">
+                    <StackPanel>
+                        <TextBlock x:Name="MslText" FontSize="11" FontWeight="SemiBold" Foreground="White" Text="MSL —"/>
+                        <TextBlock x:Name="AglText" FontSize="11" FontWeight="SemiBold" Foreground="White" Text="AGL —"/>
+                    </StackPanel>
+                </Border>
                 <!-- compass: fixed disc, needle + N rotate to point at true north -->
                 <Grid Width="36" Height="36" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6">
                     <Ellipse Fill="#B0000000" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"/>

@@ -204,6 +204,23 @@ public sealed partial class MainViewModel : ObservableObject
         set { Settings.MinimapAutoCopySeconds = Math.Max(1, value); Raise(); Save(); MinimapChanged?.Invoke(); }
     }
 
+    // ---- units
+
+    public IEnumerable<HeightUnit> HeightUnits => Enum.GetValues<HeightUnit>();
+    /// <summary>Units for height readouts (minimap AGL/MSL); re-applies the minimap so the readout updates at once.</summary>
+    public HeightUnit HeightUnit
+    {
+        get => Settings.HeightUnit;
+        set { Settings.HeightUnit = value; Raise(); Save(); MinimapChanged?.Invoke(); }
+    }
+
+    public IEnumerable<DistanceUnit> DistanceUnits => Enum.GetValues<DistanceUnit>();
+    public DistanceUnit DistanceUnit
+    {
+        get => Settings.DistanceUnit;
+        set { Settings.DistanceUnit = value; Raise(); Save(); }
+    }
+
     /// <summary>Press Ctrl+C in the game to copy the current position — but only when the game is focused, so SACC never steals focus.</summary>
     public void TryAutoCopyPosition()
     {

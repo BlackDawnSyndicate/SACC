@@ -20,6 +20,24 @@ public enum MinimapMode
     Always,
 }
 
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum HeightUnit
+{
+    /// <summary>Feet (default): altitude readouts such as the minimap's AGL and MSL.</summary>
+    Feet,
+    /// <summary>Metres.</summary>
+    Metres,
+}
+
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum DistanceUnit
+{
+    /// <summary>Metres and kilometres (default).</summary>
+    Metric,
+    /// <summary>Feet and miles.</summary>
+    Imperial,
+}
+
 public sealed class Settings
 {
     public string ProcessName { get; set; } = "SCUM";
@@ -123,6 +141,11 @@ public sealed class Settings
     public List<MapLayerState> MapLayers { get; set; } = new();
     /// <summary>The app's colour scheme (see ThemeManager): changes the header and accent colours. "Default" keeps the original look.</summary>
     public string Theme { get; set; } = "Default";
+
+    /// <summary>Units for height readouts (the minimap's AGL and MSL). Default Feet.</summary>
+    public HeightUnit HeightUnit { get; set; } = HeightUnit.Feet;
+    /// <summary>Units for distance readouts. Default Metric (metres / kilometres).</summary>
+    public DistanceUnit DistanceUnit { get; set; } = DistanceUnit.Metric;
 
     /// <summary>Show a position minimap overlay driven by the coordinates SCUM copies to the clipboard on Ctrl+C.</summary>
     public bool MinimapEnabled { get; set; }

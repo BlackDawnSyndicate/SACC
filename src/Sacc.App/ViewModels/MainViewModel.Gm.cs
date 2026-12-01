@@ -303,7 +303,7 @@ public sealed partial class MainViewModel
     {
         if (!Settings.GmHeightFromLearned || Ground.Nearest(p.X, p.Y, within, out var d) is not { } s) return null;
         return (s.Z, FormattableString.Invariant(
-            $"learned ground {d / 100:0} m away, ±{(s.High - s.Low) / 200:0.#} m, measured {s.Hits}×"));
+            $"learned ground {Sacc.Core.Units.FormatDistance(d / 100.0, Settings.DistanceUnit)} away, ±{(s.High - s.Low) / 200:0.#} m, measured {s.Hits}×"));
     }
 
     // ---- vehicles (#ListSpawnedVehicles): a map layer, and one of the GM height sources
@@ -411,7 +411,7 @@ public sealed partial class MainViewModel
             if (d > bestDist) continue;
             bestDist = d;
             var who = mine ? "your position" : $"{(string.IsNullOrWhiteSpace(pl.Nickname) ? pl.SteamId : pl.Nickname)}'s position";
-            best = (loc.Z, FormattableString.Invariant($"from {who} {d / 100:0} m away, seen {pl.LastSeen:MMM d HH:mm}"));
+            best = (loc.Z, FormattableString.Invariant($"from {who} {Sacc.Core.Units.FormatDistance(d / 100.0, Settings.DistanceUnit)} away, seen {pl.LastSeen:MMM d HH:mm}"));
         }
 
         if (Settings.GmHeightFromLocations)
@@ -420,7 +420,7 @@ public sealed partial class MainViewModel
                 var d = Math.Sqrt((b.X - p.X) * (b.X - p.X) + (b.Y - p.Y) * (b.Y - p.Y));
                 if (d > bestDist) continue;
                 bestDist = d;
-                best = (b.Z, FormattableString.Invariant($"from saved location '{b.Name}' {d / 100:0} m away"));
+                best = (b.Z, FormattableString.Invariant($"from saved location '{b.Name}' {Sacc.Core.Units.FormatDistance(d / 100.0, Settings.DistanceUnit)} away"));
             }
 
         if (Settings.GmHeightFromVehicles)
@@ -430,7 +430,7 @@ public sealed partial class MainViewModel
                 var d = Math.Sqrt((loc.X - p.X) * (loc.X - p.X) + (loc.Y - p.Y) * (loc.Y - p.Y));
                 if (d > bestDist) continue;
                 bestDist = d;
-                best = (loc.Z, FormattableString.Invariant($"from vehicle {(v.Code.Length > 0 ? v.Code : v.Id)} {d / 100:0} m away"));
+                best = (loc.Z, FormattableString.Invariant($"from vehicle {(v.Code.Length > 0 ? v.Code : v.Id)} {Sacc.Core.Units.FormatDistance(d / 100.0, Settings.DistanceUnit)} away"));
             }
 
         // Past 30 m a learned spot is just another nearby height, like the rest.
@@ -448,7 +448,7 @@ public sealed partial class MainViewModel
         var (ex, _) = projection.ToMap(p.X + 100, p.Y);
         var mapUnitsPerMetre = Math.Abs(ex - mx);
         if (GmSpawn.EstimateHeight(_map.Markers, mx, my, out var farthest) is not { } h) return null;
-        return (h, FormattableString.Invariant($"estimated from the 6 nearest map markers, up to {farthest / mapUnitsPerMetre:0} m away"));
+        return (h, FormattableString.Invariant($"estimated from the 6 nearest map markers, up to {Sacc.Core.Units.FormatDistance(farthest / mapUnitsPerMetre, Settings.DistanceUnit)} away"));
     }
 
     private async Task GmSpawnAsync(GmActionViewModel a)

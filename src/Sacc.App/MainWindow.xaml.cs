@@ -80,6 +80,7 @@ public partial class MainWindow : Window
         ApplyMapLayers(_minimap.Map);                             // mirror the main map's layers before showing
         _lastPos = loc;
         _minimap.MoveTo(loc, _vm.MinimapZoom, _vm.MinimapRotate);
+        PushAltitude(loc);
         if (_vm.MinimapMode == MinimapMode.Always) _minimap.ShowSteady();
         else _minimap.Pulse(_vm.MinimapFadeSeconds);
     }
@@ -93,10 +94,18 @@ public partial class MainWindow : Window
         if (_minimap!.HasMap)
         {
             ApplyMapLayers(_minimap.Map);
-            if (_lastPos is { } p) _minimap.MoveTo(p, _vm.MinimapZoom, _vm.MinimapRotate);  // re-apply zoom/rotate on setting change
+            if (_lastPos is { } p) { _minimap.MoveTo(p, _vm.MinimapZoom, _vm.MinimapRotate); PushAltitude(p); }  // re-apply zoom/rotate on setting change
         }
         if (_vm.MinimapMode == MinimapMode.Always) _minimap.ShowSteady();
         else _minimap.HideNow();                                  // On-copy: stay hidden until a Ctrl+C arrives
+    }
+
+    /// <summary>Feed the minimap the player's altitude at <paramref name="loc"/>: MSL from Z, AGL from the terrain grid.</summary>
+    private void PushAltitude(Vec3 loc)
+    {
+        if (_minimap == null) return;
+        var ground = _vm.MapTerrainGrid?.At(loc.X, loc.Y);
+        _minimap.SetAltitude(Sacc.Core.Altitude.MslMetres(loc.Z), Sacc.Core.Altitude.AglMetres(loc.Z, ground), _vm.Settings.HeightUnit);
     }
 
     private async System.Threading.Tasks.Task EnsureMinimapMapAsync()
