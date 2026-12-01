@@ -4,11 +4,19 @@ namespace Sacc.App.Infrastructure;
 
 public static class AppPaths
 {
-    /// <summary>SACC_DATA_DIR redirects all state (profile, log, catalog copy), e.g. for test runs.</summary>
+    /// <summary>Player edition (PNUT-SACC): the map/minimap navigation app with no admin tools. Turned on by the
+    /// SACC_PLAYER env var or a --player launch argument. Admin SACC is the default.</summary>
+    public static bool IsPlayerEdition { get; } =
+        Environment.GetEnvironmentVariable("SACC_PLAYER") is { Length: > 0 }
+        || Environment.GetCommandLineArgs().Any(a => a.Equals("--player", StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>SACC_DATA_DIR redirects all state (profile, log, catalog copy), e.g. for test runs. The player edition
+    /// keeps its own "PNUT-SACC" folder so it never clobbers an admin SACC install's profile.</summary>
     public static string Root { get; } =
         Environment.GetEnvironmentVariable("SACC_DATA_DIR") is { Length: > 0 } dir
             ? dir
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SACC");
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
+                           IsPlayerEdition ? "PNUT-SACC" : "SACC");
 
     /// <summary>Dev tooling (set the SACC_DEV env var to any value) exposes authoring UI — e.g. the hand-editable
     /// Water layer — that players don't see. The finalized data is bundled; editing it is a dev-only activity.</summary>

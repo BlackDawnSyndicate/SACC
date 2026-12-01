@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.29
+
+Changed Locations to live with the other map tools (alongside Layers, GM spawn and Fishing on the map's left panel) instead of the Tools menu, since saved locations are map data.
+Added a player edition, PNUT-SACC (Personal Navigation & Update Tracker): launch SACC with the `--player` argument (or set the SACC_PLAYER environment variable) and it runs as a navigation-only app — map, minimap, fishing and saved locations — with every admin tool hidden, its own name and branding, and its own settings folder so it never touches an admin install. (First step toward the standalone player app; location sharing comes next.)
+
 ## 0.8.28
 
 Changed the window to put the map front and centre: the tab strip now shows just the Map, and the other panels open from menus at the top right — Tools for Kits, Spawner, Missions, Locations and Macros, and View for Console, Log and Settings. Click the Map tab to come back. (First step of a map-centred redesign.)

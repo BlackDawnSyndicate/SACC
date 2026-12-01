@@ -127,7 +127,14 @@ public sealed partial class MainViewModel : ObservableObject
     public ObservableCollection<ParamFieldViewModel> Fields { get; } = new();
     public ListCollectionView CommandsView { get; private set; }
 
-    public string AppTitle => $"SACC — SCUM Admin Command Console {typeof(MainViewModel).Assembly.GetName().Version?.ToString(3)}";
+    /// <summary>Player edition (PNUT-SACC) hides every admin tool; admin SACC is the default. See <see cref="AppPaths.IsPlayerEdition"/>.</summary>
+    public bool IsPlayerEdition => AppPaths.IsPlayerEdition;
+    /// <summary>Inverse of <see cref="IsPlayerEdition"/>, for gating admin-only UI to Visible only outside the player edition.</summary>
+    public bool IsAdminEdition => !AppPaths.IsPlayerEdition;
+    public string EditionName => AppPaths.IsPlayerEdition ? "PNUT-SACC" : "SACC";
+    public string EditionTagline => AppPaths.IsPlayerEdition ? "Personal Navigation & Update Tracker" : "SCUM Admin Command Console";
+
+    public string AppTitle => $"{EditionName} — {EditionTagline} {typeof(MainViewModel).Assembly.GetName().Version?.ToString(3)}";
     public bool SelfElevated => GameLink.SelfElevated;
     public IEnumerable<InputMode> InputModes => Enum.GetValues<InputMode>();
 

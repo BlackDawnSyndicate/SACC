@@ -53,6 +53,7 @@
                     </Ellipse>
                     <TextBlock Text="{Binding GameStatusText}" Foreground="#DDE3E6" Margin="0,0,18,0" VerticalAlignment="Center"/>
                     <CheckBox IsChecked="{Binding DryRun}" Foreground="#FFD27F" VerticalAlignment="Center" Margin="0,0,14,0"
+                              Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"
                               ToolTip="Log commands without sending anything to the game">Dry run</CheckBox>
                     <CheckBox IsChecked="{Binding AlwaysOnTop}" Foreground="#DDE3E6" VerticalAlignment="Center">On top</CheckBox>
                     <TextBlock Text="Theme" Foreground="#DDE3E6" VerticalAlignment="Center" Margin="18,0,6,0"/>
@@ -60,8 +61,8 @@
                               AutomationProperties.Name="Colour scheme" ToolTip="Colour scheme (header &amp; accent colours)"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <TextBlock Text="SACC" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
-                    <TextBlock Text="SCUM Admin Command Console" FontSize="14" Foreground="#DDE3E6" Margin="10,5,0,0"/>
+                    <TextBlock Text="{Binding EditionName}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
+                    <TextBlock Text="{Binding EditionTagline}" FontSize="14" Foreground="#DDE3E6" Margin="10,5,0,0"/>
                 </StackPanel>
             </DockPanel>
         </Border>
@@ -76,16 +77,15 @@
         </Border>
 
         <Menu DockPanel.Dock="Top" HorizontalAlignment="Right" Background="Transparent" Padding="6,2">
-            <MenuItem Header="_Tools">
+            <MenuItem Header="_Tools" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}">
                 <MenuItem Header="Kits" Click="ShowKitsTab_Click"/>
                 <MenuItem Header="Spawner" Click="ShowSpawnerTab_Click"/>
                 <MenuItem Header="Missions" Click="ShowMissionsTab_Click"/>
-                <MenuItem Header="Locations" Click="ShowLocationsTab_Click"/>
                 <MenuItem Header="Macros" Click="ShowMacrosTab_Click"/>
             </MenuItem>
             <MenuItem Header="_View">
-                <MenuItem Header="Console" Click="ShowConsoleTab_Click"/>
-                <MenuItem Header="Log" Click="ShowLogTab_Click"/>
+                <MenuItem Header="Console" Click="ShowConsoleTab_Click" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"/>
+                <MenuItem Header="Log" Click="ShowLogTab_Click" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"/>
                 <MenuItem Header="Settings" Click="ShowSettingsTab_Click"/>
             </MenuItem>
         </Menu>
@@ -99,8 +99,8 @@
                         <ColumnDefinition Width="270"/>
                         <ColumnDefinition Width="10"/>
                         <ColumnDefinition Width="*"/>
-                        <ColumnDefinition Width="10"/>
-                        <ColumnDefinition Width="320"/>
+                        <ColumnDefinition Width="10" x:Name="RightGapCol"/>
+                        <ColumnDefinition Width="320" x:Name="RightBarCol"/>
                     </Grid.ColumnDefinitions>
 
                     <DockPanel>
@@ -243,7 +243,7 @@
                                     </ListBox>
                                 </DockPanel>
                             </TabItem>
-                            <TabItem Header="GM spawn">
+                            <TabItem Header="GM spawn" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Margin="0,6,0,0">
                                 <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
@@ -441,6 +441,37 @@
                                     </ListBox>
                                 </DockPanel>
                             </TabItem>
+                            <TabItem Header="Locations">
+                                <DockPanel>
+                                    <WrapPanel DockPanel.Dock="Top">
+                                        <Button Command="{Binding AddBookmarkCommand}" Content="Add"/>
+                                        <Button Command="{Binding CaptureLocationCommand}" Content="{Binding CaptureLocationLabel}"
+                                                Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"
+                                                ToolTip="Sends #Location &lt;target&gt; true and saves the coordinates it returns. With no target it captures your own location."/>
+                                        <Button Style="{StaticResource DangerButton}" Click="BookmarksDelete_Click" Content="Delete"
+                                                ToolTip="Delete the selected location(s). Ctrl-click or Shift-click to select several; SACC asks before deleting."/>
+                                        <TextBlock Text="Target:" VerticalAlignment="Center" Margin="12,0,6,6"
+                                                   Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"/>
+                                        <TextBox Width="160" Margin="0,0,6,6" Text="{Binding BookmarkTarget, UpdateSourceTrigger=PropertyChanged}"
+                                                 Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"
+                                                 ToolTip="SteamID64 or name of the player to move. Empty = you."/>
+                                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding TeleportBookmarkCommand}" Content="Teleport target here"
+                                                Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"/>
+                                    </WrapPanel>
+                                    <DataGrid x:Name="BookmarksGrid" ItemsSource="{Binding Bookmarks}" SelectedItem="{Binding SelectedBookmark}" CellEditEnding="Bookmarks_CellEditEnding"
+                                              RowEditEnding="BookmarksGrid_RowEditEnding" SelectionMode="Extended" CanUserDeleteRows="False"
+                                              PreviewKeyDown="BookmarksGrid_PreviewKeyDown">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*"/>
+                                            <DataGridTextColumn Header="Sector" Binding="{Binding Converter={StaticResource Sector}}" Width="60" IsReadOnly="True"/>
+                                            <DataGridTextColumn Header="X" Binding="{Binding X}" Width="90"/>
+                                            <DataGridTextColumn Header="Y" Binding="{Binding Y}" Width="90"/>
+                                            <DataGridTextColumn Header="Z" Binding="{Binding Z}" Width="90"/>
+                                            <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="2*"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </DockPanel>
+                            </TabItem>
                         </TabControl>
                     </DockPanel>
 
@@ -449,7 +480,8 @@
                             <map:MapView x:Name="MapCanvas">
                                 <map:MapView.ContextMenu>
                                     <ContextMenu>
-                                        <MenuItem Header="GM spawn here" ItemsSource="{Binding GmActions}">
+                                        <MenuItem Header="GM spawn here" ItemsSource="{Binding GmActions}"
+                                                  Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}">
                                             <MenuItem.ItemContainerStyle>
                                                 <Style TargetType="MenuItem">
                                                     <Setter Property="Header" Value="{Binding MenuHeader}"/>
@@ -460,7 +492,8 @@
                                         </MenuItem>
                                         <MenuItem Header="{Binding GmHeightText}" IsEnabled="False"/>
                                         <Separator/>
-                                        <MenuItem Header="{Binding TeleportHereHeader}" Command="{Binding TeleportHereCommand}"/>
+                                        <MenuItem Header="{Binding TeleportHereHeader}" Command="{Binding TeleportHereCommand}"
+                                                  Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"/>
                                         <MenuItem Header="Copy teleport command" Command="{Binding CopyTeleportCommand}"/>
                                         <MenuItem Header="Save as location" Command="{Binding SaveHereCommand}"/>
                                         <MenuItem Header="WhalleyBot">
@@ -496,7 +529,7 @@
                     </DockPanel>
 
                     <!-- Right bar: Players / Vehicles tabs. Double-click a player row for the full pop-out. -->
-                    <TabControl Grid.Column="4">
+                    <TabControl Grid.Column="4" x:Name="RightBar" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}">
                         <TabItem Header="Players">
                           <DockPanel Margin="0,4,0,0">
                             <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
@@ -1282,35 +1315,6 @@
                     </TabControl>
                 </Grid>
             </TabItem>
-            <!-- ============================================================ Locations -->
-            <TabItem Header="Locations" x:Name="LocationsTab" Visibility="Collapsed">
-                <DockPanel>
-                    <WrapPanel DockPanel.Dock="Top">
-                        <Button Command="{Binding AddBookmarkCommand}" Content="Add"/>
-                        <Button Command="{Binding CaptureLocationCommand}" Content="{Binding CaptureLocationLabel}"
-                                ToolTip="Sends #Location &lt;target&gt; true and saves the coordinates it returns. With no target it captures your own location."/>
-                        <Button Style="{StaticResource DangerButton}" Click="BookmarksDelete_Click" Content="Delete"
-                                ToolTip="Delete the selected location(s). Ctrl-click or Shift-click to select several; SACC asks before deleting."/>
-                        <TextBlock Text="Target:" VerticalAlignment="Center" Margin="12,0,6,6"/>
-                        <TextBox Width="200" Margin="0,0,6,6" Text="{Binding BookmarkTarget, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="SteamID64 or name of the player to move. Empty = you."/>
-                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding TeleportBookmarkCommand}" Content="Teleport target here"/>
-                    </WrapPanel>
-                    <DataGrid x:Name="BookmarksGrid" ItemsSource="{Binding Bookmarks}" SelectedItem="{Binding SelectedBookmark}" CellEditEnding="Bookmarks_CellEditEnding"
-                              RowEditEnding="BookmarksGrid_RowEditEnding" SelectionMode="Extended" CanUserDeleteRows="False"
-                              PreviewKeyDown="BookmarksGrid_PreviewKeyDown">
-                        <DataGrid.Columns>
-                            <DataGridTextColumn Header="Name" Binding="{Binding Name}" Width="2*"/>
-                            <DataGridTextColumn Header="Sector" Binding="{Binding Converter={StaticResource Sector}}" Width="60" IsReadOnly="True"/>
-                            <DataGridTextColumn Header="X" Binding="{Binding X}" Width="110"/>
-                            <DataGridTextColumn Header="Y" Binding="{Binding Y}" Width="110"/>
-                            <DataGridTextColumn Header="Z" Binding="{Binding Z}" Width="110"/>
-                            <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="3*"/>
-                        </DataGrid.Columns>
-                    </DataGrid>
-                </DockPanel>
-            </TabItem>
-
             <!-- ============================================================ Macros -->
             <TabItem Header="Macros" x:Name="MacrosTab" Visibility="Collapsed">
                 <Grid>

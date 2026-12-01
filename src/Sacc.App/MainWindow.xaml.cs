@@ -30,6 +30,13 @@ public partial class MainWindow : Window
         ThemeManager.Apply(_vm.Theme);
         WireMap();
         WireMinimap();
+
+        if (AppPaths.IsPlayerEdition)
+        {
+            // Player edition (PNUT-SACC): the admin right bar is hidden, so reclaim its two columns.
+            RightGapCol.Width = new GridLength(0);
+            RightBarCol.Width = new GridLength(0);
+        }
     }
 
     // ---- position minimap: watch the clipboard for SCUM's Ctrl+C coordinates and show them on an overlay map.
@@ -293,7 +300,6 @@ public partial class MainWindow : Window
     private void ShowKitsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = KitsTab;
     private void ShowSpawnerTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = SpawnerTab;
     private void ShowMissionsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = MissionTab;
-    private void ShowLocationsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = LocationsTab;
     private void ShowMacrosTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = MacrosTab;
 
     private void PlayersBar_MouseDoubleClick(object sender, MouseButtonEventArgs e)
