@@ -75,550 +75,15 @@
             </DockPanel>
         </Border>
 
-        <TabControl Margin="8" Padding="10">
-            <!-- ============================================================ Console -->
-            <TabItem Header="Console">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="340"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
+        <Menu DockPanel.Dock="Top" Background="Transparent" Padding="6,2">
+            <MenuItem Header="_View">
+                <MenuItem Header="Console" Click="ShowConsoleTab_Click"/>
+                <MenuItem Header="Log" Click="ShowLogTab_Click"/>
+                <MenuItem Header="Settings" Click="ShowSettingsTab_Click"/>
+            </MenuItem>
+        </Menu>
 
-                    <DockPanel Grid.Column="0">
-                        <TextBox DockPanel.Dock="Top" Margin="0,0,0,6" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="Search commands"/>
-                        <ListBox ItemsSource="{Binding CommandsView}" SelectedItem="{Binding SelectedCommand}"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
-                            <ListBox.GroupStyle>
-                                <GroupStyle>
-                                    <GroupStyle.HeaderTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="2,8,0,2"/>
-                                        </DataTemplate>
-                                    </GroupStyle.HeaderTemplate>
-                                </GroupStyle>
-                            </ListBox.GroupStyle>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Margin="2">
-                                        <Border DockPanel.Dock="Right" CornerRadius="3" Padding="5,0" Margin="6,0,0,0" VerticalAlignment="Top"
-                                                Background="{Binding Confidence, Converter={StaticResource ConfidenceBrush}}">
-                                            <TextBlock Text="{Binding Confidence}" Foreground="White" FontSize="10"/>
-                                        </Border>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Name}"/>
-                                            <TextBlock Text="{Binding Template}" Style="{StaticResource Mono}" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
-
-                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-                        <StackPanel DataContext="{Binding}">
-                            <TextBlock Text="Pick a command on the left." FontSize="14">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SelectedCommand}" Value="{x:Null}">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                            <StackPanel Visibility="{Binding SelectedCommand, Converter={StaticResource NotEmptyToVisibility}}">
-                                <TextBlock Text="{Binding SelectedCommand.Name}" FontSize="18" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding SelectedCommand.Description}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                <TextBlock Text="{Binding SelectedCommand.Notes}" Style="{StaticResource Muted}" Margin="0,4,0,0" FontStyle="Italic"
-                                           Visibility="{Binding SelectedCommand.Notes, Converter={StaticResource NotEmptyToVisibility}}"/>
-
-                                <ItemsControl ItemsSource="{Binding Fields}" Margin="0,10,0,0">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid Margin="0,0,0,6">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="140"/>
-                                                    <ColumnDefinition Width="*" MaxWidth="420"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
-                                                <ContentControl Grid.Column="1" Content="{Binding}" ContentTemplateSelector="{StaticResource ParamSelector}"/>
-                                                <TextBlock Grid.Column="2" Text="{Binding Hint}" Style="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-
-                                <TextBlock Text="Will send" Style="{StaticResource SectionLabel}"/>
-                                <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,6">
-                                    <TextBlock Text="{Binding Preview}" Style="{StaticResource Mono}" FontSize="14" TextWrapping="Wrap"/>
-                                </Border>
-                                <TextBlock Text="{Binding PreviewProblem}" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                           Visibility="{Binding PreviewProblem, Converter={StaticResource NotEmptyToVisibility}}"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding SendCommand}" Content="Send to game"/>
-                                    <Button Command="{Binding CopyCommand}" Content="Copy"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </StackPanel>
-                    </ScrollViewer>
-
-                    <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,10,0,0">
-                        <Button DockPanel.Dock="Right" Command="{Binding SendFreeformCommand}" Margin="6,0,0,0" Content="Send"/>
-                        <TextBlock DockPanel.Dock="Left" Text="Raw:" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBox x:Name="FreeformBox" Text="{Binding FreeformText, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
-                                 PreviewKeyDown="FreeformBox_PreviewKeyDown"
-                                 ToolTip="Type any admin command. Enter sends, Up/Down recalls history."/>
-                    </DockPanel>
-                </Grid>
-            </TabItem>
-
-            <!-- ============================================================ Spawner -->
-            <TabItem Header="Spawner">
-                <TabControl>
-                    <TabItem Header="Items">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="190"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <DockPanel Grid.Column="0" Margin="0,0,12,0">
-                                <TextBlock DockPanel.Dock="Top" Text="Categories" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
-                                <ListBox ItemsSource="{Binding ItemCategoryOptions}" SelectedItem="{Binding SelectedItemCategory}"
-                                         DisplayMemberPath="Display" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                         ToolTip="Filter the list by category. Categories are guessed from the code name, so a few codes may sit in the wrong one."/>
-                            </DockPanel>
-                    <DockPanel Grid.Column="1">
-                        <DockPanel DockPanel.Dock="Top">
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding ItemMatchSummary}" Style="{StaticResource Muted}" VerticalAlignment="Bottom"/>
-                            <TextBlock Text="Items" FontSize="16" FontWeight="SemiBold"/>
-                        </DockPanel>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,6,0,6">
-                            <TextBox DockPanel.Dock="Right" Width="60" Margin="6,0,0,0" Text="{Binding ItemAmount, UpdateSourceTrigger=PropertyChanged}" ToolTip="Amount"/>
-                            <TextBox x:Name="ItemCodeBox" Text="{Binding ItemCode, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
-                                     PreviewKeyDown="ItemCodeBox_PreviewKeyDown"
-                                     ToolTip="Item asset id. Type any part of it ('m16 mag'); Down picks from the list, Enter spawns."/>
-                        </DockPanel>
-                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
-                            <TextBlock Text="StackCount" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                            <TextBox Width="60" Text="{Binding ItemStack, UpdateSourceTrigger=PropertyChanged}"
-                                     IsEnabled="{Binding ItemStackFull, Converter={StaticResource InverseBool}}"
-                                     ToolTip="Optional: rounds in a magazine or units in a stack. Leave empty for the game default."/>
-                            <CheckBox Content="Full" IsChecked="{Binding ItemStackFull}" VerticalAlignment="Center" Margin="10,0,0,0"
-                                      ToolTip="Send the 'full' StackCount from Settings (200 by default); the game caps it at the item's maximum"/>
-                            <CheckBox Content="Fill magazines" IsChecked="{Binding Settings.SpawnerFillMagazines}" VerticalAlignment="Center" Margin="10,0,0,0"
-                                      ToolTip="Magazines spawn full unless you enter a StackCount. Which codes count as magazines is set in Settings."/>
-                        </StackPanel>
-                        <WrapPanel DockPanel.Dock="Top">
-                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnItemCommand}" Content="Spawn"/>
-                            <Button Command="{Binding ListItemsCommand}" Content="Search in game" ToolTip="Sends #ListItems with the text as a filter"/>
-                            <Button Command="{Binding RefreshGameItemsCommand}" Content="Refresh list from game" ToolTip="{Binding GameItemsTip}"/>
-                            <Button Command="{Binding AddFavoriteItemCommand}" Content="{Binding FavoriteItemLabel}"
-                                    ToolTip="Add or remove the selected item from Favorites — browse them from the Favorites category at the top of the list."/>
-                        </WrapPanel>
-                        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
-                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
-                                <Button DockPanel.Dock="Right" Command="{Binding ClearSpawnQueueCommand}" Content="Clear" MinWidth="0" Margin="6,0,0,0"/>
-                                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding SpawnQueueCommand}" Content="Spawn all"/>
-                                <TextBlock Text="To spawn" FontWeight="SemiBold" VerticalAlignment="Center"/>
-                            </DockPanel>
-                            <ListBox Height="130" ItemsSource="{Binding SpawnQueue}"
-                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                     ToolTip="Double-click an item above to add it here with the current amount and stack. Spawn all sends them in one batch.">
-                                <ListBox.ItemTemplate>
-                                    <DataTemplate>
-                                        <DockPanel>
-                                            <Button DockPanel.Dock="Right" Content="✕" MinWidth="0" Padding="4,0" Margin="8,0,0,0" AutomationProperties.Name="Remove"
-                                                    Command="{Binding DataContext.RemoveSpawnQueueItemCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
-                                            <TextBlock Text="{Binding Summary}" FontFamily="Cascadia Mono, Consolas" TextTrimming="CharacterEllipsis"/>
-                                        </DockPanel>
-                                    </DataTemplate>
-                                </ListBox.ItemTemplate>
-                            </ListBox>
-                        </DockPanel>
-                        <!-- Details for the selected item: category and name always; weight/size/price/etc. when a metadata file is loaded. -->
-                        <Border DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="10"
-                                Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
-                                Visibility="{Binding SelectedItemDetails, Converter={StaticResource NotEmptyToVisibility}}">
-                            <DockPanel DataContext="{Binding SelectedItemDetails}">
-                                <Image DockPanel.Dock="Left" Width="44" Height="44" Margin="0,0,10,0" VerticalAlignment="Top"
-                                       Source="{Binding Code, Converter={StaticResource CodeToIcon}}" Stretch="Uniform"/>
-                                <StackPanel>
-                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
-                                    <DockPanel Margin="0,1,0,0">
-                                        <TextBlock Text="{Binding Category}" Style="{StaticResource Muted}"/>
-                                        <TextBlock Text="{Binding Code}" Style="{StaticResource Muted}" FontFamily="Cascadia Mono, Consolas"
-                                                   TextTrimming="CharacterEllipsis" Margin="10,0,0,0"/>
-                                    </DockPanel>
-                                    <WrapPanel Margin="0,6,0,0" Visibility="{Binding HasMeta, Converter={StaticResource BoolToVisibility}}">
-                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Weight" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Weight}"/></StackPanel>
-                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Size" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Size}"/></StackPanel>
-                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Rarity" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Rarity}"/></StackPanel>
-                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Buy" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Buy}"/></StackPanel>
-                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Sell" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Sell}"/></StackPanel>
-                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Fame" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Fame}"/></StackPanel>
-                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="DLC" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Dlc}"/></StackPanel>
-                                    </WrapPanel>
-                                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0"
-                                               Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibility}}"/>
-                                    <TextBlock Margin="0,6,0,0" Style="{StaticResource Muted}" TextWrapping="Wrap"
-                                               Visibility="{Binding HasMeta, Converter={StaticResource InverseBoolToVisibility}}"
-                                               Text="No item metadata loaded yet — weight, size, price and rarity appear here once a game-item-meta.json is in the data folder."/>
-                                </StackPanel>
-                            </DockPanel>
-                        </Border>
-                        <ListBox x:Name="ItemMatchesList" ItemsSource="{Binding ItemMatches}" ItemTemplate="{StaticResource CodeWithIcon}"
-                                 SelectedItem="{Binding SelectedItemMatch}"
-                                 MouseDoubleClick="ItemMatches_DoubleClick"
-                                 KeyDown="ItemMatches_KeyDown" VirtualizingPanel.IsVirtualizing="True"
-                                 ToolTip="Click to select; double-click or Enter adds it to the spawn list below with the current settings."/>
-                    </DockPanel>
-                        </Grid>
-                    </TabItem>
-                    <TabItem Header="Vehicles">
-                        <Grid>
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="190"/>
-                                <ColumnDefinition Width="*"/>
-                            </Grid.ColumnDefinitions>
-                            <DockPanel Grid.Column="0" Margin="0,0,12,0">
-                                <TextBlock DockPanel.Dock="Top" Text="Categories" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
-                                <ListBox ItemsSource="{Binding VehicleCategoryOptions}" SelectedItem="{Binding SelectedVehicleCategory}"
-                                         DisplayMemberPath="Display" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                         ToolTip="Filter the list by category. Categories are guessed from the code name, so a few codes may sit in the wrong one."/>
-                            </DockPanel>
-                    <DockPanel Grid.Column="1">
-                        <DockPanel DockPanel.Dock="Top">
-                            <TextBlock DockPanel.Dock="Right" Text="{Binding VehicleMatchSummary}" Style="{StaticResource Muted}" VerticalAlignment="Bottom"/>
-                            <TextBlock Text="Vehicles" FontSize="16" FontWeight="SemiBold"/>
-                        </DockPanel>
-                        <TextBox x:Name="VehicleCodeBox" DockPanel.Dock="Top" Margin="0,6,0,6" Text="{Binding VehicleCode, UpdateSourceTrigger=PropertyChanged}"
-                                 FontFamily="Cascadia Mono, Consolas" PreviewKeyDown="VehicleCodeBox_PreviewKeyDown"
-                                 ToolTip="Vehicle asset id. Type any part of it; Down picks from the list, Enter spawns."/>
-                        <WrapPanel DockPanel.Dock="Top">
-                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnVehicleCommand}" Content="Spawn"/>
-                            <Button Command="{Binding AddFavoriteVehicleCommand}" Content="{Binding FavoriteVehicleLabel}"
-                                    ToolTip="Add or remove this vehicle from Favorites — browse them from the Favorites category at the top of the list."/>
-                        </WrapPanel>
-                        <ListBox x:Name="VehicleMatchesList" Margin="0,6,0,0" ItemsSource="{Binding VehicleMatches}" ItemTemplate="{StaticResource CodeWithIcon}"
-                                 PreviewMouseLeftButtonUp="VehicleMatches_Click" MouseDoubleClick="VehicleMatches_DoubleClick"
-                                 KeyDown="VehicleMatches_KeyDown"
-                                 ToolTip="Click to pick, double-click to spawn, Enter to pick"/>
-                    </DockPanel>
-                        </Grid>
-                    </TabItem>
-                    <TabItem Header="Containers">
-                    <DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Text="Container" FontSize="16" FontWeight="SemiBold"/>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,6,0,6">
-                            <Button DockPanel.Dock="Right" Content="← picked item" Margin="6,0,0,0" Command="{Binding ContainerFromPickedCommand}"
-                                    ToolTip="Use the item in the Items box as the container"/>
-                            <TextBox Text="{Binding ContainerCode, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
-                                     ToolTip="The container to spawn, e.g. Hiking_Backpack_01_02. Find it in Items, then press ← picked item."/>
-                        </DockPanel>
-                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,4"
-                                   Text="Filled to its space and weight limit with stacks of:"/>
-                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                            <Button DockPanel.Dock="Right" Content="Add" Margin="6,0,0,0" Command="{Binding AddContainerItemCommand}"/>
-                            <TextBox Text="{Binding ContainerNewItem, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
-                                     ToolTip="Item codes to add, separated by spaces or commas; Enter adds them">
-                                <TextBox.InputBindings>
-                                    <KeyBinding Key="Enter" Command="{Binding AddContainerItemCommand}"/>
-                                </TextBox.InputBindings>
-                            </TextBox>
-                        </DockPanel>
-                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
-                            <Button Content="+ picked item" Command="{Binding AddPickedToContainerCommand}" ToolTip="Add the item in the Items box"/>
-                            <Button Content="Paste command" Command="{Binding PasteContainerCommand}" ToolTip="Load a copied #SpawnInventoryFullOf line into the builder"/>
-                            <Button Content="Clear" Command="{Binding ClearContainerCommand}"/>
-                        </WrapPanel>
-                        <!-- Bottom-docked parts, in order from the bottom: saved containers, then preview and buttons. -->
-                        <ListBox DockPanel.Dock="Bottom" Height="140" ItemsSource="{Binding ContainerPresets}" SelectedItem="{Binding SelectedContainerPreset}"
-                                 MouseDoubleClick="ContainerPresets_DoubleClick" ToolTip="Click to load into the builder, double-click to spawn">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel>
-                                        <Button DockPanel.Dock="Right" Content="✕" MinWidth="0" Padding="4,0" Margin="8,0,0,0" AutomationProperties.Name="Remove"
-                                                Command="{Binding DataContext.RemoveContainerPresetCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
-                                        <TextBlock Text="{Binding Summary}" FontFamily="Cascadia Mono, Consolas" TextTrimming="CharacterEllipsis"/>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Margin="0,8,0,4"
-                                   Text="Saved containers: click to load, double-click to spawn."/>
-                        <WrapPanel DockPanel.Dock="Bottom">
-                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnContainerCommand}" Content="Spawn"/>
-                            <Button Command="{Binding SaveContainerCommand}" Content="☆ Save"/>
-                            <Button Command="{Binding ContainerToKitCommand}" Content="{Binding ContainerToKitLabel}"
-                                    ToolTip="Add this container to the kit selected on the Kits tab (once; change Amount there)"/>
-                            <TextBlock Text="Number" VerticalAlignment="Center" Margin="10,0,6,0"/>
-                            <TextBox Width="40" Text="{Binding ContainerOption, UpdateSourceTrigger=PropertyChanged}"
-                                     ToolTip="The number after the container in #SpawnInventoryFullOf. What it does isn't known yet; 0 works."/>
-                        </WrapPanel>
-                        <TextBox DockPanel.Dock="Bottom" Text="{Binding ContainerPreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
-                                 FontFamily="Cascadia Mono, Consolas" Margin="0,6,0,6" ToolTip="The line Spawn sends"/>
-                        <ListBox ItemsSource="{Binding ContainerItems}">
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel>
-                                        <Button DockPanel.Dock="Right" Content="✕" MinWidth="0" Padding="4,0" Margin="8,0,0,0" AutomationProperties.Name="Remove"
-                                                Command="{Binding DataContext.RemoveContainerItemCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
-                                        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource CodeWithIcon}"/>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
-                    </TabItem>
-                </TabControl>
-            </TabItem>
-
-            <!-- ============================================================ Kits -->
-            <TabItem Header="Kits" x:Name="KitsTab">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="340"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <DockPanel>
-                        <WrapPanel DockPanel.Dock="Top">
-                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding NewKitCommand}" Content="New kit"
-                                    ToolTip="Create an empty kit in the current folder"/>
-                            <Button Command="{Binding ImportSahFolderCommand}" Content="Import SAH folder…"
-                                    ToolTip="Import every SCUM Admin Helper pack, players export and #spawnitem text file under a folder (zips included)"/>
-                            <Button Command="{Binding ImportSahFilesCommand}" Content="Import files…"/>
-                            <Button Command="{Binding ResolveKitsCommand}" Content="Resolve ids"
-                                    ToolTip="Re-check unresolved SAH item ids against the item table"/>
-                        </WrapPanel>
-                        <TextBox DockPanel.Dock="Top" Margin="0,0,0,6" Text="{Binding KitSearch, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="Search kit names, folders and item codes"/>
-                        <ListBox x:Name="KitList" ItemsSource="{Binding KitsView}" SelectedItem="{Binding SelectedKit}"
-                                 SelectionChanged="KitList_SelectionChanged"
-                                 AllowDrop="True" DragOver="KitList_DragOver" Drop="KitList_Drop"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch"
-                                 VirtualizingPanel.IsVirtualizing="False" VirtualizingPanel.IsVirtualizingWhenGrouping="False"
-                                 ScrollViewer.CanContentScroll="False"
-                                 ToolTip="Drag selected items from a kit's item list onto another kit here to move them.">
-                            <ListBox.GroupStyle>
-                                <GroupStyle>
-                                    <!-- Each folder group is a collapsible Expander; the collapsed state lives in the
-                                         view model so it survives the list's frequent refreshes. -->
-                                    <GroupStyle.ContainerStyle>
-                                        <Style TargetType="GroupItem">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="GroupItem">
-                                                        <StackPanel Margin="0,4,0,0">
-                                                            <ToggleButton x:Name="FolderToggle" Focusable="False" HorizontalContentAlignment="Stretch"
-                                                                          IsChecked="{Binding Name, Converter={StaticResource KitFolderExpanded}, Mode=OneWay, FallbackValue=True}"
-                                                                          Checked="KitFolder_Expanded" Unchecked="KitFolder_Collapsed"
-                                                                          ToolTip="Click to collapse or expand this folder">
-                                                                <ToggleButton.Template>
-                                                                    <ControlTemplate TargetType="ToggleButton">
-                                                                        <Border Background="Transparent" Padding="2,3,2,3">
-                                                                            <DockPanel LastChildFill="True">
-                                                                                <TextBlock x:Name="Chevron" DockPanel.Dock="Left" Text="&#x25BE;" FontSize="10" Width="14"
-                                                                                           Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
-                                                                                <TextBlock Text="{Binding Name, TargetNullValue='(no folder)'}" FontWeight="Bold"
-                                                                                           Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
-                                                                            </DockPanel>
-                                                                        </Border>
-                                                                        <ControlTemplate.Triggers>
-                                                                            <Trigger Property="IsChecked" Value="False">
-                                                                                <Setter TargetName="Chevron" Property="Text" Value="&#x25B8;"/>
-                                                                            </Trigger>
-                                                                            <Trigger Property="IsMouseOver" Value="True">
-                                                                                <Setter TargetName="Chevron" Property="Opacity" Value="0.6"/>
-                                                                            </Trigger>
-                                                                        </ControlTemplate.Triggers>
-                                                                    </ControlTemplate>
-                                                                </ToggleButton.Template>
-                                                            </ToggleButton>
-                                                            <ItemsPresenter x:Name="FolderItems" Margin="14,0,0,2"/>
-                                                        </StackPanel>
-                                                        <ControlTemplate.Triggers>
-                                                            <Trigger SourceName="FolderToggle" Property="IsChecked" Value="False">
-                                                                <Setter TargetName="FolderItems" Property="Visibility" Value="Collapsed"/>
-                                                            </Trigger>
-                                                        </ControlTemplate.Triggers>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                        </Style>
-                                    </GroupStyle.ContainerStyle>
-                                </GroupStyle>
-                            </ListBox.GroupStyle>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Margin="2">
-                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Items.Count, StringFormat='{}{0} items'}"
-                                                   Foreground="{DynamicResource MutedBrush}" Margin="6,0,0,0"/>
-                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
-
-                    <DockPanel Grid.Column="2" Visibility="{Binding SelectedKit, Converter={StaticResource NotEmptyToVisibility}}">
-                        <StackPanel DockPanel.Dock="Top">
-                            <TextBox x:Name="KitNameBox" Text="{Binding SelectedKit.Name, UpdateSourceTrigger=LostFocus}" FontSize="16" FontWeight="SemiBold"
-                                     Margin="0,0,0,4" LostFocus="KitDetail_LostFocus" ToolTip="Kit name"/>
-                            <DockPanel Margin="0,0,0,2">
-                                <TextBlock Text="Folder" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0"
-                                           Text="{Binding SelectedKit.Source}" MaxWidth="320" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedKit.Source}"/>
-                                <ComboBox IsEditable="True" ItemsSource="{Binding KitFolders}" MinWidth="200"
-                                          Text="{Binding SelectedKitFolder, UpdateSourceTrigger=LostFocus}"
-                                          ToolTip="Pick a folder or type a new one (use / for subfolders)"/>
-                            </DockPanel>
-                            <TextBlock Text="{Binding SelectedKit.Description}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                       Visibility="{Binding SelectedKit.Description, Converter={StaticResource NotEmptyToVisibility}}"/>
-                            <TextBlock Foreground="{StaticResource ErrorBrush}" Margin="0,4,0,0" TextWrapping="Wrap"
-                                       Text="{Binding SelectedKit.UnresolvedCount, StringFormat='{}{0} item(s) have SAH ids with no spawn code yet; they are skipped when spawning.'}">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock">
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SelectedKit.UnresolvedCount}" Value="0">
-                                                <Setter Property="Visibility" Value="Collapsed"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                            <WrapPanel Margin="0,8,0,0">
-                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveKitCommand}" Content="Save all kits"
-                                        ToolTip="Write all kits to disk now. Kit edits also save automatically 10 minutes after your last change, unless Autosave is off."/>
-                                <CheckBox Content="Autosave" IsChecked="{Binding KitAutosave}" VerticalAlignment="Center" Margin="4,0,12,6"
-                                          ToolTip="Save all kits automatically 10 minutes after your last change, with a 60-second warning you can stop. Off: save manually with Save all kits."/>
-                                <TextBlock Text="{Binding KitDirtyLabel}" Foreground="{StaticResource ErrorBrush}" FontWeight="SemiBold"
-                                           VerticalAlignment="Center" Margin="2,0,12,6"/>
-                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnKitCommand}" Content="Spawn kit"/>
-                                <CheckBox Content="Fill magazines" IsChecked="{Binding SelectedKit.FillMagazines}" VerticalAlignment="Center" Margin="0,0,12,6"
-                                          Click="KitOption_Click"
-                                          ToolTip="Spawn every magazine in this kit with the Full StackCount (Settings → magazine pattern decides what counts)"/>
-                                <Button Command="{Binding CloneKitCommand}" Content="Clone"
-                                        ToolTip="Make an editable copy of this kit/pack in the same folder"/>
-                                <Button Command="{Binding KitToMacroCommand}" Content="Copy to macro"/>
-                                <Button Command="{Binding CopyKitAsPackCommand}" Content="Copy as WhalleyBot pack"
-                                        ToolTip="Copies the kit's spawn lines (split, magazines filled) for a pack in WhalleyBot's panel"/>
-                                <Button Style="{StaticResource DangerButton}" Command="{Binding DeleteKitCommand}" Content="Delete"/>
-                                <Button Style="{StaticResource DangerButton}" Command="{Binding DeleteKitGroupCommand}" Content="Delete folder"/>
-                            </WrapPanel>
-
-                            <!-- Add-item row: type-ahead with icons, like the Spawner. -->
-                            <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,6" Margin="0,4,0,6">
-                                <DockPanel>
-                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                                        <TextBlock Text="Amount" VerticalAlignment="Center" Margin="8,0,4,0"/>
-                                        <TextBox Width="44" Text="{Binding NewItemAmount, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="NewItemField_PreviewKeyDown"
-                                                 ToolTip="New item amount"/>
-                                        <TextBlock Text="StackCount" VerticalAlignment="Center" Margin="8,0,4,0"/>
-                                        <TextBox Width="44" Text="{Binding NewItemStack, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="NewItemField_PreviewKeyDown"
-                                                 ToolTip="New item StackCount (optional)"
-                                                 IsEnabled="{Binding NewItemFull, Converter={StaticResource InverseBool}}"/>
-                                        <CheckBox Content="Full" IsChecked="{Binding NewItemFull}" VerticalAlignment="Center" Margin="8,0,8,0"/>
-                                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding AddKitItemCommand}" Content="Add item" Margin="0" MinWidth="0"/>
-                                        <Button Command="{Binding RemoveKitItemCommand}" CommandParameter="{Binding SelectedItems, ElementName=KitItemsGrid}"
-                                                Content="Remove item" Margin="6,0,0,0" MinWidth="0"
-                                                ToolTip="Remove the selected row(s) from this kit (Ctrl/Shift-click to select several)"/>
-                                    </StackPanel>
-                                    <Border Width="28" Height="28" Margin="0,0,6,0" Background="#1F2A30" CornerRadius="3">
-                                        <Image Source="{Binding NewItemCode, Converter={StaticResource CodeToIcon}}" Stretch="Uniform"
-                                               RenderOptions.BitmapScalingMode="HighQuality"/>
-                                    </Border>
-                                    <Grid>
-                                        <TextBox x:Name="NewItemBox" Text="{Binding NewItemCode, UpdateSourceTrigger=PropertyChanged}"
-                                                 FontFamily="Cascadia Mono, Consolas" PreviewKeyDown="NewItemBox_PreviewKeyDown"
-                                                 ToolTip="New item: type any part of a code; Down picks a suggestion, Enter adds"/>
-                                        <Popup x:Name="NewItemPopup" PlacementTarget="{Binding ElementName=NewItemBox}" Placement="Bottom"
-                                               IsOpen="{Binding NewItemPopupOpen}" StaysOpen="False" AllowsTransparency="True"
-                                               Width="{Binding ActualWidth, ElementName=NewItemBox}">
-                                            <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
-                                                <ListBox x:Name="NewItemSuggestions" ItemsSource="{Binding NewItemMatches}" MaxHeight="320"
-                                                         ItemTemplate="{StaticResource CodeWithIcon}" BorderThickness="0"
-                                                         PreviewMouseLeftButtonUp="NewItemSuggestions_Click" KeyDown="NewItemSuggestions_KeyDown"/>
-                                            </Border>
-                                        </Popup>
-                                    </Grid>
-                                </DockPanel>
-                            </Border>
-                            <!-- Add-container row: a saved container from Spawner → Container, Amount from the row above. -->
-                            <DockPanel Margin="0,0,0,6">
-                                <TextBlock Text="Container" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                                <Button DockPanel.Dock="Right" Command="{Binding AddContainerToKitCommand}" Content="Add container" Margin="6,0,0,0" MinWidth="0"
-                                        ToolTip="Add the picked container, as many as Amount above. Each one is a #SpawnInventoryFullOf line."/>
-                                <ComboBox ItemsSource="{Binding ContainerPresets}" SelectedItem="{Binding KitContainerChoice}" DisplayMemberPath="Summary"
-                                          FontFamily="Cascadia Mono, Consolas"
-                                          ToolTip="Saved containers (build and ☆ Save them on Spawner → Container)"/>
-                            </DockPanel>
-                            <CheckBox x:Name="MoveItemsCheck" Content="Move items when dragging to another kit (unchecked = copy)"
-                                      Margin="0,0,0,2"
-                                      ToolTip="When you drag items onto another kit in the list: unchecked copies them (keeps them in this kit); checked moves them (removes them from this kit). Default: copy."/>
-                        </StackPanel>
-                        <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding SelectedKit.ExtraCommands}" Margin="0,6,0,0">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <TextBlock Text="{Binding}" Style="{StaticResource Mono}"/>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <DataGrid x:Name="KitItemsGrid" ItemsSource="{Binding SelectedKitItems}" SelectedItem="{Binding SelectedKitItem}" CellEditEnding="KitItems_CellEditEnding"
-                                  CanUserAddRows="False" CanUserDeleteRows="True" RowEditEnding="KitItems_RowEditEnding"
-                                  SelectionMode="Extended" SelectionUnit="FullRow"
-                                  PreviewMouseLeftButtonDown="KitItemsGrid_PreviewMouseLeftButtonDown" MouseMove="KitItemsGrid_MouseMove"
-                                  PreviewMouseLeftButtonUp="KitItemsGrid_PreviewMouseLeftButtonUp"
-                                  ToolTip="Edit in place; Ctrl/Shift-click to multi-select, then drag the selection onto another kit in the list to copy it there (tick Move to move instead)">
-                            <DataGrid.RowStyle>
-                                <!-- Rows whose code matches the add-item text above float to the top and are tinted,
-                                     so you can see the item is already in the kit without it looking selected. -->
-                                <Style TargetType="DataGridRow">
-                                    <Setter Property="Tag">
-                                        <Setter.Value>
-                                            <MultiBinding Converter="{StaticResource TextContains}">
-                                                <Binding Path="Code"/>
-                                                <Binding Path="DataContext.NewItemCode" RelativeSource="{RelativeSource AncestorType=DataGrid}"/>
-                                            </MultiBinding>
-                                        </Setter.Value>
-                                    </Setter>
-                                    <Style.Triggers>
-                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="True">
-                                            <Setter Property="Background" Value="{DynamicResource MatchHighlightBrush}"/>
-                                        </DataTrigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </DataGrid.RowStyle>
-                            <DataGrid.Columns>
-                                <DataGridTemplateColumn Header="" Width="40" IsReadOnly="True">
-                                    <DataGridTemplateColumn.CellTemplate>
-                                        <DataTemplate>
-                                            <Border Width="32" Height="32" Margin="2" Background="#1F2A30" CornerRadius="3">
-                                                <Image Source="{Binding Code, Converter={StaticResource CodeToIcon}}" Stretch="Uniform"
-                                                       RenderOptions.BitmapScalingMode="HighQuality"/>
-                                            </Border>
-                                        </DataTemplate>
-                                    </DataGridTemplateColumn.CellTemplate>
-                                </DataGridTemplateColumn>
-                                <DataGridTextColumn Header="Spawn code / command" Binding="{Binding Code}" Width="*" FontFamily="Cascadia Mono, Consolas"/>
-                                <DataGridTextColumn Header="Amount" Binding="{Binding Amount}" Width="70"/>
-                                <DataGridTextColumn Header="StackCount" Binding="{Binding StackCount, TargetNullValue=''}" Width="85"/>
-                                <DataGridCheckBoxColumn Header="Full" Binding="{Binding StackFull, UpdateSourceTrigger=PropertyChanged}" Width="45"/>
-                                <DataGridTextColumn Header="SAH id" Binding="{Binding SahId}" Width="70" IsReadOnly="True"/>
-                            </DataGrid.Columns>
-                        </DataGrid>
-                    </DockPanel>
-                </Grid>
-            </TabItem>
+        <TabControl x:Name="MainTabs" Margin="8" Padding="10">
 
             <!-- ============================================================ Map -->
             <TabItem Header="Map" x:Name="MapTab">
@@ -1148,6 +613,445 @@
                 </Grid>
             </TabItem>
 
+            <!-- ============================================================ Kits -->
+            <TabItem Header="Kits" x:Name="KitsTab">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="340"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <DockPanel>
+                        <WrapPanel DockPanel.Dock="Top">
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding NewKitCommand}" Content="New kit"
+                                    ToolTip="Create an empty kit in the current folder"/>
+                            <Button Command="{Binding ImportSahFolderCommand}" Content="Import SAH folder…"
+                                    ToolTip="Import every SCUM Admin Helper pack, players export and #spawnitem text file under a folder (zips included)"/>
+                            <Button Command="{Binding ImportSahFilesCommand}" Content="Import files…"/>
+                            <Button Command="{Binding ResolveKitsCommand}" Content="Resolve ids"
+                                    ToolTip="Re-check unresolved SAH item ids against the item table"/>
+                        </WrapPanel>
+                        <TextBox DockPanel.Dock="Top" Margin="0,0,0,6" Text="{Binding KitSearch, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Search kit names, folders and item codes"/>
+                        <ListBox x:Name="KitList" ItemsSource="{Binding KitsView}" SelectedItem="{Binding SelectedKit}"
+                                 SelectionChanged="KitList_SelectionChanged"
+                                 AllowDrop="True" DragOver="KitList_DragOver" Drop="KitList_Drop"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch"
+                                 VirtualizingPanel.IsVirtualizing="False" VirtualizingPanel.IsVirtualizingWhenGrouping="False"
+                                 ScrollViewer.CanContentScroll="False"
+                                 ToolTip="Drag selected items from a kit's item list onto another kit here to move them.">
+                            <ListBox.GroupStyle>
+                                <GroupStyle>
+                                    <!-- Each folder group is a collapsible Expander; the collapsed state lives in the
+                                         view model so it survives the list's frequent refreshes. -->
+                                    <GroupStyle.ContainerStyle>
+                                        <Style TargetType="GroupItem">
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="GroupItem">
+                                                        <StackPanel Margin="0,4,0,0">
+                                                            <ToggleButton x:Name="FolderToggle" Focusable="False" HorizontalContentAlignment="Stretch"
+                                                                          IsChecked="{Binding Name, Converter={StaticResource KitFolderExpanded}, Mode=OneWay, FallbackValue=True}"
+                                                                          Checked="KitFolder_Expanded" Unchecked="KitFolder_Collapsed"
+                                                                          ToolTip="Click to collapse or expand this folder">
+                                                                <ToggleButton.Template>
+                                                                    <ControlTemplate TargetType="ToggleButton">
+                                                                        <Border Background="Transparent" Padding="2,3,2,3">
+                                                                            <DockPanel LastChildFill="True">
+                                                                                <TextBlock x:Name="Chevron" DockPanel.Dock="Left" Text="&#x25BE;" FontSize="10" Width="14"
+                                                                                           Foreground="{DynamicResource AccentBrush}" VerticalAlignment="Center"/>
+                                                                                <TextBlock Text="{Binding Name, TargetNullValue='(no folder)'}" FontWeight="Bold"
+                                                                                           Foreground="{DynamicResource AccentBrush}" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                                            </DockPanel>
+                                                                        </Border>
+                                                                        <ControlTemplate.Triggers>
+                                                                            <Trigger Property="IsChecked" Value="False">
+                                                                                <Setter TargetName="Chevron" Property="Text" Value="&#x25B8;"/>
+                                                                            </Trigger>
+                                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                                <Setter TargetName="Chevron" Property="Opacity" Value="0.6"/>
+                                                                            </Trigger>
+                                                                        </ControlTemplate.Triggers>
+                                                                    </ControlTemplate>
+                                                                </ToggleButton.Template>
+                                                            </ToggleButton>
+                                                            <ItemsPresenter x:Name="FolderItems" Margin="14,0,0,2"/>
+                                                        </StackPanel>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger SourceName="FolderToggle" Property="IsChecked" Value="False">
+                                                                <Setter TargetName="FolderItems" Property="Visibility" Value="Collapsed"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </GroupStyle.ContainerStyle>
+                                </GroupStyle>
+                            </ListBox.GroupStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="2">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding Items.Count, StringFormat='{}{0} items'}"
+                                                   Foreground="{DynamicResource MutedBrush}" Margin="6,0,0,0"/>
+                                        <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+
+                    <DockPanel Grid.Column="2" Visibility="{Binding SelectedKit, Converter={StaticResource NotEmptyToVisibility}}">
+                        <StackPanel DockPanel.Dock="Top">
+                            <TextBox x:Name="KitNameBox" Text="{Binding SelectedKit.Name, UpdateSourceTrigger=LostFocus}" FontSize="16" FontWeight="SemiBold"
+                                     Margin="0,0,0,4" LostFocus="KitDetail_LostFocus" ToolTip="Kit name"/>
+                            <DockPanel Margin="0,0,0,2">
+                                <TextBlock Text="Folder" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="8,0,0,0"
+                                           Text="{Binding SelectedKit.Source}" MaxWidth="320" TextTrimming="CharacterEllipsis" ToolTip="{Binding SelectedKit.Source}"/>
+                                <ComboBox IsEditable="True" ItemsSource="{Binding KitFolders}" MinWidth="200"
+                                          Text="{Binding SelectedKitFolder, UpdateSourceTrigger=LostFocus}"
+                                          ToolTip="Pick a folder or type a new one (use / for subfolders)"/>
+                            </DockPanel>
+                            <TextBlock Text="{Binding SelectedKit.Description}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                       Visibility="{Binding SelectedKit.Description, Converter={StaticResource NotEmptyToVisibility}}"/>
+                            <TextBlock Foreground="{StaticResource ErrorBrush}" Margin="0,4,0,0" TextWrapping="Wrap"
+                                       Text="{Binding SelectedKit.UnresolvedCount, StringFormat='{}{0} item(s) have SAH ids with no spawn code yet; they are skipped when spawning.'}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedKit.UnresolvedCount}" Value="0">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <WrapPanel Margin="0,8,0,0">
+                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveKitCommand}" Content="Save all kits"
+                                        ToolTip="Write all kits to disk now. Kit edits also save automatically 10 minutes after your last change, unless Autosave is off."/>
+                                <CheckBox Content="Autosave" IsChecked="{Binding KitAutosave}" VerticalAlignment="Center" Margin="4,0,12,6"
+                                          ToolTip="Save all kits automatically 10 minutes after your last change, with a 60-second warning you can stop. Off: save manually with Save all kits."/>
+                                <TextBlock Text="{Binding KitDirtyLabel}" Foreground="{StaticResource ErrorBrush}" FontWeight="SemiBold"
+                                           VerticalAlignment="Center" Margin="2,0,12,6"/>
+                                <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnKitCommand}" Content="Spawn kit"/>
+                                <CheckBox Content="Fill magazines" IsChecked="{Binding SelectedKit.FillMagazines}" VerticalAlignment="Center" Margin="0,0,12,6"
+                                          Click="KitOption_Click"
+                                          ToolTip="Spawn every magazine in this kit with the Full StackCount (Settings → magazine pattern decides what counts)"/>
+                                <Button Command="{Binding CloneKitCommand}" Content="Clone"
+                                        ToolTip="Make an editable copy of this kit/pack in the same folder"/>
+                                <Button Command="{Binding KitToMacroCommand}" Content="Copy to macro"/>
+                                <Button Command="{Binding CopyKitAsPackCommand}" Content="Copy as WhalleyBot pack"
+                                        ToolTip="Copies the kit's spawn lines (split, magazines filled) for a pack in WhalleyBot's panel"/>
+                                <Button Style="{StaticResource DangerButton}" Command="{Binding DeleteKitCommand}" Content="Delete"/>
+                                <Button Style="{StaticResource DangerButton}" Command="{Binding DeleteKitGroupCommand}" Content="Delete folder"/>
+                            </WrapPanel>
+
+                            <!-- Add-item row: type-ahead with icons, like the Spawner. -->
+                            <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,6" Margin="0,4,0,6">
+                                <DockPanel>
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <TextBlock Text="Amount" VerticalAlignment="Center" Margin="8,0,4,0"/>
+                                        <TextBox Width="44" Text="{Binding NewItemAmount, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="NewItemField_PreviewKeyDown"
+                                                 ToolTip="New item amount"/>
+                                        <TextBlock Text="StackCount" VerticalAlignment="Center" Margin="8,0,4,0"/>
+                                        <TextBox Width="44" Text="{Binding NewItemStack, UpdateSourceTrigger=PropertyChanged}" PreviewKeyDown="NewItemField_PreviewKeyDown"
+                                                 ToolTip="New item StackCount (optional)"
+                                                 IsEnabled="{Binding NewItemFull, Converter={StaticResource InverseBool}}"/>
+                                        <CheckBox Content="Full" IsChecked="{Binding NewItemFull}" VerticalAlignment="Center" Margin="8,0,8,0"/>
+                                        <Button Style="{StaticResource PrimaryButton}" Command="{Binding AddKitItemCommand}" Content="Add item" Margin="0" MinWidth="0"/>
+                                        <Button Command="{Binding RemoveKitItemCommand}" CommandParameter="{Binding SelectedItems, ElementName=KitItemsGrid}"
+                                                Content="Remove item" Margin="6,0,0,0" MinWidth="0"
+                                                ToolTip="Remove the selected row(s) from this kit (Ctrl/Shift-click to select several)"/>
+                                    </StackPanel>
+                                    <Border Width="28" Height="28" Margin="0,0,6,0" Background="#1F2A30" CornerRadius="3">
+                                        <Image Source="{Binding NewItemCode, Converter={StaticResource CodeToIcon}}" Stretch="Uniform"
+                                               RenderOptions.BitmapScalingMode="HighQuality"/>
+                                    </Border>
+                                    <Grid>
+                                        <TextBox x:Name="NewItemBox" Text="{Binding NewItemCode, UpdateSourceTrigger=PropertyChanged}"
+                                                 FontFamily="Cascadia Mono, Consolas" PreviewKeyDown="NewItemBox_PreviewKeyDown"
+                                                 ToolTip="New item: type any part of a code; Down picks a suggestion, Enter adds"/>
+                                        <Popup x:Name="NewItemPopup" PlacementTarget="{Binding ElementName=NewItemBox}" Placement="Bottom"
+                                               IsOpen="{Binding NewItemPopupOpen}" StaysOpen="False" AllowsTransparency="True"
+                                               Width="{Binding ActualWidth, ElementName=NewItemBox}">
+                                            <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                                <ListBox x:Name="NewItemSuggestions" ItemsSource="{Binding NewItemMatches}" MaxHeight="320"
+                                                         ItemTemplate="{StaticResource CodeWithIcon}" BorderThickness="0"
+                                                         PreviewMouseLeftButtonUp="NewItemSuggestions_Click" KeyDown="NewItemSuggestions_KeyDown"/>
+                                            </Border>
+                                        </Popup>
+                                    </Grid>
+                                </DockPanel>
+                            </Border>
+                            <!-- Add-container row: a saved container from Spawner → Container, Amount from the row above. -->
+                            <DockPanel Margin="0,0,0,6">
+                                <TextBlock Text="Container" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                                <Button DockPanel.Dock="Right" Command="{Binding AddContainerToKitCommand}" Content="Add container" Margin="6,0,0,0" MinWidth="0"
+                                        ToolTip="Add the picked container, as many as Amount above. Each one is a #SpawnInventoryFullOf line."/>
+                                <ComboBox ItemsSource="{Binding ContainerPresets}" SelectedItem="{Binding KitContainerChoice}" DisplayMemberPath="Summary"
+                                          FontFamily="Cascadia Mono, Consolas"
+                                          ToolTip="Saved containers (build and ☆ Save them on Spawner → Container)"/>
+                            </DockPanel>
+                            <CheckBox x:Name="MoveItemsCheck" Content="Move items when dragging to another kit (unchecked = copy)"
+                                      Margin="0,0,0,2"
+                                      ToolTip="When you drag items onto another kit in the list: unchecked copies them (keeps them in this kit); checked moves them (removes them from this kit). Default: copy."/>
+                        </StackPanel>
+                        <ItemsControl DockPanel.Dock="Bottom" ItemsSource="{Binding SelectedKit.ExtraCommands}" Margin="0,6,0,0">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding}" Style="{StaticResource Mono}"/>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <DataGrid x:Name="KitItemsGrid" ItemsSource="{Binding SelectedKitItems}" SelectedItem="{Binding SelectedKitItem}" CellEditEnding="KitItems_CellEditEnding"
+                                  CanUserAddRows="False" CanUserDeleteRows="True" RowEditEnding="KitItems_RowEditEnding"
+                                  SelectionMode="Extended" SelectionUnit="FullRow"
+                                  PreviewMouseLeftButtonDown="KitItemsGrid_PreviewMouseLeftButtonDown" MouseMove="KitItemsGrid_MouseMove"
+                                  PreviewMouseLeftButtonUp="KitItemsGrid_PreviewMouseLeftButtonUp"
+                                  ToolTip="Edit in place; Ctrl/Shift-click to multi-select, then drag the selection onto another kit in the list to copy it there (tick Move to move instead)">
+                            <DataGrid.RowStyle>
+                                <!-- Rows whose code matches the add-item text above float to the top and are tinted,
+                                     so you can see the item is already in the kit without it looking selected. -->
+                                <Style TargetType="DataGridRow">
+                                    <Setter Property="Tag">
+                                        <Setter.Value>
+                                            <MultiBinding Converter="{StaticResource TextContains}">
+                                                <Binding Path="Code"/>
+                                                <Binding Path="DataContext.NewItemCode" RelativeSource="{RelativeSource AncestorType=DataGrid}"/>
+                                            </MultiBinding>
+                                        </Setter.Value>
+                                    </Setter>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding RelativeSource={RelativeSource Self}, Path=Tag}" Value="True">
+                                            <Setter Property="Background" Value="{DynamicResource MatchHighlightBrush}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </DataGrid.RowStyle>
+                            <DataGrid.Columns>
+                                <DataGridTemplateColumn Header="" Width="40" IsReadOnly="True">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Border Width="32" Height="32" Margin="2" Background="#1F2A30" CornerRadius="3">
+                                                <Image Source="{Binding Code, Converter={StaticResource CodeToIcon}}" Stretch="Uniform"
+                                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            </Border>
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                                <DataGridTextColumn Header="Spawn code / command" Binding="{Binding Code}" Width="*" FontFamily="Cascadia Mono, Consolas"/>
+                                <DataGridTextColumn Header="Amount" Binding="{Binding Amount}" Width="70"/>
+                                <DataGridTextColumn Header="StackCount" Binding="{Binding StackCount, TargetNullValue=''}" Width="85"/>
+                                <DataGridCheckBoxColumn Header="Full" Binding="{Binding StackFull, UpdateSourceTrigger=PropertyChanged}" Width="45"/>
+                                <DataGridTextColumn Header="SAH id" Binding="{Binding SahId}" Width="70" IsReadOnly="True"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+
+            <!-- ============================================================ Spawner -->
+            <TabItem Header="Spawner">
+                <TabControl>
+                    <TabItem Header="Items">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="190"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <DockPanel Grid.Column="0" Margin="0,0,12,0">
+                                <TextBlock DockPanel.Dock="Top" Text="Categories" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
+                                <ListBox ItemsSource="{Binding ItemCategoryOptions}" SelectedItem="{Binding SelectedItemCategory}"
+                                         DisplayMemberPath="Display" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ToolTip="Filter the list by category. Categories are guessed from the code name, so a few codes may sit in the wrong one."/>
+                            </DockPanel>
+                    <DockPanel Grid.Column="1">
+                        <DockPanel DockPanel.Dock="Top">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding ItemMatchSummary}" Style="{StaticResource Muted}" VerticalAlignment="Bottom"/>
+                            <TextBlock Text="Items" FontSize="16" FontWeight="SemiBold"/>
+                        </DockPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,6,0,6">
+                            <TextBox DockPanel.Dock="Right" Width="60" Margin="6,0,0,0" Text="{Binding ItemAmount, UpdateSourceTrigger=PropertyChanged}" ToolTip="Amount"/>
+                            <TextBox x:Name="ItemCodeBox" Text="{Binding ItemCode, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
+                                     PreviewKeyDown="ItemCodeBox_PreviewKeyDown"
+                                     ToolTip="Item asset id. Type any part of it ('m16 mag'); Down picks from the list, Enter spawns."/>
+                        </DockPanel>
+                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,6">
+                            <TextBlock Text="StackCount" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                            <TextBox Width="60" Text="{Binding ItemStack, UpdateSourceTrigger=PropertyChanged}"
+                                     IsEnabled="{Binding ItemStackFull, Converter={StaticResource InverseBool}}"
+                                     ToolTip="Optional: rounds in a magazine or units in a stack. Leave empty for the game default."/>
+                            <CheckBox Content="Full" IsChecked="{Binding ItemStackFull}" VerticalAlignment="Center" Margin="10,0,0,0"
+                                      ToolTip="Send the 'full' StackCount from Settings (200 by default); the game caps it at the item's maximum"/>
+                            <CheckBox Content="Fill magazines" IsChecked="{Binding Settings.SpawnerFillMagazines}" VerticalAlignment="Center" Margin="10,0,0,0"
+                                      ToolTip="Magazines spawn full unless you enter a StackCount. Which codes count as magazines is set in Settings."/>
+                        </StackPanel>
+                        <WrapPanel DockPanel.Dock="Top">
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnItemCommand}" Content="Spawn"/>
+                            <Button Command="{Binding ListItemsCommand}" Content="Search in game" ToolTip="Sends #ListItems with the text as a filter"/>
+                            <Button Command="{Binding RefreshGameItemsCommand}" Content="Refresh list from game" ToolTip="{Binding GameItemsTip}"/>
+                            <Button Command="{Binding AddFavoriteItemCommand}" Content="{Binding FavoriteItemLabel}"
+                                    ToolTip="Add or remove the selected item from Favorites — browse them from the Favorites category at the top of the list."/>
+                        </WrapPanel>
+                        <DockPanel DockPanel.Dock="Bottom" Margin="0,10,0,0">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,4">
+                                <Button DockPanel.Dock="Right" Command="{Binding ClearSpawnQueueCommand}" Content="Clear" MinWidth="0" Margin="6,0,0,0"/>
+                                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding SpawnQueueCommand}" Content="Spawn all"/>
+                                <TextBlock Text="To spawn" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                            </DockPanel>
+                            <ListBox Height="130" ItemsSource="{Binding SpawnQueue}"
+                                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                     ToolTip="Double-click an item above to add it here with the current amount and stack. Spawn all sends them in one batch.">
+                                <ListBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="✕" MinWidth="0" Padding="4,0" Margin="8,0,0,0" AutomationProperties.Name="Remove"
+                                                    Command="{Binding DataContext.RemoveSpawnQueueItemCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                                            <TextBlock Text="{Binding Summary}" FontFamily="Cascadia Mono, Consolas" TextTrimming="CharacterEllipsis"/>
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ListBox.ItemTemplate>
+                            </ListBox>
+                        </DockPanel>
+                        <!-- Details for the selected item: category and name always; weight/size/price/etc. when a metadata file is loaded. -->
+                        <Border DockPanel.Dock="Bottom" Margin="0,10,0,0" Padding="10"
+                                Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                Visibility="{Binding SelectedItemDetails, Converter={StaticResource NotEmptyToVisibility}}">
+                            <DockPanel DataContext="{Binding SelectedItemDetails}">
+                                <Image DockPanel.Dock="Left" Width="44" Height="44" Margin="0,0,10,0" VerticalAlignment="Top"
+                                       Source="{Binding Code, Converter={StaticResource CodeToIcon}}" Stretch="Uniform"/>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="14" TextWrapping="Wrap"/>
+                                    <DockPanel Margin="0,1,0,0">
+                                        <TextBlock Text="{Binding Category}" Style="{StaticResource Muted}"/>
+                                        <TextBlock Text="{Binding Code}" Style="{StaticResource Muted}" FontFamily="Cascadia Mono, Consolas"
+                                                   TextTrimming="CharacterEllipsis" Margin="10,0,0,0"/>
+                                    </DockPanel>
+                                    <WrapPanel Margin="0,6,0,0" Visibility="{Binding HasMeta, Converter={StaticResource BoolToVisibility}}">
+                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Weight" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Weight}"/></StackPanel>
+                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Size" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Size}"/></StackPanel>
+                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Rarity" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Rarity}"/></StackPanel>
+                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Buy" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Buy}"/></StackPanel>
+                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Sell" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Sell}"/></StackPanel>
+                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="Fame" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Fame}"/></StackPanel>
+                                        <StackPanel Margin="0,0,18,4"><TextBlock Text="DLC" Style="{StaticResource Muted}"/><TextBlock Text="{Binding Dlc}"/></StackPanel>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding Description}" TextWrapping="Wrap" Margin="0,6,0,0"
+                                               Visibility="{Binding HasDescription, Converter={StaticResource BoolToVisibility}}"/>
+                                    <TextBlock Margin="0,6,0,0" Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                               Visibility="{Binding HasMeta, Converter={StaticResource InverseBoolToVisibility}}"
+                                               Text="No item metadata loaded yet — weight, size, price and rarity appear here once a game-item-meta.json is in the data folder."/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Border>
+                        <ListBox x:Name="ItemMatchesList" ItemsSource="{Binding ItemMatches}" ItemTemplate="{StaticResource CodeWithIcon}"
+                                 SelectedItem="{Binding SelectedItemMatch}"
+                                 MouseDoubleClick="ItemMatches_DoubleClick"
+                                 KeyDown="ItemMatches_KeyDown" VirtualizingPanel.IsVirtualizing="True"
+                                 ToolTip="Click to select; double-click or Enter adds it to the spawn list below with the current settings."/>
+                    </DockPanel>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Vehicles">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="190"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <DockPanel Grid.Column="0" Margin="0,0,12,0">
+                                <TextBlock DockPanel.Dock="Top" Text="Categories" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
+                                <ListBox ItemsSource="{Binding VehicleCategoryOptions}" SelectedItem="{Binding SelectedVehicleCategory}"
+                                         DisplayMemberPath="Display" ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                         ToolTip="Filter the list by category. Categories are guessed from the code name, so a few codes may sit in the wrong one."/>
+                            </DockPanel>
+                    <DockPanel Grid.Column="1">
+                        <DockPanel DockPanel.Dock="Top">
+                            <TextBlock DockPanel.Dock="Right" Text="{Binding VehicleMatchSummary}" Style="{StaticResource Muted}" VerticalAlignment="Bottom"/>
+                            <TextBlock Text="Vehicles" FontSize="16" FontWeight="SemiBold"/>
+                        </DockPanel>
+                        <TextBox x:Name="VehicleCodeBox" DockPanel.Dock="Top" Margin="0,6,0,6" Text="{Binding VehicleCode, UpdateSourceTrigger=PropertyChanged}"
+                                 FontFamily="Cascadia Mono, Consolas" PreviewKeyDown="VehicleCodeBox_PreviewKeyDown"
+                                 ToolTip="Vehicle asset id. Type any part of it; Down picks from the list, Enter spawns."/>
+                        <WrapPanel DockPanel.Dock="Top">
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnVehicleCommand}" Content="Spawn"/>
+                            <Button Command="{Binding AddFavoriteVehicleCommand}" Content="{Binding FavoriteVehicleLabel}"
+                                    ToolTip="Add or remove this vehicle from Favorites — browse them from the Favorites category at the top of the list."/>
+                        </WrapPanel>
+                        <ListBox x:Name="VehicleMatchesList" Margin="0,6,0,0" ItemsSource="{Binding VehicleMatches}" ItemTemplate="{StaticResource CodeWithIcon}"
+                                 PreviewMouseLeftButtonUp="VehicleMatches_Click" MouseDoubleClick="VehicleMatches_DoubleClick"
+                                 KeyDown="VehicleMatches_KeyDown"
+                                 ToolTip="Click to pick, double-click to spawn, Enter to pick"/>
+                    </DockPanel>
+                        </Grid>
+                    </TabItem>
+                    <TabItem Header="Containers">
+                    <DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Text="Container" FontSize="16" FontWeight="SemiBold"/>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,6,0,6">
+                            <Button DockPanel.Dock="Right" Content="← picked item" Margin="6,0,0,0" Command="{Binding ContainerFromPickedCommand}"
+                                    ToolTip="Use the item in the Items box as the container"/>
+                            <TextBox Text="{Binding ContainerCode, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
+                                     ToolTip="The container to spawn, e.g. Hiking_Backpack_01_02. Find it in Items, then press ← picked item."/>
+                        </DockPanel>
+                        <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,4"
+                                   Text="Filled to its space and weight limit with stacks of:"/>
+                        <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button DockPanel.Dock="Right" Content="Add" Margin="6,0,0,0" Command="{Binding AddContainerItemCommand}"/>
+                            <TextBox Text="{Binding ContainerNewItem, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
+                                     ToolTip="Item codes to add, separated by spaces or commas; Enter adds them">
+                                <TextBox.InputBindings>
+                                    <KeyBinding Key="Enter" Command="{Binding AddContainerItemCommand}"/>
+                                </TextBox.InputBindings>
+                            </TextBox>
+                        </DockPanel>
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                            <Button Content="+ picked item" Command="{Binding AddPickedToContainerCommand}" ToolTip="Add the item in the Items box"/>
+                            <Button Content="Paste command" Command="{Binding PasteContainerCommand}" ToolTip="Load a copied #SpawnInventoryFullOf line into the builder"/>
+                            <Button Content="Clear" Command="{Binding ClearContainerCommand}"/>
+                        </WrapPanel>
+                        <!-- Bottom-docked parts, in order from the bottom: saved containers, then preview and buttons. -->
+                        <ListBox DockPanel.Dock="Bottom" Height="140" ItemsSource="{Binding ContainerPresets}" SelectedItem="{Binding SelectedContainerPreset}"
+                                 MouseDoubleClick="ContainerPresets_DoubleClick" ToolTip="Click to load into the builder, double-click to spawn">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="✕" MinWidth="0" Padding="4,0" Margin="8,0,0,0" AutomationProperties.Name="Remove"
+                                                Command="{Binding DataContext.RemoveContainerPresetCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                                        <TextBlock Text="{Binding Summary}" FontFamily="Cascadia Mono, Consolas" TextTrimming="CharacterEllipsis"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                        <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Margin="0,8,0,4"
+                                   Text="Saved containers: click to load, double-click to spawn."/>
+                        <WrapPanel DockPanel.Dock="Bottom">
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnContainerCommand}" Content="Spawn"/>
+                            <Button Command="{Binding SaveContainerCommand}" Content="☆ Save"/>
+                            <Button Command="{Binding ContainerToKitCommand}" Content="{Binding ContainerToKitLabel}"
+                                    ToolTip="Add this container to the kit selected on the Kits tab (once; change Amount there)"/>
+                            <TextBlock Text="Number" VerticalAlignment="Center" Margin="10,0,6,0"/>
+                            <TextBox Width="40" Text="{Binding ContainerOption, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="The number after the container in #SpawnInventoryFullOf. What it does isn't known yet; 0 works."/>
+                        </WrapPanel>
+                        <TextBox DockPanel.Dock="Bottom" Text="{Binding ContainerPreview, Mode=OneWay}" IsReadOnly="True" TextWrapping="Wrap"
+                                 FontFamily="Cascadia Mono, Consolas" Margin="0,6,0,6" ToolTip="The line Spawn sends"/>
+                        <ListBox ItemsSource="{Binding ContainerItems}">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel>
+                                        <Button DockPanel.Dock="Right" Content="✕" MinWidth="0" Padding="4,0" Margin="8,0,0,0" AutomationProperties.Name="Remove"
+                                                Command="{Binding DataContext.RemoveContainerItemCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
+                                        <ContentPresenter Content="{Binding}" ContentTemplate="{StaticResource CodeWithIcon}"/>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+                    </TabItem>
+                </TabControl>
+            </TabItem>
+
             <!-- ============================================================ Missions -->
             <TabItem Header="Missions" x:Name="MissionTab">
                 <Grid PreviewKeyDown="MissionTab_PreviewKeyDown">
@@ -1433,9 +1337,113 @@
                     </DockPanel>
                 </Grid>
             </TabItem>
+            <!-- ============================================================ Console -->
+            <TabItem Header="Console" x:Name="ConsoleTab" Visibility="Collapsed">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="340"/>
+                        <ColumnDefinition Width="12"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DockPanel Grid.Column="0">
+                        <TextBox DockPanel.Dock="Top" Margin="0,0,0,6" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Search commands"/>
+                        <ListBox ItemsSource="{Binding CommandsView}" SelectedItem="{Binding SelectedCommand}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
+                            <ListBox.GroupStyle>
+                                <GroupStyle>
+                                    <GroupStyle.HeaderTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="2,8,0,2"/>
+                                        </DataTemplate>
+                                    </GroupStyle.HeaderTemplate>
+                                </GroupStyle>
+                            </ListBox.GroupStyle>
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <DockPanel Margin="2">
+                                        <Border DockPanel.Dock="Right" CornerRadius="3" Padding="5,0" Margin="6,0,0,0" VerticalAlignment="Top"
+                                                Background="{Binding Confidence, Converter={StaticResource ConfidenceBrush}}">
+                                            <TextBlock Text="{Binding Confidence}" Foreground="White" FontSize="10"/>
+                                        </Border>
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}"/>
+                                            <TextBlock Text="{Binding Template}" Style="{StaticResource Mono}" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+                    </DockPanel>
+
+                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
+                        <StackPanel DataContext="{Binding}">
+                            <TextBlock Text="Pick a command on the left." FontSize="14">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding SelectedCommand}" Value="{x:Null}">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                            <StackPanel Visibility="{Binding SelectedCommand, Converter={StaticResource NotEmptyToVisibility}}">
+                                <TextBlock Text="{Binding SelectedCommand.Name}" FontSize="18" FontWeight="SemiBold"/>
+                                <TextBlock Text="{Binding SelectedCommand.Description}" TextWrapping="Wrap" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding SelectedCommand.Notes}" Style="{StaticResource Muted}" Margin="0,4,0,0" FontStyle="Italic"
+                                           Visibility="{Binding SelectedCommand.Notes, Converter={StaticResource NotEmptyToVisibility}}"/>
+
+                                <ItemsControl ItemsSource="{Binding Fields}" Margin="0,10,0,0">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,0,0,6">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="140"/>
+                                                    <ColumnDefinition Width="*" MaxWidth="420"/>
+                                                    <ColumnDefinition Width="Auto"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
+                                                <ContentControl Grid.Column="1" Content="{Binding}" ContentTemplateSelector="{StaticResource ParamSelector}"/>
+                                                <TextBlock Grid.Column="2" Text="{Binding Hint}" Style="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+
+                                <TextBlock Text="Will send" Style="{StaticResource SectionLabel}"/>
+                                <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,6">
+                                    <TextBlock Text="{Binding Preview}" Style="{StaticResource Mono}" FontSize="14" TextWrapping="Wrap"/>
+                                </Border>
+                                <TextBlock Text="{Binding PreviewProblem}" Foreground="{StaticResource ErrorBrush}" TextWrapping="Wrap" Margin="0,4,0,0"
+                                           Visibility="{Binding PreviewProblem, Converter={StaticResource NotEmptyToVisibility}}"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding SendCommand}" Content="Send to game"/>
+                                    <Button Command="{Binding CopyCommand}" Content="Copy"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,10,0,0">
+                        <Button DockPanel.Dock="Right" Command="{Binding SendFreeformCommand}" Margin="6,0,0,0" Content="Send"/>
+                        <TextBlock DockPanel.Dock="Left" Text="Raw:" VerticalAlignment="Center" Margin="0,0,6,0"/>
+                        <TextBox x:Name="FreeformBox" Text="{Binding FreeformText, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
+                                 PreviewKeyDown="FreeformBox_PreviewKeyDown"
+                                 ToolTip="Type any admin command. Enter sends, Up/Down recalls history."/>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
 
             <!-- ============================================================ Log -->
-            <TabItem Header="Log">
+            <TabItem Header="Log" x:Name="LogTab" Visibility="Collapsed">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top">
                         <Button Command="{Binding ResendCommand}" CommandParameter="{Binding SelectedItem, ElementName=HistoryGrid}" Content="Resend"/>
@@ -1453,7 +1461,7 @@
             </TabItem>
 
             <!-- ============================================================ Settings -->
-            <TabItem Header="Settings">
+            <TabItem Header="Settings" x:Name="SettingsTab" Visibility="Collapsed">
                 <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource PanelBrush}">
                     <Grid Margin="0,0,10,0">
                         <Grid.ColumnDefinitions>

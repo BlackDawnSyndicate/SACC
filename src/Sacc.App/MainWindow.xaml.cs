@@ -285,6 +285,11 @@ public partial class MainWindow : Window
 
     private void PlayerDatabase_Click(object sender, RoutedEventArgs e) => OpenPlayerDatabase();
 
+    // The Console, Log and Settings panels live as header-less tabs, reached from the View menu instead of the tab strip.
+    private void ShowConsoleTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = ConsoleTab;
+    private void ShowLogTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = LogTab;
+    private void ShowSettingsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = SettingsTab;
+
     private void PlayersBar_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (ItemsControl.ContainerFromElement((System.Windows.Controls.DataGrid)sender, (DependencyObject)e.OriginalSource) is DataGridRow)

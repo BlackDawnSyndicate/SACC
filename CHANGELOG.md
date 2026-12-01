@@ -4,6 +4,13 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.26
+
+Changed the tab order so the map comes first: Map, Kits, Spawner, Missions, then the rest.
+Changed Console, Log and Settings to open from a new View menu at the top instead of sitting in the tab strip, so the strip stays focused on the things you use most.
+Changed your settings to survive an upgrade: if a new version can't read part of your saved profile, your preferences are kept instead of being reset to defaults (the old file is set aside, not lost).
+Fixed the Fishing panel's double scrollbar — the species list is now the only thing that scrolls.
+
 ## 0.8.25
 
 Added a Units setting: pick feet or metres for heights (the minimap's AGL and MSL) and metric or imperial for distances. Heights default to feet; distances default to metres and kilometres.
