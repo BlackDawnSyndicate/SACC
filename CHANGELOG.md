@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.34
+
+Added the SACC Discord sign-in app, so "Log in with Discord" in Settings → Location sharing now works: sign in with your own Discord account to share a verified identity.
+
 ## 0.8.33
 
 Changed location sharing to prove who each marker is, and to split the Discord access into safer pieces. Sign in with your own Discord account (Settings → Location sharing → Log in with Discord) and your marker carries your verified Discord identity; SACC also detects your SteamID64 from the local Steam install and attaches it, so a shared position is tied to a real account instead of a typed-in name. The group no longer shares one all-powerful bot token: reading the channel uses a read-only bot (invited with View Channel + Read Message History only — it can't post, delete or manage anything), and posting your own position uses a post-only channel webhook (it can't read or manage anything). Neither credential can act as an owner, and if either leaks the worst case is reading locations you already share or spamming one channel. (Discord login activates once the app's sign-in id is configured in the build.)

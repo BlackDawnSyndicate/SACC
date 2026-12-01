@@ -27,7 +27,7 @@ public static class DiscordOAuth
     /// Application ID of the one SACC Discord OAuth app. Public by design (PKCE needs no secret). Paste it from the
     /// developer portal (General Information → Application ID). Login stays disabled while this is empty.
     /// </summary>
-    public const string ClientId = ""; // TODO: set to the SACC application's public client id, e.g. "123456789012345678"
+    public const string ClientId = "1577184848311754805"; // SACC Discord application, public id (PKCE needs no secret)
 
     /// <summary>Loopback redirect URIs to try, in order. Register every one of these in the app's OAuth2 settings.</summary>
     public static readonly string[] RedirectCandidates =
