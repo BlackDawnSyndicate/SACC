@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.39
+
+Baked the official SACC read bot into release builds, so the built-in location-sharing bot now works out of the box: leave "Use my own Discord bot" off and you only need the channel id and webhook your server owner gives you. Server owners still invite the bot to their locations channel with View Channel + Read Message History only — see SHARING.md.
+
 ## 0.8.38
 
 Changed location sharing to offer two read bots: the built-in SACC bot (the default — your server owner invites it to just the locations channel, and players paste nothing) or your own bot, chosen with a new "Use my own Discord bot" switch under Settings → Location sharing → Connection. Running your own bot is recommended for PvP or shared servers, because the built-in bot's token is shared by every copy of SACC and so can read any channel it's been added to — the panel now says this, and a new SHARING.md walks server owners through both setups. Posting is always through your channel's own webhook. (Anyone already using a pasted bot token is switched to "my own bot" automatically, so nothing changes for them.)
