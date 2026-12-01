@@ -25,6 +25,8 @@ public static partial class DiscordDefaults
     /// <summary>Implemented by the gitignored DiscordDefaults.local.cs to set the baked values; absent ⇒ all empty.</summary>
     static partial void Configure();
 
+    /// <summary>A baked generic SACC bot token is present, so the built-in-bot option is available (the player need not paste a token).</summary>
+    public static bool HasBakedToken => BotToken.Length > 0;
     /// <summary>A baked read path (token + channel) is available, so a player can watch without entering anything.</summary>
     public static bool HasReadTransport => BotToken.Length > 0 && ChannelId.Length > 0;
     public static bool HasAny => BotToken.Length > 0 || ChannelId.Length > 0 || WebhookUrl.Length > 0;

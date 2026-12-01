@@ -1645,20 +1645,29 @@
                                         <TextBlock Text="Display name" Width="110" VerticalAlignment="Center"/>
                                         <TextBox Text="{Binding ShareName, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left"/>
                                     </DockPanel>
+                                    <!-- Transport: the built-in SACC bot by default, or your own bot for PvP / shared servers. -->
+                                    <TextBlock Text="Connection" FontWeight="SemiBold" Margin="0,2,0,4"/>
+                                    <CheckBox Content="Use my own Discord bot (recommended for PvP or shared servers)"
+                                              IsChecked="{Binding ShareUseOwnBot}" Margin="0,0,0,4"
+                                              ToolTip="Off: read through the built-in SACC bot — your server owner invites it to the locations channel. On: paste your own read bot token below."/>
+                                    <TextBlock Text="{Binding ShareTransportSummary}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,4"/>
+                                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                               Text="A shared read bot can read every channel it's added to, so the built-in bot must be invited with only View Channel + Read Message History, on the one locations channel. If that can't be guaranteed on your server (PvP, or a bot that gets broad read access), run your own bot instead."/>
+
                                     <DockPanel Margin="0,0,0,4">
                                         <TextBlock Text="Channel id" Width="110" VerticalAlignment="Center"/>
                                         <TextBox Text="{Binding ShareChannelId, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left"
-                                                 ToolTip="Right-click the Discord channel → Copy Channel ID (needs Developer Mode on in Discord)."/>
+                                                 ToolTip="Right-click the Discord channel → Copy Channel ID (needs Developer Mode on in Discord). Your server owner gives you this."/>
                                     </DockPanel>
-                                    <DockPanel Margin="0,0,0,4">
+                                    <DockPanel Margin="0,0,0,4" Visibility="{Binding ShareUseOwnBot, Converter={StaticResource BoolToVisibility}}">
                                         <TextBlock Text="Read bot token" Width="110" VerticalAlignment="Center"/>
                                         <TextBox Text="{Binding ShareBotToken, UpdateSourceTrigger=LostFocus}" Width="360" HorizontalAlignment="Left"
-                                                 ToolTip="The group's read-only bot token. Invite it with only View Channel + Read Message History (no Send, no Manage). Bot → Reset Token in the Discord developer portal."/>
+                                                 ToolTip="Your own read-only bot token. Invite it with only View Channel + Read Message History (no Send, no Manage), scoped to the one locations channel. Bot → Reset Token in the Discord developer portal."/>
                                     </DockPanel>
                                     <DockPanel Margin="0,0,0,8">
                                         <TextBlock Text="Webhook URL" Width="110" VerticalAlignment="Center"/>
                                         <TextBox Text="{Binding ShareWebhookUrl, UpdateSourceTrigger=LostFocus}" Width="360" HorizontalAlignment="Left"
-                                                 ToolTip="The channel's post-only webhook (channel → Edit → Integrations → Webhooks → New Webhook → Copy Webhook URL). Only needed to broadcast your own position."/>
+                                                 ToolTip="The channel's post-only webhook (channel → Edit → Integrations → Webhooks → New Webhook → Copy Webhook URL). Only needed to broadcast your own position; your server owner gives you this."/>
                                     </DockPanel>
                                     <WrapPanel>
                                         <Button Command="{Binding TestShareCommand}" Content="Test connection"/>

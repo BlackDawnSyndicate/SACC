@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.38
+
+Changed location sharing to offer two read bots: the built-in SACC bot (the default — your server owner invites it to just the locations channel, and players paste nothing) or your own bot, chosen with a new "Use my own Discord bot" switch under Settings → Location sharing → Connection. Running your own bot is recommended for PvP or shared servers, because the built-in bot's token is shared by every copy of SACC and so can read any channel it's been added to — the panel now says this, and a new SHARING.md walks server owners through both setups. Posting is always through your channel's own webhook. (Anyone already using a pasted bot token is switched to "my own bot" automatically, so nothing changes for them.)
+
 ## 0.8.37
 
 Fixed the map's left panel cutting off its lower tools on shorter windows: the top section (base map layers and island overlays) now scrolls on its own, so the Layers / GM spawn / Water / Fishing / Locations tabs below it are always reachable.

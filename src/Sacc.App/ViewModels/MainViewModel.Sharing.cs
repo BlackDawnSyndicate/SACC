@@ -67,11 +67,34 @@ public sealed partial class MainViewModel
         set { if (Settings.ShareBroadcast == value) return; Settings.ShareBroadcast = value; Raise(); Save(); }
     }
 
+    /// <summary>Whether a built-in generic SACC bot is baked into this build (so the built-in-bot option can be offered).</summary>
+    public bool BuiltInBotAvailable => DiscordDefaults.HasBakedToken;
+
+    /// <summary>Use your own read bot token instead of the built-in SACC bot (recommended for PvP / shared servers).</summary>
+    public bool ShareUseOwnBot
+    {
+        get => Settings.ShareUseOwnBot;
+        set
+        {
+            if (Settings.ShareUseOwnBot == value) return;
+            Settings.ShareUseOwnBot = value;
+            Raise(); Raise(nameof(ShareUsingBuiltInTransport)); Raise(nameof(ShareTransportSummary));
+            Save(); ConfigureShare();
+        }
+    }
+
     public string ShareBotToken
     {
         get => Settings.ShareBotToken;
         set { if (Settings.ShareBotToken == value) return; Settings.ShareBotToken = value ?? ""; Raise(); Save(); ConfigureShare(); }
     }
+
+    /// <summary>One line on which read path is active, for the settings panel.</summary>
+    public string ShareTransportSummary => ShareUseOwnBot
+        ? "Reading with your own bot token."
+        : BuiltInBotAvailable
+            ? "Reading with the built-in SACC bot — your server owner must invite it to the one locations channel only."
+            : "This build has no built-in bot. Turn on \"use my own bot\" and paste a read bot token below.";
 
     public string ShareChannelId
     {
@@ -171,6 +194,8 @@ public sealed partial class MainViewModel
     private void InitSharing()
     {
         if (string.IsNullOrEmpty(Settings.ShareId)) { Settings.ShareId = Guid.NewGuid().ToString("N"); Save(); }
+        // Migration: a saved bot token from before the built-in/own-bot split means the user was running their own bot.
+        if (!Settings.ShareUseOwnBot && !string.IsNullOrWhiteSpace(Settings.ShareBotToken)) { Settings.ShareUseOwnBot = true; Save(); }
         _ledger.Load(_profile.IdentitySightings);
         _ledger.FlagConflicts();
         Sightings = _ledger.Snapshot();
@@ -181,16 +206,16 @@ public sealed partial class MainViewModel
         if (Settings.ShareEnabled) ApplySharing();
     }
 
-    // Blank settings fall back to the build's baked group transport (DiscordDefaults); a value the user typed wins.
+    // The read bot token: your own when you've chosen "use my own bot", otherwise the build's baked generic SACC bot.
+    // Channel id + webhook are per-server: the user's value wins, else fall back to a baked default (private-crew builds).
     private static string OrBaked(string setting, string baked) => string.IsNullOrWhiteSpace(setting) ? baked : setting;
     private void ConfigureShare() => _share.Configure(
-        OrBaked(Settings.ShareBotToken, DiscordDefaults.BotToken),
+        ShareUseOwnBot ? Settings.ShareBotToken : DiscordDefaults.BotToken,
         OrBaked(Settings.ShareChannelId, DiscordDefaults.ChannelId),
         OrBaked(Settings.ShareWebhookUrl, DiscordDefaults.WebhookUrl));
 
-    /// <summary>True when the active read connection comes from the build's baked defaults (the user typed nothing).</summary>
-    public bool ShareUsingBuiltInTransport =>
-        DiscordDefaults.HasReadTransport && string.IsNullOrWhiteSpace(Settings.ShareBotToken) && string.IsNullOrWhiteSpace(Settings.ShareChannelId);
+    /// <summary>True when the active read connection is the built-in SACC bot (the user hasn't switched to their own).</summary>
+    public bool ShareUsingBuiltInTransport => !ShareUseOwnBot && BuiltInBotAvailable;
 
     private void ApplySharing()
     {

@@ -149,7 +149,9 @@ public sealed class Settings
     public bool ShareEnabled { get; set; }
     /// <summary>Opt-in: post your own position to the channel. Off = you only watch others.</summary>
     public bool ShareBroadcast { get; set; }
-    /// <summary>The group's read-only Discord bot token (View Channel + Read Message History only; shared within a trusted group).</summary>
+    /// <summary>Use your own read bot token (<see cref="ShareBotToken"/>) instead of the build's baked generic SACC bot. Default false = built-in bot. Recommended on for PvP or shared servers.</summary>
+    public bool ShareUseOwnBot { get; set; }
+    /// <summary>Your own read-only Discord bot token (View Channel + Read Message History only), used only when <see cref="ShareUseOwnBot"/> is on.</summary>
     public string ShareBotToken { get; set; } = "";
     /// <summary>The Discord channel id locations live in (read by the bot).</summary>
     public string ShareChannelId { get; set; } = "";
