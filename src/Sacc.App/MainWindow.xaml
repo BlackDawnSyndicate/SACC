@@ -1582,6 +1582,35 @@
                             </WrapPanel>
                             <TextBlock Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" MaxWidth="900" HorizontalAlignment="Left"
                                        Text="SACC sends commands by focusing the SCUM window, opening chat, and pasting or typing the line. If SCUM runs as administrator, SACC must too, or Windows will block the keystrokes. Commands marked Conflicting or Unverified in the catalog may need their template adjusted for the current game version."/>
+
+                            <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="12" Margin="0,18,0,0"
+                                    MaxWidth="900" HorizontalAlignment="Left">
+                                <StackPanel>
+                                    <TextBlock Text="Location sharing (PNUT)" FontWeight="Bold" Margin="0,0,0,6"/>
+                                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                               Text="Share your position with your group over a Discord channel and see each other on the map. One person makes a free Discord bot, invites it to a channel, and shares the bot token and channel id with the group (the token is trusted within the group). Paste them below. Broadcasting is opt-in; off means you only watch others."/>
+                                    <CheckBox Content="Enable location sharing" IsChecked="{Binding ShareEnabled}" Margin="0,0,0,4"/>
+                                    <CheckBox Content="Broadcast my location (off = watch only)" IsChecked="{Binding ShareBroadcast}" Margin="0,0,0,8"/>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Display name" Width="110" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding ShareName, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left"/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Channel id" Width="110" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding ShareChannelId, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left"
+                                                 ToolTip="Right-click the Discord channel → Copy Channel ID (needs Developer Mode on in Discord)."/>
+                                    </DockPanel>
+                                    <DockPanel Margin="0,0,0,8">
+                                        <TextBlock Text="Bot token" Width="110" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding ShareBotToken, UpdateSourceTrigger=LostFocus}" Width="360" HorizontalAlignment="Left"
+                                                 ToolTip="The group's Discord bot token (Bot → Reset Token in the Discord developer portal)."/>
+                                    </DockPanel>
+                                    <WrapPanel>
+                                        <Button Command="{Binding TestShareCommand}" Content="Test connection"/>
+                                    </WrapPanel>
+                                    <TextBlock Text="{Binding ShareStatus}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
                         </StackPanel>
                     </Grid>
                 </ScrollViewer>

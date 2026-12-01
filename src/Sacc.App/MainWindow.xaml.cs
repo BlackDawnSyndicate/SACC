@@ -125,6 +125,7 @@ public partial class MainWindow : Window
 
     private async System.Threading.Tasks.Task ShowPositionAsync(Vec3 loc)
     {
+        _vm.CurrentPosition = loc;   // feed location sharing even if the minimap map isn't loaded
         EnsureMinimap();
         await EnsureMinimapMapAsync();
         if (!_minimap!.HasMap) return;                            // map couldn't load (offline, first run)
@@ -229,6 +230,7 @@ public partial class MainWindow : Window
         // Fishing map (read-only): legend selection highlights on the map; a water click says what's biting there.
         _vm.FishSelectPush += f => MapCanvas.SelectedFish = f;
         MapCanvas.FishWaterClicked += _vm.FishWaterPicked;
+        _vm.SharedLocationsChanged += SyncMap;   // redraw friends on the map (and minimap) as positions arrive
         _vm.WaterEditPush += PushWaterEdit;
         _vm.WaterSelectPush += f => MapCanvas.SelectedWater = f;
         PushWaterEdit();
@@ -298,6 +300,7 @@ public partial class MainWindow : Window
         v.GridStyle = _vm.MapGrid;
         v.SelectedPlayer = _vm.SelectedPlayer;
         v.SelectedVehicle = _vm.SelectedVehicle;
+        v.SharedPlayers = _vm.SharedLocations;
     }
 
     /// <summary>Push the water editor's state (overlay, edit mode, draw mode) onto the main map canvas.</summary>

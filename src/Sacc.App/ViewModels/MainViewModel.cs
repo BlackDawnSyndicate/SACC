@@ -53,6 +53,7 @@ public sealed partial class MainViewModel : ObservableObject
         InitMapLayers();
         RebuildMapLayers();   // seed from saved settings; reconciled again once the map's type list loads
         RebuildItemCatalog();
+        InitSharing();
 
         CommandsView = new ListCollectionView(new List<CommandDef>());
         LoadCatalog();

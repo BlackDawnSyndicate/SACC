@@ -410,6 +410,8 @@ public sealed partial class MapView : FrameworkElement
                 Label(dc, string.IsNullOrWhiteSpace(pl.Nickname) ? pl.SteamId : pl.Nickname, p, 6);
             }
 
+        DrawSharedPlayers(dc);
+
         if (anyTemperature && _terrain != null) DrawTemperatureLegend(dc);
         DrawSelf(dc);
         DrawHoverLabel(dc);

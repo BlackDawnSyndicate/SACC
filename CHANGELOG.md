@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.32
+
+Added location sharing (the PNUT "Update Tracker"): share your position with your group over a Discord channel and see each other on the map. One person makes a free Discord bot, invites it to a channel, and shares the bot token and channel id with the group; everyone pastes those into Settings → Location sharing, picks a display name, and turns on sharing. Broadcasting your own position is opt-in (off = watch only); friends show as green markers and drop off after a few minutes without an update. Nothing is hosted by us — the clients talk straight to Discord.
+
 ## 0.8.31
 
 Changed player mode (PNUT) to also hide the map's Flags, Vehicles and player-tracking rows on the left panel, since those read live data from the game — so player mode now shows only the navigation tools.

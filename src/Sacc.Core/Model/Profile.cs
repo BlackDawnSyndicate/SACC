@@ -144,6 +144,20 @@ public sealed class Settings
     /// <summary>Player edition (PNUT-SACC): hide every admin tool and run as a navigation-only app. Toggled from the header.</summary>
     public bool PlayerMode { get; set; }
 
+    // PNUT location sharing (over a group's Discord channel).
+    /// <summary>Master switch for location sharing (read others and, if broadcasting, post your own).</summary>
+    public bool ShareEnabled { get; set; }
+    /// <summary>Opt-in: post your own position to the channel. Off = you only watch others.</summary>
+    public bool ShareBroadcast { get; set; }
+    /// <summary>The group's Discord bot token (shared within a trusted group).</summary>
+    public string ShareBotToken { get; set; } = "";
+    /// <summary>The Discord channel id locations are posted to.</summary>
+    public string ShareChannelId { get; set; } = "";
+    /// <summary>Your display name on the shared map.</summary>
+    public string ShareName { get; set; } = "";
+    /// <summary>A stable id generated once, so your position message is updated rather than duplicated.</summary>
+    public string ShareId { get; set; } = "";
+
     /// <summary>Units for height readouts (the minimap's AGL and MSL). Default Feet.</summary>
     public HeightUnit HeightUnit { get; set; } = HeightUnit.Feet;
     /// <summary>Units for distance readouts. Default Metric (metres / kilometres).</summary>
