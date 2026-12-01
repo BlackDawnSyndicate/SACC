@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.23
+
+Fixed the Fishing map not showing where a saltwater fish lives: selecting one (tuna, dentex, orata, sardine) now tints the sea gold, the way selecting a freshwater fish outlines its rivers and lakes.
+
 ## 0.8.22
 
 Added a Fishing map. On the Map tab's new Fishing panel, turn on "Show fishing map" and a time-of-day slider drives the whole island: drag it and the fish that are actually biting at that hour light up. Each of the 14 base-game species is listed with its water (sea or rivers and lakes), its size, and the hours it bites — all read from the game's own fishing data. Tick "Tint water" to shade the fresh water apart from the sea, and "Scatter fish" to sprinkle the biting species' icons over the water they live in. Click a lake, river or the sea to read off exactly what's biting there right now, or click a species to highlight its water. (Bait and the radioactive nuclear-plant water are coming in a later pass.)

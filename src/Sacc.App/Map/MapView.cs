@@ -128,7 +128,7 @@ public sealed partial class MapView : FrameworkElement
     public GroundGrid? Terrain
     {
         get => _terrain;
-        set { if (!ReferenceEquals(_terrain, value)) { _terrain = value; _tempBitmap = null; _seaBitmap = null; InvalidateVisual(); } }
+        set { if (!ReferenceEquals(_terrain, value)) { _terrain = value; _tempBitmap = null; _seaBitmap = null; _seaHiBitmap = null; InvalidateVisual(); } }
     }
     private GroundGrid? _terrain;
     public bool ShowTemperature { get => _showTemp; set { _showTemp = value; InvalidateVisual(); } }
@@ -140,8 +140,10 @@ public sealed partial class MapView : FrameworkElement
     // and the Z archipelago, which the single ocean-spline water body does not. Rasterised once, like the temperature overlay.
     private const double SeaLevelCm = 0;
     private WriteableBitmap? _seaBitmap;
+    private WriteableBitmap? _seaHiBitmap;   // the same sea, tinted gold, for when a saltwater fish is selected
     private double _seaFarX, _seaFarY;
     private static readonly uint SeaPixel = (0x74u << 24) | (0x2Eu << 16) | (0x6Cu << 8) | 0xA6u; // saltwater #2E6CA6, ~45% alpha
+    private static readonly uint SeaHiPixel = (0x66u << 24) | (0xFFu << 16) | (0xD7u << 8) | 0x00u; // selected saltwater highlight #FFD700, ~40% alpha
 
     public GridStyle GridStyle { get => _gridStyle; set { _gridStyle = value; InvalidateVisual(); } }
 
@@ -639,7 +641,7 @@ public sealed partial class MapView : FrameworkElement
         return bmp;
     }
 
-    private WriteableBitmap BuildSeaBitmap(GroundGrid grid)
+    private WriteableBitmap BuildSeaBitmap(GroundGrid grid, uint pixel)
     {
         var step = Math.Max(1, (int)Math.Ceiling(grid.Width / 1400.0));
         var w = (grid.Width + step - 1) / step;
@@ -654,7 +656,7 @@ public sealed partial class MapView : FrameworkElement
                 // Below sea level = saltwater; land and no-terrain stay transparent.
                 if (grid.HeightAtCell(i * step, j * step) is { } cm && cm < SeaLevelCm)
                 {
-                    pixels[(j * w) + i] = SeaPixel;
+                    pixels[(j * w) + i] = pixel;
                 }
             }
         }
@@ -669,8 +671,19 @@ public sealed partial class MapView : FrameworkElement
     private void DrawSeaCore(DrawingContext dc)
     {
         if (_terrain is not { } grid || _projection == null) return;
+        DrawSeaBitmap(dc, _seaBitmap ??= BuildSeaBitmap(grid, SeaPixel), grid);
+    }
 
-        var bmp = _seaBitmap ??= BuildSeaBitmap(grid);
+    /// <summary>Gold-tinted sea, drawn over the normal sea when a saltwater species is selected on the Fishing map.</summary>
+    private void DrawSeaHighlight(DrawingContext dc)
+    {
+        if (_terrain is not { } grid || _projection == null) return;
+        DrawSeaBitmap(dc, _seaHiBitmap ??= BuildSeaBitmap(grid, SeaHiPixel), grid);
+    }
+
+    /// <summary>Paints a sea bitmap at the terrain grid's world extent (the grid is an axis-aligned world rectangle).</summary>
+    private void DrawSeaBitmap(DrawingContext dc, WriteableBitmap bmp, GroundGrid grid)
+    {
         var s0 = WorldToScreen(new Vec3(grid.OriginXCm, grid.OriginYCm, 0));
         var s1 = WorldToScreen(new Vec3(_seaFarX, _seaFarY, 0));
         var a = (s1.X - s0.X) / bmp.PixelWidth;

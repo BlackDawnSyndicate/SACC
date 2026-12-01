@@ -83,10 +83,12 @@ public sealed partial class MapView
             foreach (var f in fresh)
                 dc.DrawGeometry(FreshFishTint, null, PolyGeometry(f.Points.Select(ScreenOf).ToList(), true));
 
-        // Selected freshwater species: outline its water (answers "where"). Salt selection needs no outline — it's the sea.
+        // Selected species: highlight its water (answers "where"). Fresh → outline the rivers/lakes; salt → tint the sea.
         if (_selectedFish is { IsSalt: false })
             foreach (var f in fresh)
                 dc.DrawGeometry(null, FishSelectPen, PolyGeometry(f.Points.Select(ScreenOf).ToList(), true));
+        else if (_selectedFish is { IsSalt: true })
+            DrawSeaHighlight(dc);
 
         if (!_fishScatter) return;
 
