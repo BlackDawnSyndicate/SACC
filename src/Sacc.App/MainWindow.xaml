@@ -75,7 +75,7 @@
             </DockPanel>
         </Border>
 
-        <Menu DockPanel.Dock="Top" Background="Transparent" Padding="6,2">
+        <Menu DockPanel.Dock="Top" HorizontalAlignment="Right" Background="Transparent" Padding="6,2">
             <MenuItem Header="_View">
                 <MenuItem Header="Console" Click="ShowConsoleTab_Click"/>
                 <MenuItem Header="Log" Click="ShowLogTab_Click"/>
