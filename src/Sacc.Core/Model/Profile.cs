@@ -163,6 +163,8 @@ public sealed class Settings
     public string ShareDiscordId { get; set; } = "";
     /// <summary>Your verified Discord display name, captured at sign-in.</summary>
     public string ShareDiscordName { get; set; } = "";
+    /// <summary>Highlight shared markers in red when their identity looks suspicious (conflicting combos, or an admin name-vs-roster mismatch).</summary>
+    public bool ShareHighlightSuspicious { get; set; } = true;
 
     /// <summary>Units for height readouts (the minimap's AGL and MSL). Default Feet.</summary>
     public HeightUnit HeightUnit { get; set; } = HeightUnit.Feet;
@@ -451,6 +453,8 @@ public sealed class Profile
     public List<VehicleRecord> Vehicles { get; set; } = new();
     public DateTime? VehiclesListedAt { get; set; }
     public List<Bookmark> Bookmarks { get; set; } = new();
+    /// <summary>Client-local ledger of unique (SteamID, display name, Discord id) combos seen over location sharing. Purgeable.</summary>
+    public List<IdentitySighting> IdentitySightings { get; set; } = new();
     public List<Macro> Macros { get; set; } = new();
     public List<Kit> Kits { get; set; } = new();
     public List<string> FavoriteItems { get; set; } = new();

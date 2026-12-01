@@ -22,6 +22,8 @@ public sealed record SharedLocation
     public string SteamId { get; init; } = "";
     /// <summary>The player's Discord user id, verified by sign-in; "" if they haven't signed in.</summary>
     public string DiscordId { get; init; } = "";
+    /// <summary>The player's verified Discord name (meta); may differ from the chosen display <see cref="Name"/>.</summary>
+    public string DiscordName { get; init; } = "";
     public double X { get; init; }
     public double Y { get; init; }
     public double Z { get; init; }
@@ -47,6 +49,7 @@ public static class LocationShare
         public string Name { get; set; } = "";
         public string? S { get; set; }   // SteamID64, omitted when absent
         public string? D { get; set; }   // Discord user id, omitted when absent
+        public string? Dn { get; set; }  // verified Discord name, omitted when absent
         public double X { get; set; }
         public double Y { get; set; }
         public double Z { get; set; }
@@ -66,6 +69,7 @@ public static class LocationShare
             Id = loc.Id, Name = loc.Name,
             S = string.IsNullOrEmpty(loc.SteamId) ? null : loc.SteamId,
             D = string.IsNullOrEmpty(loc.DiscordId) ? null : loc.DiscordId,
+            Dn = string.IsNullOrEmpty(loc.DiscordName) ? null : loc.DiscordName,
             X = loc.X, Y = loc.Y, Z = loc.Z, T = loc.Updated.ToUnixTimeMilliseconds(),
         };
         return Prefix + JsonSerializer.Serialize(dto, Options);
@@ -85,6 +89,7 @@ public static class LocationShare
                 Name = dto.Name ?? "",
                 SteamId = dto.S ?? "",
                 DiscordId = dto.D ?? "",
+                DiscordName = dto.Dn ?? "",
                 X = dto.X,
                 Y = dto.Y,
                 Z = dto.Z,

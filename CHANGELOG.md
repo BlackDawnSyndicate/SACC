@@ -4,6 +4,12 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.35
+
+Added a Watch tab on the map that logs every unique SteamID / display name / Discord combo this client sees over location sharing (newest info kept, no location or per-sighting history). It flags combos that collide — one SteamID across several Discord accounts, one Discord account across several SteamIDs, or one name across several SteamIDs — as a multi-accounting or impersonation signal, and you can purge the log any time.
+Added red highlighting of suspicious shared markers on the map: flagged combos show red, and in admin mode a shared display name that doesn't match the known character for its SteamID is flagged too (admin can reverse-look-up the real name from the player list). Toggle it on the Watch tab.
+Changed shared positions to also carry the broadcaster's verified Discord name as meta, so impersonation checks have more to go on.
+
 ## 0.8.34
 
 Added the SACC Discord sign-in app, so "Log in with Discord" in Settings → Location sharing now works: sign in with your own Discord account to share a verified identity.

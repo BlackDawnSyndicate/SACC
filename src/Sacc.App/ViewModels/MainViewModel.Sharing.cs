@@ -1,6 +1,7 @@
 using System.Windows.Input;
 using System.Windows.Threading;
 using Sacc.App.Infrastructure;
+using Sacc.App.Map;
 using Sacc.Core;
 using Sacc.Core.Model;
 
@@ -14,11 +15,37 @@ namespace Sacc.App.ViewModels;
 public sealed partial class MainViewModel
 {
     private readonly DiscordLocationClient _share = new();
+    private readonly IdentityLedger _ledger = new();
     private DispatcherTimer? _shareTimer;
     private bool _shareBusy;
     private SteamUser? _steam;
     private const int ShareIntervalSeconds = 20;
     private static readonly TimeSpan ShareStale = TimeSpan.FromMinutes(5);
+
+    /// <summary>Friends' positions with a suspicion flag, for the map (red = looks like multi-accounting/impersonation).</summary>
+    public IReadOnlyList<SharedMarker> SharedMarkers { get; private set; } = Array.Empty<SharedMarker>();
+
+    /// <summary>The identity sightings ledger for the Watch tab (newest first); refreshed as sharing observes combos.</summary>
+    public IReadOnlyList<IdentitySighting> Sightings { get; private set; } = Array.Empty<IdentitySighting>();
+    /// <summary>Raised when <see cref="Sightings"/> changes, so the Watch grid refreshes.</summary>
+    public event Action? SightingsChanged;
+
+    public bool ShareHighlightSuspicious
+    {
+        get => Settings.ShareHighlightSuspicious;
+        set { if (Settings.ShareHighlightSuspicious == value) return; Settings.ShareHighlightSuspicious = value; Raise(); Save(); _ = ShareTickAsync(); }
+    }
+
+    private ICommand? _purgeSightings;
+    public ICommand PurgeSightingsCommand => _purgeSightings ??= new RelayCommand(() =>
+    {
+        _ledger.Clear();
+        _profile.IdentitySightings.Clear();
+        Save();
+        Sightings = Array.Empty<IdentitySighting>();
+        Raise(nameof(Sightings));
+        SightingsChanged?.Invoke();
+    });
 
     /// <summary>Your last known position (world cm), fed from the window's clipboard pipeline; broadcast when enabled.</summary>
     public Vec3? CurrentPosition { get; set; }
@@ -144,6 +171,9 @@ public sealed partial class MainViewModel
     private void InitSharing()
     {
         if (string.IsNullOrEmpty(Settings.ShareId)) { Settings.ShareId = Guid.NewGuid().ToString("N"); Save(); }
+        _ledger.Load(_profile.IdentitySightings);
+        _ledger.FlagConflicts();
+        Sightings = _ledger.Snapshot();
         _steam = SteamIdentity.Detect();
         if (string.IsNullOrWhiteSpace(Settings.ShareName))
             Settings.ShareName = Settings.ShareDiscordName is { Length: > 0 } dn ? dn : _steam?.PersonaName ?? Environment.UserName;
@@ -165,6 +195,7 @@ public sealed partial class MainViewModel
         {
             _shareTimer?.Stop();
             SharedLocations = Array.Empty<SharedLocation>();
+            SharedMarkers = Array.Empty<SharedMarker>();
             SharedLocationsChanged?.Invoke();
             ShareStatus = Settings.ShareEnabled ? "Enter the bot token and channel id to share." : "Location sharing is off.";
         }
@@ -175,6 +206,28 @@ public sealed partial class MainViewModel
         var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(ShareIntervalSeconds) };
         t.Tick += async (_, _) => await ShareTickAsync();
         return t;
+    }
+
+    /// <summary>Wrap a friend's position with a suspicion verdict: ledger conflicts, plus (admin) display-name vs character name.</summary>
+    private SharedMarker BuildMarker(SharedLocation loc)
+    {
+        if (!Settings.ShareHighlightSuspicious) return new SharedMarker(loc, false, null);
+        var reasons = new List<string>();
+        if (_ledger.IsFlagged(loc.SteamId, loc.Name, loc.DiscordId))
+            reasons.Add("conflicting identity combos");
+        if (IsAdminEdition && !string.IsNullOrEmpty(loc.SteamId) && RealNameFor(loc.SteamId) is { } real
+            && !string.Equals(loc.Name?.Trim(), real.Trim(), StringComparison.OrdinalIgnoreCase))
+            reasons.Add($"display name ≠ character '{real}'");
+        return reasons.Count > 0 ? new SharedMarker(loc, true, string.Join("; ", reasons)) : new SharedMarker(loc, false, null);
+    }
+
+    /// <summary>The known in-game character (or Steam platform) name for a SteamID64, from the admin player roster; null if unknown.</summary>
+    private string? RealNameFor(string steamId)
+    {
+        var p = _profile.Players.FirstOrDefault(x => x.SteamId == steamId);
+        if (p == null) return null;
+        return !string.IsNullOrWhiteSpace(p.Nickname) ? p.Nickname
+            : !string.IsNullOrWhiteSpace(p.PlatformName) ? p.PlatformName : null;
     }
 
     private async Task ShareTickAsync()
@@ -191,6 +244,7 @@ public sealed partial class MainViewModel
                     Name = string.IsNullOrWhiteSpace(Settings.ShareName) ? "Player" : Settings.ShareName,
                     SteamId = ShareSteamId,
                     DiscordId = Settings.ShareDiscordId,
+                    DiscordName = Settings.ShareDiscordName,
                     X = p.X, Y = p.Y, Z = p.Z,
                     Updated = DateTimeOffset.UtcNow,
                 };
@@ -200,9 +254,28 @@ public sealed partial class MainViewModel
             var all = await _share.FetchAsync(default);
             var now = DateTimeOffset.UtcNow;
             var mine = ResolveShareId();
+
+            // Ledger: record every identity combo we see (ours included), keep the newest, flag collisions.
+            var changed = false;
+            foreach (var l in all)
+                changed |= _ledger.Observe(l.SteamId, l.Name, l.DiscordId, l.DiscordName, now);
+            _ledger.FlagConflicts();
+            if (changed)
+            {
+                _profile.IdentitySightings = _ledger.Snapshot();
+                Save();
+            }
+            Sightings = _ledger.Snapshot();
+            Raise(nameof(Sightings));
+            SightingsChanged?.Invoke();
+
             SharedLocations = all.Where(l => l.Id != mine && !l.IsStale(now, ShareStale)).ToList();
+            SharedMarkers = SharedLocations.Select(BuildMarker).ToList();
             SharedLocationsChanged?.Invoke();
-            ShareStatus = $"Sharing: {SharedLocations.Count} friend(s) on the map • {(Settings.ShareBroadcast ? "broadcasting" : "watching only")}.";
+            var flagged = SharedMarkers.Count(m => m.Suspect);
+            ShareStatus = $"Sharing: {SharedLocations.Count} friend(s) on the map"
+                + (flagged > 0 ? $" ({flagged} flagged)" : "")
+                + $" • {(Settings.ShareBroadcast ? "broadcasting" : "watching only")}.";
         }
         catch (Exception ex)
         {

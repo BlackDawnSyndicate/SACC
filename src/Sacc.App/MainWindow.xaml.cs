@@ -300,7 +300,7 @@ public partial class MainWindow : Window
         v.GridStyle = _vm.MapGrid;
         v.SelectedPlayer = _vm.SelectedPlayer;
         v.SelectedVehicle = _vm.SelectedVehicle;
-        v.SharedPlayers = _vm.SharedLocations;
+        v.SharedPlayers = _vm.SharedMarkers;
     }
 
     /// <summary>Push the water editor's state (overlay, edit mode, draw mode) onto the main map canvas.</summary>

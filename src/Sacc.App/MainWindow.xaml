@@ -490,6 +490,37 @@
                                     </DataGrid>
                                 </DockPanel>
                             </TabItem>
+                            <TabItem Header="Watch">
+                                <DockPanel>
+                                    <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                               Text="Every unique SteamID / display name / Discord combo this client has seen over location sharing, newest kept (no location, no per-sighting history). Rows are flagged when one identity maps to several of another — a SteamID on several Discord accounts, a Discord account on several SteamIDs, or a name across several SteamIDs — the multi-accounting / impersonation signal. In admin mode the map also flags a shared name that doesn't match the known character for its SteamID. Local only; purge any time."/>
+                                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
+                                        <CheckBox Content="Highlight suspicious on the map (red)" IsChecked="{Binding ShareHighlightSuspicious}" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                        <Button Style="{StaticResource DangerButton}" Command="{Binding PurgeSightingsCommand}" Content="Purge log"/>
+                                    </WrapPanel>
+                                    <DataGrid ItemsSource="{Binding Sightings}" AutoGenerateColumns="False" IsReadOnly="True"
+                                              CanUserAddRows="False" CanUserDeleteRows="False"
+                                              ScrollViewer.HorizontalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto">
+                                        <DataGrid.RowStyle>
+                                            <Style TargetType="DataGridRow">
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding Flagged}" Value="True">
+                                                        <Setter Property="Background" Value="#33E23B3B"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </DataGrid.RowStyle>
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="Name" Binding="{Binding DisplayName}" Width="150"/>
+                                            <DataGridTextColumn Header="Steam ID" Binding="{Binding SteamDisplay}" Width="150"/>
+                                            <DataGridTextColumn Header="Discord" Binding="{Binding DiscordDisplay}" Width="180"/>
+                                            <DataGridTextColumn Header="Seen" Binding="{Binding Count}" Width="50"/>
+                                            <DataGridTextColumn Header="Last seen" Binding="{Binding LastSeenLocal}" Width="130"/>
+                                            <DataGridTextColumn Header="Conflict" Binding="{Binding Flag}" Width="220"/>
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                </DockPanel>
+                            </TabItem>
                         </TabControl>
                     </DockPanel>
 

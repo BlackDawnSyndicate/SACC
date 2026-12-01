@@ -6,7 +6,7 @@ public class LocationShareTests
 {
     private static SharedLocation Sample() => new()
     {
-        Id = "d:1234567890", Name = "Bob", SteamId = "76561198000000001", DiscordId = "1234567890",
+        Id = "d:1234567890", Name = "Bob", SteamId = "76561198000000001", DiscordId = "1234567890", DiscordName = "bob",
         X = -833094.5, Y = -473196.5, Z = 1234.5,
         Updated = DateTimeOffset.FromUnixTimeMilliseconds(1_800_000_000_000),
     };
@@ -24,6 +24,7 @@ public class LocationShareTests
         Assert.Equal(loc.Name, back.Name);
         Assert.Equal(loc.SteamId, back.SteamId);
         Assert.Equal(loc.DiscordId, back.DiscordId);
+        Assert.Equal(loc.DiscordName, back.DiscordName);
         Assert.Equal(loc.X, back.X);
         Assert.Equal(loc.Y, back.Y);
         Assert.Equal(loc.Z, back.Z);
