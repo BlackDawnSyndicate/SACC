@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.37
+
+Fixed the map's left panel cutting off its lower tools on shorter windows: the top section (base map layers and island overlays) now scrolls on its own, so the Layers / GM spawn / Water / Fishing / Locations tabs below it are always reachable.
+Added baked-in group transport so players don't have to paste anything: a build can carry the group's read-only bot token, channel id and webhook, and any of those a player leaves blank falls back to the baked value (a typed-in value still wins). The baked details stay out of the source repo and are never written into a profile, so rotating them in a new build just works.
+
 ## 0.8.36
 
 Changed the impersonation check to use the in-game character name only (not the Steam platform name): in admin mode, a shared display name that doesn't match the known character for its SteamID is flagged red.

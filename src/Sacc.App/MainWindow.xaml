@@ -119,7 +119,8 @@
                                   Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"/>
 
                     <DockPanel>
-                        <StackPanel DockPanel.Dock="Top">
+                        <ScrollViewer DockPanel.Dock="Top" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" MaxHeight="460">
+                        <StackPanel>
                             <DockPanel Margin="0,0,0,4">
                                 <Button DockPanel.Dock="Right" Command="{Binding RefreshMapCommand}" Content="Refresh" Margin="6,0,0,0" MinWidth="0"
                                         ToolTip="Re-download markers and the current map version from scum-map.com"/>
@@ -216,6 +217,7 @@
                             <CheckBox Content="{Binding MapWaterLabel}" IsChecked="{Binding MapShowWater}" Margin="0,0,0,8"
                                       ToolTip="The island's water: the saltwater sea (from the terrain grid — everything below sea level, coastline and the Z islands included) plus freshwater rivers and lakes mined from the base game. Fish are freshwater in rivers/lakes, saltwater at sea."/>
                         </StackPanel>
+                        </ScrollViewer>
                         <TextBlock DockPanel.Dock="Bottom" Text="{Binding MapStatus}" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
                         <TabControl>
                             <TabItem Header="Layers">

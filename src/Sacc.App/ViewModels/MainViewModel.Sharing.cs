@@ -181,7 +181,16 @@ public sealed partial class MainViewModel
         if (Settings.ShareEnabled) ApplySharing();
     }
 
-    private void ConfigureShare() => _share.Configure(Settings.ShareBotToken, Settings.ShareChannelId, Settings.ShareWebhookUrl);
+    // Blank settings fall back to the build's baked group transport (DiscordDefaults); a value the user typed wins.
+    private static string OrBaked(string setting, string baked) => string.IsNullOrWhiteSpace(setting) ? baked : setting;
+    private void ConfigureShare() => _share.Configure(
+        OrBaked(Settings.ShareBotToken, DiscordDefaults.BotToken),
+        OrBaked(Settings.ShareChannelId, DiscordDefaults.ChannelId),
+        OrBaked(Settings.ShareWebhookUrl, DiscordDefaults.WebhookUrl));
+
+    /// <summary>True when the active read connection comes from the build's baked defaults (the user typed nothing).</summary>
+    public bool ShareUsingBuiltInTransport =>
+        DiscordDefaults.HasReadTransport && string.IsNullOrWhiteSpace(Settings.ShareBotToken) && string.IsNullOrWhiteSpace(Settings.ShareChannelId);
 
     private void ApplySharing()
     {
