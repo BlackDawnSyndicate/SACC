@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.28
+
+Changed the window to put the map front and centre: the tab strip now shows just the Map, and the other panels open from menus at the top right — Tools for Kits, Spawner, Missions, Locations and Macros, and View for Console, Log and Settings. Click the Map tab to come back. (First step of a map-centred redesign.)
+
 ## 0.8.27
 
 Changed the View menu to sit at the top-right.

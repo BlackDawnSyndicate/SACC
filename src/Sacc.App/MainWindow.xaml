@@ -76,6 +76,13 @@
         </Border>
 
         <Menu DockPanel.Dock="Top" HorizontalAlignment="Right" Background="Transparent" Padding="6,2">
+            <MenuItem Header="_Tools">
+                <MenuItem Header="Kits" Click="ShowKitsTab_Click"/>
+                <MenuItem Header="Spawner" Click="ShowSpawnerTab_Click"/>
+                <MenuItem Header="Missions" Click="ShowMissionsTab_Click"/>
+                <MenuItem Header="Locations" Click="ShowLocationsTab_Click"/>
+                <MenuItem Header="Macros" Click="ShowMacrosTab_Click"/>
+            </MenuItem>
             <MenuItem Header="_View">
                 <MenuItem Header="Console" Click="ShowConsoleTab_Click"/>
                 <MenuItem Header="Log" Click="ShowLogTab_Click"/>
@@ -614,7 +621,7 @@
             </TabItem>
 
             <!-- ============================================================ Kits -->
-            <TabItem Header="Kits" x:Name="KitsTab">
+            <TabItem Header="Kits" x:Name="KitsTab" Visibility="Collapsed">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="340"/>
@@ -852,7 +859,7 @@
             </TabItem>
 
             <!-- ============================================================ Spawner -->
-            <TabItem Header="Spawner">
+            <TabItem Header="Spawner" x:Name="SpawnerTab" Visibility="Collapsed">
                 <TabControl>
                     <TabItem Header="Items">
                         <Grid>
@@ -1053,7 +1060,7 @@
             </TabItem>
 
             <!-- ============================================================ Missions -->
-            <TabItem Header="Missions" x:Name="MissionTab">
+            <TabItem Header="Missions" x:Name="MissionTab" Visibility="Collapsed">
                 <Grid PreviewKeyDown="MissionTab_PreviewKeyDown">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="190" MinWidth="150"/>
@@ -1276,7 +1283,7 @@
                 </Grid>
             </TabItem>
             <!-- ============================================================ Locations -->
-            <TabItem Header="Locations">
+            <TabItem Header="Locations" x:Name="LocationsTab" Visibility="Collapsed">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top">
                         <Button Command="{Binding AddBookmarkCommand}" Content="Add"/>
@@ -1305,7 +1312,7 @@
             </TabItem>
 
             <!-- ============================================================ Macros -->
-            <TabItem Header="Macros">
+            <TabItem Header="Macros" x:Name="MacrosTab" Visibility="Collapsed">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="240"/>

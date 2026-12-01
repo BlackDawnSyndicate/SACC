@@ -285,10 +285,16 @@ public partial class MainWindow : Window
 
     private void PlayerDatabase_Click(object sender, RoutedEventArgs e) => OpenPlayerDatabase();
 
-    // The Console, Log and Settings panels live as header-less tabs, reached from the View menu instead of the tab strip.
+    // Map is the home view (the only tab left in the strip); the other panels are header-less tabs reached from the
+    // Tools and View menus. Each handler just selects its tab; the Map tab header takes you back home.
     private void ShowConsoleTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = ConsoleTab;
     private void ShowLogTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = LogTab;
     private void ShowSettingsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = SettingsTab;
+    private void ShowKitsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = KitsTab;
+    private void ShowSpawnerTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = SpawnerTab;
+    private void ShowMissionsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = MissionTab;
+    private void ShowLocationsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = LocationsTab;
+    private void ShowMacrosTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = MacrosTab;
 
     private void PlayersBar_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {
