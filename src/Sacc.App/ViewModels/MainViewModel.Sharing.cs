@@ -221,13 +221,11 @@ public sealed partial class MainViewModel
         return reasons.Count > 0 ? new SharedMarker(loc, true, string.Join("; ", reasons)) : new SharedMarker(loc, false, null);
     }
 
-    /// <summary>The known in-game character (or Steam platform) name for a SteamID64, from the admin player roster; null if unknown.</summary>
+    /// <summary>The known in-game character name for a SteamID64, from the admin player database; null if unknown (we don't check against the Steam platform name).</summary>
     private string? RealNameFor(string steamId)
     {
         var p = _profile.Players.FirstOrDefault(x => x.SteamId == steamId);
-        if (p == null) return null;
-        return !string.IsNullOrWhiteSpace(p.Nickname) ? p.Nickname
-            : !string.IsNullOrWhiteSpace(p.PlatformName) ? p.PlatformName : null;
+        return string.IsNullOrWhiteSpace(p?.Nickname) ? null : p.Nickname;
     }
 
     private async Task ShareTickAsync()

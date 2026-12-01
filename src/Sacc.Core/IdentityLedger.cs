@@ -21,6 +21,7 @@ public sealed class IdentitySighting
 
     [JsonIgnore] public bool Flagged { get; set; }
     [JsonIgnore] public string? Flag { get; set; }
+    [JsonIgnore] public string FirstSeenLocal => FirstSeen.LocalDateTime.ToString("yyyy-MM-dd HH:mm");
     [JsonIgnore] public string LastSeenLocal => LastSeen.LocalDateTime.ToString("yyyy-MM-dd HH:mm");
     [JsonIgnore] public string SteamDisplay => SteamId.Length == 0 ? "—" : SteamId;
     [JsonIgnore] public string DiscordDisplay =>

@@ -515,6 +515,7 @@
                                             <DataGridTextColumn Header="Steam ID" Binding="{Binding SteamDisplay}" Width="150"/>
                                             <DataGridTextColumn Header="Discord" Binding="{Binding DiscordDisplay}" Width="180"/>
                                             <DataGridTextColumn Header="Seen" Binding="{Binding Count}" Width="50"/>
+                                            <DataGridTextColumn Header="First seen" Binding="{Binding FirstSeenLocal}" Width="130"/>
                                             <DataGridTextColumn Header="Last seen" Binding="{Binding LastSeenLocal}" Width="130"/>
                                             <DataGridTextColumn Header="Conflict" Binding="{Binding Flag}" Width="220"/>
                                         </DataGrid.Columns>
