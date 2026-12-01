@@ -163,6 +163,7 @@
                                     </TextBox.InputBindings>
                                 </TextBox>
                             </DockPanel>
+                            <StackPanel Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}">
                             <DockPanel Margin="0,0,0,4">
                                 <Button DockPanel.Dock="Right" Command="{Binding PasteFlagsCommand}" Content="Paste" Padding="6,0" Margin="4,0,0,0"
                                         ToolTip="Read #ListFlags output you copied yourself"/>
@@ -201,6 +202,7 @@
                                 <Button Command="{Binding ExportAllTracksCommand}" Content="Export all…" ToolTip="Save everyone's tracks as one CSV"/>
                                 <Button Command="{Binding ClearTracksCommand}" Content="Clear tracks" ToolTip="Delete every tracked point (tracks.csv)"/>
                             </WrapPanel>
+                            </StackPanel>
                             <CheckBox Content="Show saved locations" IsChecked="{Binding MapShowBookmarks}" Margin="0,0,0,8"/>
                             <TextBlock Text="Island overlays" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
                             <CheckBox Content="{Binding MapThreatZonesLabel}" IsChecked="{Binding MapShowThreatZones}" Margin="0,0,0,2"

@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.31
+
+Changed player mode (PNUT) to also hide the map's Flags, Vehicles and player-tracking rows on the left panel, since those read live data from the game — so player mode now shows only the navigation tools.
+
 ## 0.8.30
 
 Added a PNUT toggle up in the header (next to Dry run and On top) that switches into player mode live — hiding all the admin tools — and back, and remembers your choice.
