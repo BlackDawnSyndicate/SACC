@@ -7,6 +7,7 @@ Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.4
 ## 0.8.41
 
 Added a PNUT-SACC player manual (PNUT-SACC-Manual.md) to the download: player mode, the Ctrl+C position minimap and range rings, and how to set up Discord location sharing — including inviting the SACC Helper bot and the difference between your Discord server and the SCUM server you play on.
+Added the SACC Helper bot's Terms of Service and Privacy Policy to the download (the bot collects nothing; the terms are "don't be a dick").
 
 ## 0.8.40
 

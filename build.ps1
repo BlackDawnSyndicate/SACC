@@ -21,6 +21,8 @@ Copy-Item README.md $out
 if (Test-Path CHANGELOG.md) { Copy-Item CHANGELOG.md $out }
 if (Test-Path LICENSE) { Copy-Item LICENSE $out }
 if (Test-Path docs/PNUT-SACC-Manual.md) { Copy-Item docs/PNUT-SACC-Manual.md $out }
+if (Test-Path docs/SACC-Helper-Terms.md) { Copy-Item docs/SACC-Helper-Terms.md $out }
+if (Test-Path docs/SACC-Helper-Privacy.md) { Copy-Item docs/SACC-Helper-Privacy.md $out }
 $zip = "$out.zip"
 Remove-Item $zip -ErrorAction SilentlyContinue
 Compress-Archive -Path "$out/*" -DestinationPath $zip
