@@ -32,6 +32,13 @@ public sealed record SharedLocation
 
     /// <summary>Whether this fix is older than <paramref name="maxAge"/> as of <paramref name="now"/> (drop it off the map).</summary>
     public bool IsStale(DateTimeOffset now, TimeSpan maxAge) => now - Updated > maxAge;
+
+    /// <summary>
+    /// Whether this fix should drop off the map under a configurable stale window given in seconds, where
+    /// <paramref name="staleSeconds"/> of 0 (or negative) means "never expire" — keep it until a newer ping replaces it.
+    /// </summary>
+    public bool IsExpired(DateTimeOffset now, int staleSeconds) =>
+        staleSeconds > 0 && IsStale(now, TimeSpan.FromSeconds(staleSeconds));
 }
 
 /// <summary>

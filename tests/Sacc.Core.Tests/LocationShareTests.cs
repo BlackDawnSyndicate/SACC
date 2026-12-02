@@ -68,4 +68,22 @@ public class LocationShareTests
         Assert.True(loc.IsStale(now, TimeSpan.FromMinutes(5)));
         Assert.False(loc.IsStale(now, TimeSpan.FromMinutes(15)));
     }
+
+    [Fact]
+    public void IsExpiredHonoursTheConfiguredSecondsWindow()
+    {
+        var loc = Sample();
+        var now = loc.Updated + TimeSpan.FromSeconds(90);
+        Assert.True(loc.IsExpired(now, 60));    // older than 60 s
+        Assert.False(loc.IsExpired(now, 120));  // within 120 s
+    }
+
+    [Fact]
+    public void IsExpiredWithZeroOrNegativeNeverExpires()
+    {
+        var loc = Sample();
+        var ancient = loc.Updated + TimeSpan.FromDays(365);
+        Assert.False(loc.IsExpired(ancient, 0));    // 0 = keep until replaced
+        Assert.False(loc.IsExpired(ancient, -5));   // negative treated the same
+    }
 }

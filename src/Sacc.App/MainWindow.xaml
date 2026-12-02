@@ -1654,6 +1654,13 @@
                                         <TextBlock Text="Display name" Width="110" VerticalAlignment="Center"/>
                                         <TextBox Text="{Binding ShareName, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left"/>
                                     </DockPanel>
+                                    <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Keep pings for (s)" Width="110" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding ShareStaleSeconds, UpdateSourceTrigger=LostFocus}" Width="80" HorizontalAlignment="Left"
+                                                 ToolTip="How long a friend's last position stays on your map. 0 = keep it until they send a newer one."/>
+                                    </DockPanel>
+                                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                               Text="Low values make friends 'pulse' — their dot vanishes between pings; 0 keeps each friend's last dot until a newer one arrives, but it may be stale. Either way these pings travel over Discord: a friend's dot is where they were when it was sent, not a live feed — network latency and the update interval make this unsuited to real-time tactical awareness."/>
                                     <!-- Transport: the built-in SACC bot by default, or your own bot for PvP / shared servers. -->
                                     <TextBlock Text="Connection" FontWeight="SemiBold" Margin="0,2,0,4"/>
                                     <CheckBox Content="Use my own Discord bot (recommended for PvP or shared servers)"

@@ -20,7 +20,6 @@ public sealed partial class MainViewModel
     private bool _shareBusy;
     private SteamUser? _steam;
     private const int ShareIntervalSeconds = 20;
-    private static readonly TimeSpan ShareStale = TimeSpan.FromMinutes(5);
 
     /// <summary>Friends' positions with a suspicion flag, for the map (red = looks like multi-accounting/impersonation).</summary>
     public IReadOnlyList<SharedMarker> SharedMarkers { get; private set; } = Array.Empty<SharedMarker>();
@@ -34,6 +33,19 @@ public sealed partial class MainViewModel
     {
         get => Settings.ShareHighlightSuspicious;
         set { if (Settings.ShareHighlightSuspicious == value) return; Settings.ShareHighlightSuspicious = value; Raise(); Save(); _ = ShareTickAsync(); }
+    }
+
+    /// <summary>How long a friend's last ping lingers on the map, in seconds. 0 = never expire (keep until a newer ping replaces it).</summary>
+    public int ShareStaleSeconds
+    {
+        get => Settings.ShareStaleSeconds;
+        set
+        {
+            var v = value < 0 ? 0 : value;
+            if (Settings.ShareStaleSeconds == v) return;
+            Settings.ShareStaleSeconds = v;
+            Raise(); Save(); _ = ShareTickAsync();
+        }
     }
 
     private ICommand? _purgeSightings;
@@ -301,7 +313,7 @@ public sealed partial class MainViewModel
             Raise(nameof(Sightings));
             SightingsChanged?.Invoke();
 
-            SharedLocations = all.Where(l => l.Id != mine && !l.IsStale(now, ShareStale)).ToList();
+            SharedLocations = all.Where(l => l.Id != mine && !l.IsExpired(now, Settings.ShareStaleSeconds)).ToList();
             SharedMarkers = SharedLocations.Select(BuildMarker).ToList();
             SharedLocationsChanged?.Invoke();
             var flagged = SharedMarkers.Count(m => m.Suspect);

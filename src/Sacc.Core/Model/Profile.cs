@@ -167,6 +167,8 @@ public sealed class Settings
     public string ShareDiscordName { get; set; } = "";
     /// <summary>Highlight shared markers in red when their identity looks suspicious (conflicting combos, or an admin name-vs-roster mismatch).</summary>
     public bool ShareHighlightSuspicious { get; set; } = true;
+    /// <summary>How long a friend's last ping stays on your map, in seconds. 0 = keep it until a newer ping replaces it (never expire). Default 300 (5 min).</summary>
+    public int ShareStaleSeconds { get; set; } = 300;
 
     /// <summary>Units for height readouts (the minimap's AGL and MSL). Default Feet.</summary>
     public HeightUnit HeightUnit { get; set; } = HeightUnit.Feet;

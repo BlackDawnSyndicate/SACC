@@ -172,8 +172,22 @@ strings.
 5. Decide whether to broadcast: **Broadcast my location (off = watch only)**. Off means you see
    everyone but stay invisible yourself.
 
-Positions refresh about every **20 seconds**. A friend who hasn't updated in **5 minutes** drops off
-your map automatically. Your own marker edits a single message in the channel rather than spamming it.
+Positions refresh about every **20 seconds**. How long a friend's last ping lingers is yours to set —
+**Keep pings for (s)** in the sharing settings:
+
+- A **high** number (default **300 s** = 5 min) keeps friends on the map for a while after their last
+  update — fewer gaps, but a dot can be minutes old.
+- A **low** number makes friends **pulse**: their dot shows when a ping arrives and vanishes until the
+  next one.
+- **0** keeps each friend's last dot **until a newer one replaces it** — it never expires, so nobody
+  disappears, but an old dot stays put with no hint that it's old.
+
+Your own marker edits a single message in the channel rather than spamming it.
+
+> **It's not a live feed.** A friend's dot is where they *were when their ping was sent*, relayed
+> through Discord — not where they are right now. Between the ~20 s update interval and ordinary network
+> latency, treat shared locations as **rough awareness, not real-time tactical positioning**. Don't bet
+> your life in a firefight on a dot being current.
 
 ### 4.4 Sign in with Discord (verified identity)
 
@@ -270,7 +284,7 @@ uploaded.
 | "Connected" but no friends show up | First confirm the bot is actually invited to **this** channel (a private channel needs it added). If you run your **own** bot, it's probably missing **Message Content Intent** (Developer Portal → Bot tab) — enable it. The built-in SACC Helper already has it. |
 | Test says it can read but not post | No **Webhook URL** set, or a bad one. You only need it to broadcast; paste the channel's webhook. |
 | Steam shows as "not detected" | Steam wasn't running when the app started. Start Steam, then relaunch PNUT-SACC. Sharing still works; the SteamID just won't be attached. |
-| Friends drop off the map | Normal if they haven't updated in ~5 minutes (stale). They reappear on their next broadcast. |
+| Friends drop off the map | Their last ping aged past your **Keep pings for (s)** window (default 5 min). Raise it, or set **0** to keep the last dot until a newer one arrives. They also reappear on their next broadcast. |
 | A dot is red | The Watch tab flagged that identity (a new or conflicting SteamID/name/Discord combo). Open **Watch** to see why. |
 | Discord sign-in didn't finish | The browser consent was closed or blocked. Click **Log in with Discord** again; approve the page. |
 

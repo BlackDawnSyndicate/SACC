@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.42
+
+Added a "Keep pings for (s)" setting for location sharing: choose how long a friend's last position stays on your map. Set it low to make friends "pulse" (their dot appears on each update and fades between), or 0 to keep each friend's last dot until a newer one replaces it. Default stays 5 minutes. A note in the panel and the manual spells out that shared locations are where a friend was when they pinged, not a live feed — not suited to real-time tactical awareness.
+
 ## 0.8.41
 
 Added a PNUT-SACC player manual (PNUT-SACC-Manual.md) to the download: player mode, the Ctrl+C position minimap and range rings, and how to set up Discord location sharing — including inviting the SACC Helper bot and the difference between your Discord server and the SCUM server you play on.
