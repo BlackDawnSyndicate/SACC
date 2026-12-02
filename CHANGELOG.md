@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.41
+
+Added a PNUT-SACC player manual (PNUT-SACC-Manual.md) to the download: player mode, the Ctrl+C position minimap and range rings, and how to set up Discord location sharing — including inviting the SACC Helper bot and the difference between your Discord server and the SCUM server you play on.
+
 ## 0.8.40
 
 Added toggleable range rings on the minimap: concentric distance rings centred on your position, labelled in metres. Set the step between rings and then either the outer range they reach or a fixed number of rings — the other is worked out for you. Capped at 100 rings, with a warning if you ask for more. Turn it on under Settings → Position minimap.
