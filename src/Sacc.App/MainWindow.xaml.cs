@@ -148,6 +148,7 @@ public partial class MainWindow : Window
             ApplyMapLayers(_minimap.Map);
             if (_lastPos is { } p) { _minimap.MoveTo(p, _vm.MinimapZoom, _vm.MinimapRotate); PushAltitude(p); }  // re-apply zoom/rotate on setting change
         }
+        ApplyMinimapRangeRings();
         if (_vm.MinimapMode == MinimapMode.Always) _minimap.ShowSteady();
         else _minimap.HideNow();                                  // On-copy: stay hidden until a Ctrl+C arrives
     }
@@ -188,6 +189,15 @@ public partial class MainWindow : Window
         _minimap.Map.Players = _vm.Players;
         _minimap.Map.Bookmarks = _vm.Bookmarks;
         _minimap.Map.Flags = _vm.Flags;
+        ApplyMinimapRangeRings();
+    }
+
+    /// <summary>Push the range-ring plan (toggle + radii) onto the minimap; the rings follow the self marker.</summary>
+    private void ApplyMinimapRangeRings()
+    {
+        if (_minimap == null) return;
+        _minimap.Map.ShowRangeRings = _vm.MinimapRangeRings;
+        _minimap.Map.RangeRingRadiiCm = _vm.MinimapRangeRingRadiiCm;
     }
 
     // ---- Map tab: the MapView is a plain control fed from the view model.

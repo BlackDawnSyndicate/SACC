@@ -1592,7 +1592,16 @@
                             <CheckBox IsChecked="{Binding MinimapAutoCopy}" Content="Auto Ctrl+C (refresh position on a timer)"/>
                             <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="presses Ctrl+C for you, only while SCUM is the focused window"/>
                             <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Auto-copy every (s)"/><TextBox Text="{Binding MinimapAutoCopySeconds}" AutomationProperties.Name="Auto-copy interval seconds"/></DockPanel>
-                            <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Text="how often to refresh your position automatically"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="how often to refresh your position automatically"/>
+
+                            <CheckBox IsChecked="{Binding MinimapRangeRings}" Content="Range rings (centred on you)"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="concentric distance rings around your position; labelled in metres"/>
+                            <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Ring step (m)"/><TextBox Text="{Binding MinimapRangeStepM}" AutomationProperties.Name="Ring step metres"/></DockPanel>
+                            <CheckBox IsChecked="{Binding MinimapRangeByCount}" Content="Set by ring count (instead of outer range)" Margin="0,0,0,4"/>
+                            <DockPanel Style="{StaticResource Field}" Visibility="{Binding MinimapRangeByCount, Converter={StaticResource InverseBoolToVisibility}}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Outer range (m)"/><TextBox Text="{Binding MinimapRangeOuterM}" AutomationProperties.Name="Outer range metres"/></DockPanel>
+                            <DockPanel Style="{StaticResource Field}" Visibility="{Binding MinimapRangeByCount, Converter={StaticResource BoolToVisibility}}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Number of rings"/><TextBox Text="{Binding MinimapRangeCount}" AutomationProperties.Name="Number of rings"/></DockPanel>
+                            <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Text="{Binding MinimapRangeRingSummary}"/>
+                            <TextBlock TextWrapping="Wrap" Margin="155,2,0,0" Foreground="#E8A33A" Text="{Binding MinimapRangeRingWarning}"/>
 
                             <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,12,0,12"/>
                             <TextBlock Text="Units" FontWeight="SemiBold" Margin="0,0,0,6"/>

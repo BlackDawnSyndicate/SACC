@@ -53,6 +53,7 @@ public sealed partial class MapView : FrameworkElement
     private static readonly Pen SelectedRing = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0xFF, 0xD7, 0x00)), 2.5));
     private static readonly Brush SelfFill = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0x30, 0x30)));
     private static readonly Pen SelfCross = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0xF0, 0xFF, 0x30, 0x30)), 1.5));
+    private static readonly Pen RangeRingPen = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0xC0, 0x6C, 0xE0, 0xFF)), 1));
     private static readonly Typeface LabelFace = new("Segoe UI");
     private readonly Dictionary<string, Brush> _brushes = new();
 
@@ -150,6 +151,13 @@ public sealed partial class MapView : FrameworkElement
     private Vec3? _self;
     /// <summary>"You are here" marker (the last Ctrl+C position), drawn on top of everything; null hides it. Used by the minimap.</summary>
     public Vec3? SelfPosition { get => _self; set { _self = value; InvalidateVisual(); } }
+
+    private bool _showRangeRings;
+    /// <summary>Draw concentric range rings centred on <see cref="SelfPosition"/> (minimap only).</summary>
+    public bool ShowRangeRings { get => _showRangeRings; set { _showRangeRings = value; InvalidateVisual(); } }
+    private IReadOnlyList<double> _rangeRingRadiiCm = Array.Empty<double>();
+    /// <summary>Ring radii in world units (cm), innermost first; labelled in metres. Centre is <see cref="SelfPosition"/>.</summary>
+    public IReadOnlyList<double> RangeRingRadiiCm { get => _rangeRingRadiiCm; set { _rangeRingRadiiCm = value ?? Array.Empty<double>(); InvalidateVisual(); } }
 
     /// <summary>The marker under the cursor; its toggle-category is labelled on hover when the marker isn't labelled itself.</summary>
     private MapMarker? _hoverMarker;
@@ -413,6 +421,7 @@ public sealed partial class MapView : FrameworkElement
         DrawSharedPlayers(dc);
 
         if (anyTemperature && _terrain != null) DrawTemperatureLegend(dc);
+        if (_showRangeRings) DrawRangeRings(dc);
         DrawSelf(dc);
         DrawHoverLabel(dc);
         if (_waterEditMode || _drawMode != WaterDrawMode.None) DrawWaterEditing(dc);
@@ -428,6 +437,22 @@ public sealed partial class MapView : FrameworkElement
         var text = !string.IsNullOrWhiteSpace(cat?.Name) ? cat!.Name : m.Title;
         var r = Math.Clamp(2 + _zoom * 1.2, 3, 9);
         Label(dc, text, p, r);
+    }
+
+    /// <summary>Concentric range rings centred on the player, each labelled with its distance in metres. Under the self marker.</summary>
+    private void DrawRangeRings(DrawingContext dc)
+    {
+        if (_projection == null || _self is not { } loc || _rangeRingRadiiCm.Count == 0) return;
+        var c = WorldToScreen(loc);
+        foreach (var cm in _rangeRingRadiiCm)
+        {
+            var r = WorldToPixels(loc, cm);
+            if (r < 2) continue;                              // too small to read at this zoom
+            if (c.X + r < 0 || c.X - r > ActualWidth || c.Y + r < 0 || c.Y - r > ActualHeight) continue; // fully off-screen
+            dc.DrawEllipse(null, RangeRingPen, c, r, r);
+            // Label the distance (metres) at the top of the ring once it's big enough not to pile up at the centre.
+            if (r >= 22) Label(dc, $"{cm / 100:0.#} m", new Point(c.X, c.Y - r), 2);
+        }
     }
 
     /// <summary>The "you are here" crosshair + dot, on top of everything.</summary>

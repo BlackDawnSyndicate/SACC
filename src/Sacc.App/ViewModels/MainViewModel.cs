@@ -231,6 +231,81 @@ public sealed partial class MainViewModel : ObservableObject
         set { Settings.MinimapAutoCopySeconds = Math.Max(1, value); Raise(); Save(); MinimapChanged?.Invoke(); }
     }
 
+    // ---- minimap range rings
+
+    public bool MinimapRangeRings
+    {
+        get => Settings.MinimapRangeRings;
+        set { Settings.MinimapRangeRings = value; Raise(); RaiseRangeRing(); Save(); MinimapChanged?.Invoke(); }
+    }
+
+    public double MinimapRangeStepM
+    {
+        get => Settings.MinimapRangeStepM;
+        set { Settings.MinimapRangeStepM = Math.Max(0, value); Raise(); RaiseRangeRing(); Save(); MinimapChanged?.Invoke(); }
+    }
+
+    /// <summary>false = rings out to an outer range; true = a fixed number of rings.</summary>
+    public bool MinimapRangeByCount
+    {
+        get => Settings.MinimapRangeByCount;
+        set { Settings.MinimapRangeByCount = value; Raise(); RaiseRangeRing(); Save(); MinimapChanged?.Invoke(); }
+    }
+
+    public double MinimapRangeOuterM
+    {
+        get => Settings.MinimapRangeOuterM;
+        set { Settings.MinimapRangeOuterM = Math.Max(0, value); Raise(); RaiseRangeRing(); Save(); MinimapChanged?.Invoke(); }
+    }
+
+    public int MinimapRangeCount
+    {
+        get => Settings.MinimapRangeCount;
+        set { Settings.MinimapRangeCount = Math.Max(0, value); Raise(); RaiseRangeRing(); Save(); MinimapChanged?.Invoke(); }
+    }
+
+    /// <summary>How many rings the current plan asks for (before the <see cref="Sacc.Core.RangeRings.MaxRings"/> cap).</summary>
+    private int RequestedRingCount => MinimapRangeByCount
+        ? Math.Max(0, MinimapRangeCount)
+        : Sacc.Core.RangeRings.CountForRange(MinimapRangeStepM, MinimapRangeOuterM);
+
+    /// <summary>The ring radii in world units (cm) for the minimap, capped at the max and innermost first.</summary>
+    public IReadOnlyList<double> MinimapRangeRingRadiiCm
+    {
+        get
+        {
+            var radii = Sacc.Core.RangeRings.Radii(MinimapRangeStepM, RequestedRingCount);
+            var cm = new double[radii.Count];
+            for (var i = 0; i < radii.Count; i++) cm[i] = radii[i] * 100.0;
+            return cm;
+        }
+    }
+
+    /// <summary>A warning when the plan asks for more than the cap (so the player is told), else empty.</summary>
+    public string MinimapRangeRingWarning =>
+        RequestedRingCount > Sacc.Core.RangeRings.MaxRings
+            ? $"That's {RequestedRingCount} rings — capped at {Sacc.Core.RangeRings.MaxRings}. Widen the step or lower the {(MinimapRangeByCount ? "count" : "range")}."
+            : "";
+
+    /// <summary>A plain-language read-out of the current ring plan, for the settings panel.</summary>
+    public string MinimapRangeRingSummary
+    {
+        get
+        {
+            if (!MinimapRangeRings) return "Range rings are off.";
+            var n = Math.Min(RequestedRingCount, Sacc.Core.RangeRings.MaxRings);
+            if (n <= 0) return "Set a step and a range (or count) above 0.";
+            return $"{n} ring{(n == 1 ? "" : "s")} every {MinimapRangeStepM:0.#} m, out to {n * MinimapRangeStepM:0.#} m.";
+        }
+    }
+
+    private void RaiseRangeRing()
+    {
+        Raise(nameof(MinimapRangeRingRadiiCm));
+        Raise(nameof(MinimapRangeRingWarning));
+        Raise(nameof(MinimapRangeRingSummary));
+    }
+
     // ---- units
 
     public IEnumerable<HeightUnit> HeightUnits => Enum.GetValues<HeightUnit>();

@@ -190,6 +190,16 @@ public sealed class Settings
     public double MinimapLeft { get; set; } = -1;
     public double MinimapTop { get; set; } = -1;
     public double MinimapSize { get; set; } = 280;
+    /// <summary>Draw concentric range rings centred on your position on the minimap.</summary>
+    public bool MinimapRangeRings { get; set; }
+    /// <summary>Distance between range rings, in metres.</summary>
+    public double MinimapRangeStepM { get; set; } = 100;
+    /// <summary>How the outer extent is set: false = by outer range (<see cref="MinimapRangeOuterM"/>), true = by a fixed ring count (<see cref="MinimapRangeCount"/>).</summary>
+    public bool MinimapRangeByCount { get; set; }
+    /// <summary>Outer range the rings reach, in metres (used when <see cref="MinimapRangeByCount"/> is false).</summary>
+    public double MinimapRangeOuterM { get; set; } = 500;
+    /// <summary>Number of rings (used when <see cref="MinimapRangeByCount"/> is true).</summary>
+    public int MinimapRangeCount { get; set; } = 5;
 }
 
 public sealed class PlayerRecord

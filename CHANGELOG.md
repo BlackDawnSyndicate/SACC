@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.40
+
+Added toggleable range rings on the minimap: concentric distance rings centred on your position, labelled in metres. Set the step between rings and then either the outer range they reach or a fixed number of rings — the other is worked out for you. Capped at 100 rings, with a warning if you ask for more. Turn it on under Settings → Position minimap.
+
 ## 0.8.39
 
 Baked the official SACC read bot into release builds, so the built-in location-sharing bot now works out of the box: leave "Use my own Discord bot" off and you only need the channel id and webhook your server owner gives you. Server owners still invite the bot to their locations channel with View Channel + Read Message History only — see SHARING.md.
