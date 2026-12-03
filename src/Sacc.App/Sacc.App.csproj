@@ -12,7 +12,7 @@
     <UseWPF>true</UseWPF>
     <AssemblyName>SACC</AssemblyName>
     <RootNamespace>Sacc.App</RootNamespace>
-    <Version>0.8.57</Version>
+    <Version>0.8.58</Version>
     <Product>SACC - SCUM Admin Command Console</Product>
     <Authors>Lurid Phoenix and Maddog Murphy</Authors>
     <Description>Clean-room admin command console for SCUM servers.</Description>
@@ -57,6 +57,12 @@
     <!-- Flight-mode callout sounds (warble / terrain / pull up / stall). ExcludeFromSingleFile keeps them loose
          next to the exe so AppPaths.FlightClip finds them on disk; a user's own copies in the data folder override. -->
     <Content Include="..\..\data\flight\*.wav" Link="data\flight\%(Filename)%(Extension)">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
+    </Content>
+    <!-- Location-sharing alert chimes (online / offline / imposter / mayday / need-a-ride). Loose next to the exe
+         (ExcludeFromSingleFile) so AppPaths.EventClip finds them; a user's own copies in the data folder override. -->
+    <Content Include="..\..\data\events\*.wav" Link="data\events\%(Filename)%(Extension)">
       <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
       <ExcludeFromSingleFile>true</ExcludeFromSingleFile>
     </Content>

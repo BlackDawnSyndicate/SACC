@@ -27,6 +27,8 @@ public static partial class DiscordDefaults
 
     /// <summary>A baked generic SACC bot token is present, so the built-in-bot option is available (the player need not paste a token).</summary>
     public static bool HasBakedToken => BotToken.Length > 0;
+    /// <summary>A baked post-only webhook is present (shared by everyone on this build who hasn't set their own) — the update interval is floored higher to protect its shared rate bucket.</summary>
+    public static bool HasBakedWebhook => WebhookUrl.Length > 0;
     /// <summary>A baked read path (token + channel) is available, so a player can watch without entering anything.</summary>
     public static bool HasReadTransport => BotToken.Length > 0 && ChannelId.Length > 0;
     public static bool HasAny => BotToken.Length > 0 || ChannelId.Length > 0 || WebhookUrl.Length > 0;

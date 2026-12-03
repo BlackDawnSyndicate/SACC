@@ -26,6 +26,26 @@ public sealed class DiscordLocationClient
     private string _channel = "";
     private string _webhook = "";
     private string? _myMessageId;
+    private DateTimeOffset _backoffUntil = DateTimeOffset.MinValue;
+
+    /// <summary>When Discord has rate-limited us, the UTC time we may resume; null when not throttled. For the status line.</summary>
+    public DateTimeOffset? ThrottledUntil =>
+        _backoffUntil > DateTimeOffset.UtcNow ? _backoffUntil : null;
+
+    // True while a 429 back-off is in effect — skip this tick's request entirely rather than hammering the limit.
+    private bool BackedOff => _backoffUntil > DateTimeOffset.UtcNow;
+
+    // On a 429, park requests until the Retry-After window passes (header is seconds; default to a conservative 5 s),
+    // and report it handled so the caller skips this tick instead of surfacing an error. Any other failure is real.
+    private bool HandleThrottle(HttpResponseMessage resp)
+    {
+        if (resp.StatusCode != HttpStatusCode.TooManyRequests) return false;
+        var retry = resp.Headers.RetryAfter?.Delta
+            ?? (double.TryParse(resp.Headers.RetryAfter?.ToString(), out var secs) ? TimeSpan.FromSeconds(secs) : (TimeSpan?)null)
+            ?? TimeSpan.FromSeconds(5);
+        _backoffUntil = DateTimeOffset.UtcNow + retry;
+        return true;
+    }
 
     public DiscordLocationClient()
     {
@@ -54,29 +74,35 @@ public sealed class DiscordLocationClient
     /// <summary>Post (first time) or edit our single webhook message with the given location. No webhook = no-op.</summary>
     public async Task UpsertAsync(SharedLocation loc, CancellationToken ct)
     {
-        if (!CanPost) return;
+        if (!CanPost || BackedOff) return;
         var name = string.IsNullOrWhiteSpace(loc.Name) ? "PNUT" : loc.Name;
         var body = new { content = LocationShare.Encode(loc), username = name, allowed_mentions = new { parse = Array.Empty<string>() } };
 
         if (_myMessageId != null)
         {
             using var edit = await _hook.PatchAsJsonAsync($"{_webhook}/messages/{_myMessageId}", new { content = body.content }, ct);
+            if (HandleThrottle(edit)) return;
             if (edit.StatusCode == HttpStatusCode.NotFound) _myMessageId = null; // our message was deleted; repost below
             else { edit.EnsureSuccessStatusCode(); return; }
         }
 
         // wait=true makes Discord return the created message so we can edit it next time instead of posting anew.
         using var post = await _hook.PostAsJsonAsync($"{_webhook}?wait=true", body, ct);
+        if (HandleThrottle(post)) return;
         post.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await post.Content.ReadAsStringAsync(ct));
         if (doc.RootElement.TryGetProperty("id", out var id)) _myMessageId = id.GetString();
     }
 
-    /// <summary>Read recent channel messages and return the latest position per player (ours included).</summary>
-    public async Task<IReadOnlyList<SharedLocation>> FetchAsync(CancellationToken ct)
+    /// <summary>Read recent channel messages and return the latest position per player (ours included). Returns null
+    /// when we're skipping this tick under a rate-limit back-off, so the caller keeps the last positions on the map
+    /// rather than clearing them.</summary>
+    public async Task<IReadOnlyList<SharedLocation>?> FetchAsync(CancellationToken ct)
     {
         if (!CanRead) return Array.Empty<SharedLocation>();
+        if (BackedOff) return null;
         using var resp = await _read.GetAsync($"channels/{_channel}/messages?limit=100", ct);
+        if (HandleThrottle(resp)) return null;
         resp.EnsureSuccessStatusCode();
         using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
 

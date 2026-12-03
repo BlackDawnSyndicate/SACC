@@ -83,6 +83,31 @@ public class LocationShareTests
     }
 
     [Fact]
+    public void StatusTagRoundTripsAndIsOmittedWhenNone()
+    {
+        var plain = Sample();
+        Assert.Equal(ShareStatusTag.None, plain.Tag);
+        Assert.DoesNotContain("\"st\"", LocationShare.Encode(plain), StringComparison.OrdinalIgnoreCase);
+        Assert.Equal(ShareStatusTag.None, LocationShare.TryParse(LocationShare.Encode(plain))!.Tag);
+
+        var mayday = Sample() with { Tag = ShareStatusTag.Mayday };
+        Assert.Equal(ShareStatusTag.Mayday, LocationShare.TryParse(LocationShare.Encode(mayday))!.Tag);
+
+        var ride = Sample() with { Tag = ShareStatusTag.NeedRide };
+        Assert.Equal(ShareStatusTag.NeedRide, LocationShare.TryParse(LocationShare.Encode(ride))!.Tag);
+    }
+
+    [Fact]
+    public void PresetsMapTagsToLabelsAndMessages()
+    {
+        Assert.Equal(ShareStatusTag.Mayday, ShareStatusPresets.For(ShareStatusTag.Mayday).Tag);
+        Assert.Equal("MAYDAY!", ShareStatusPresets.Mayday.Message);
+        Assert.Equal("Need a Ride.", ShareStatusPresets.NeedRide.Message);
+        Assert.Equal("", ShareStatusPresets.For(ShareStatusTag.None).Message);
+        Assert.Equal(3, ShareStatusPresets.All.Count);
+    }
+
+    [Fact]
     public void OmitsIdentityFieldsWhenAbsentAndStillParses()
     {
         var loc = new SharedLocation { Id = "i:guid", Name = "Anon", X = 1, Y = 2, Z = 3, Updated = DateTimeOffset.UtcNow };

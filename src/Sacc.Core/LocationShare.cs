@@ -14,6 +14,37 @@ public enum DepartReason
     Closed = 2,    // the player closed SACC
 }
 
+/// <summary>A preset status a sharer can fly, chosen from a dropdown. It travels with their position and changes how
+/// their marker is drawn on friends' maps (an alert icon), independent of the free-text <see cref="SharedLocation.Status"/>.</summary>
+[JsonConverter(typeof(JsonStringEnumConverter))]
+public enum ShareStatusTag
+{
+    /// <summary>No preset — an ordinary marker. The free-text status (if any) still shows.</summary>
+    None = 0,
+    /// <summary>Distress: drawn as a red alert marker.</summary>
+    Mayday = 1,
+    /// <summary>Asking for a pickup: drawn as an amber marker.</summary>
+    NeedRide = 2,
+}
+
+/// <summary>One dropdown choice: the tag, its menu label, and the default free-text message it fills in.</summary>
+public sealed record ShareStatusPreset(ShareStatusTag Tag, string Label, string Message);
+
+/// <summary>The status presets offered in the sharing settings dropdown (and the two canonical distress tags).</summary>
+public static class ShareStatusPresets
+{
+    public static readonly ShareStatusPreset None = new(ShareStatusTag.None, "None (custom message)", "");
+    public static readonly ShareStatusPreset Mayday = new(ShareStatusTag.Mayday, "MAYDAY!", "MAYDAY!");
+    public static readonly ShareStatusPreset NeedRide = new(ShareStatusTag.NeedRide, "Need a Ride", "Need a Ride.");
+
+    /// <summary>All presets, in dropdown order.</summary>
+    public static readonly IReadOnlyList<ShareStatusPreset> All = new[] { None, Mayday, NeedRide };
+
+    /// <summary>The preset for a tag (falls back to <see cref="None"/> for an unknown value).</summary>
+    public static ShareStatusPreset For(ShareStatusTag tag) =>
+        All.FirstOrDefault(p => p.Tag == tag) ?? None;
+}
+
 /// <summary>
 /// One player's shared position (PNUT location sharing). It travels as the content of a Discord channel message —
 /// each sharer keeps a single message they edit with their latest position, and everyone reads the channel to see
@@ -45,6 +76,8 @@ public sealed record SharedLocation
     /// <summary>A short free-text status the sharer broadcasts (≤144 UTF-8 bytes). Watchers read it on a click, or on
     /// every marker when "message flags" is on (where the map shows a 12-character preview).</summary>
     public string Status { get; init; } = "";
+    /// <summary>A preset status tag (Mayday / Need a Ride / none). Drives the marker's alert icon on friends' maps.</summary>
+    public ShareStatusTag Tag { get; init; } = ShareStatusTag.None;
 
     /// <summary>Whether this fix is older than <paramref name="maxAge"/> as of <paramref name="now"/> (drop it off the map).</summary>
     public bool IsStale(DateTimeOffset now, TimeSpan maxAge) => now - Updated > maxAge;
@@ -79,6 +112,7 @@ public static class LocationShare
         public long T { get; set; }   // Updated, unix milliseconds
         public byte? G { get; set; }  // depart reason (1=stopped, 2=closed), omitted on a live fix
         public string? Ms { get; set; }  // status message (≤144 bytes), omitted when empty
+        public byte? St { get; set; }  // status tag (1=mayday, 2=need-a-ride), omitted when none
     }
 
     /// <summary>The cap on a sharer's status message, in UTF-8 bytes.</summary>
@@ -110,6 +144,7 @@ public static class LocationShare
             X = loc.X, Y = loc.Y, Z = loc.Z, T = loc.Updated.ToUnixTimeMilliseconds(),
             G = loc.Depart == DepartReason.None ? null : (byte)loc.Depart,
             Ms = string.IsNullOrEmpty(loc.Status) ? null : ClampStatus(loc.Status),
+            St = loc.Tag == ShareStatusTag.None ? null : (byte)loc.Tag,
         };
         return Prefix + JsonSerializer.Serialize(dto, Options);
     }
@@ -135,6 +170,7 @@ public static class LocationShare
                 Updated = DateTimeOffset.FromUnixTimeMilliseconds(dto.T),
                 Depart = dto.G is 1 ? DepartReason.Stopped : dto.G is 2 ? DepartReason.Closed : DepartReason.None,
                 Status = ClampStatus(dto.Ms),
+                Tag = dto.St is 1 ? ShareStatusTag.Mayday : dto.St is 2 ? ShareStatusTag.NeedRide : ShareStatusTag.None,
             };
         }
         catch (JsonException)

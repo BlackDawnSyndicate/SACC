@@ -92,6 +92,16 @@ public static class AppPaths
         return File.Exists(user) ? user : Path.Combine(BundledFlightDir, file);
     }
 
+    /// <summary>Location-sharing alert chimes. Your own WAVs in %LocalAppData%\SACC\events\ override the bundled set in data\events\.</summary>
+    public static string UserEventsDir => Path.Combine(Root, "events");
+    public static string BundledEventsDir => Path.Combine(AppContext.BaseDirectory, "data", "events");
+    /// <summary>The path for a named event chime (e.g. "online.wav"): your copy if present, else the bundled one. May not exist.</summary>
+    public static string EventClip(string file)
+    {
+        var user = Path.Combine(UserEventsDir, file);
+        return File.Exists(user) ? user : Path.Combine(BundledEventsDir, file);
+    }
+
     /// <summary>SCUM's client log, where #ListItems output ends up.</summary>
     public static string ScumClientLog =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SCUM", "Saved", "Logs", "SCUM.log");

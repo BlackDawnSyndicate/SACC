@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Sacc.Core;
 
 namespace Sacc.Core.Model;
 
@@ -163,8 +164,25 @@ public sealed class Settings
     public string ShareName { get; set; } = "";
     /// <summary>A short free-text status you broadcast with your position (≤144 bytes); friends see it on click or as a flag.</summary>
     public string ShareStatusMessage { get; set; } = "";
+    /// <summary>A preset status tag (Mayday / Need a Ride / none) broadcast with your position; it changes your marker's icon on friends' maps.</summary>
+    public ShareStatusTag ShareStatusTag { get; set; } = ShareStatusTag.None;
     /// <summary>Show every friend's status as a flag on the map (a 12-char preview), not only when you click them.</summary>
     public bool ShareShowMessageFlags { get; set; }
+    /// <summary>Seconds between location-sharing updates (broadcast + poll). Clamped to a safe range for the webhook in use (see <see cref="ShareRate"/>). Default 20.</summary>
+    public int ShareIntervalSeconds { get; set; } = ShareRate.DefaultSeconds;
+
+    // Gentle alert chimes for shared-locations events. Master switch plus one per category; players can mute any of
+    // them, or drop their own WAVs into %LocalAppData%\SACC\events\ to change the sounds (AppPaths.EventClip).
+    /// <summary>Master switch for the shared-locations alert chimes (the four below).</summary>
+    public bool ShareSoundsEnabled { get; set; } = true;
+    /// <summary>Chime when a friend's tracking pin comes online.</summary>
+    public bool ShareSoundOnline { get; set; } = true;
+    /// <summary>Chime when a friend's tracking pin goes offline.</summary>
+    public bool ShareSoundOffline { get; set; } = true;
+    /// <summary>Chime when a friend's marker is flagged as a suspected imposter.</summary>
+    public bool ShareSoundImposter { get; set; } = true;
+    /// <summary>Chime when a friend raises a distress status (Mayday / Need a Ride).</summary>
+    public bool ShareSoundDistress { get; set; } = true;
     /// <summary>A stable id generated once, used only as a last-resort identity when you haven't signed in and no SteamID64 was found.</summary>
     public string ShareId { get; set; } = "";
     /// <summary>Your verified Discord user id, from signing in; empty until you do. The primary shared identity.</summary>

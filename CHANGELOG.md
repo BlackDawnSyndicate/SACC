@@ -4,6 +4,12 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.58
+
+Added status tags to location sharing: a Settings dropdown with presets — MAYDAY! and Need a Ride — that broadcast with your position and change how your marker looks to friends (a red alert marker for Mayday, amber for Need a Ride), with the tag text always shown on the map. Picking a preset fills in your status message too; "None" leaves your own custom message.
+Added a configurable update frequency: set how often SACC posts your position and polls for friends' in Settings. Your own webhook can go as fast as every 5 seconds; the shared built-in webhook is floored higher (so a whole crew fits Discord's rate limit). SACC now also backs off cleanly if Discord rate-limits it, keeping your friends' last dots on the map instead of erroring.
+Added gentle alert chimes for sharing events — a friend's pin coming online or going offline, a suspected imposter being flagged, and someone raising Mayday / Need a Ride. Mute any of them (or all) in Settings, or drop your own WAVs (online / offline / imposter / mayday / needride) into the "events" folder to use your own.
+
 ## 0.8.57
 
 Added a broadcast status message to location sharing: set a short note (up to 144 characters) in Settings and it travels with your position. Friends see your full message when they click your marker; with "Show friends' message flags on the map" turned on, everyone's status shows as a flag on the map, trimmed to a 12-character preview.

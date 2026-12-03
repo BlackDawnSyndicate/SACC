@@ -96,6 +96,8 @@ public partial class MainWindow : Window
 
     // Flight mode: derive speeds/pitch from successive timestamped fixes and sound GPWS/stall warnings.
     private readonly FlightAudio _flightAudio = new();
+    // Gentle chimes for shared-locations events (friend online/offline, imposter, Mayday, Need a Ride).
+    private readonly EventAudio _eventAudio = new();
     private readonly System.Diagnostics.Stopwatch _flightClock = System.Diagnostics.Stopwatch.StartNew();
     private Vec3? _prevFlightPos;
     private double _prevFlightT;
@@ -332,6 +334,7 @@ public partial class MainWindow : Window
         MapCanvas.FishWaterClicked += _vm.FishWaterPicked;
         _vm.SharedLocationsChanged += SyncMap;   // redraw friends on the map (and minimap) as positions arrive
         _vm.FriendDeparted += d => ShowMapNotice(d.Message);   // flash a fading notice when a friend stops sharing
+        _vm.ShareAlerted += PlayShareAlert;                    // gentle chime on online/offline/imposter/distress events
         _vm.WaterEditPush += PushWaterEdit;
         _vm.WaterSelectPush += f => MapCanvas.SelectedWater = f;
         PushWaterEdit();
@@ -602,6 +605,23 @@ public partial class MainWindow : Window
         var fade = new DoubleAnimation(1, 0, TimeSpan.FromSeconds(1)) { BeginTime = TimeSpan.FromSeconds(5) };
         fade.Completed += (_, _) => MapNotices.Children.Remove(border);
         border.BeginAnimation(UIElement.OpacityProperty, fade);
+    }
+
+    // Chime a shared-locations alert, if the master switch and that category's mute allow it. Each alert maps to a WAV
+    // in data\events\ (user-overridable via %LocalAppData%\SACC\events\).
+    private void PlayShareAlert(ShareAlert alert)
+    {
+        if (!_vm.ShouldChime(alert)) return;
+        var file = alert switch
+        {
+            ShareAlert.FriendOnline => "online.wav",
+            ShareAlert.FriendOffline => "offline.wav",
+            ShareAlert.Imposter => "imposter.wav",
+            ShareAlert.Mayday => "mayday.wav",
+            ShareAlert.NeedRide => "needride.wav",
+            _ => null,
+        };
+        if (file != null) _eventAudio.Play(file);
     }
 
     protected override void OnClosing(CancelEventArgs e)

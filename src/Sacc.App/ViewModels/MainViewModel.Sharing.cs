@@ -17,10 +17,10 @@ public sealed partial class MainViewModel
     private readonly DiscordLocationClient _share = new();
     private readonly IdentityLedger _ledger = new();
     private readonly DepartureTracker _departures = new();
+    private readonly ShareAlertTracker _alerts = new();
     private DispatcherTimer? _shareTimer;
     private bool _shareBusy;
     private SteamUser? _steam;
-    private const int ShareIntervalSeconds = 20;
 
     /// <summary>Friends' positions with a suspicion flag, for the map (red = looks like multi-accounting/impersonation).</summary>
     public IReadOnlyList<SharedMarker> SharedMarkers { get; private set; } = Array.Empty<SharedMarker>();
@@ -79,6 +79,9 @@ public sealed partial class MainViewModel
 
     /// <summary>Raised once per friend who stops broadcasting: a final "stopped"/"closed" broadcast, or an inferred timeout.</summary>
     public event Action<Departure>? FriendDeparted;
+
+    /// <summary>Raised for each shared-locations event worth a chime (friend online/offline, imposter, Mayday, Need a Ride).</summary>
+    public event Action<ShareAlert>? ShareAlerted;
 
     public bool ShareEnabled
     {
@@ -170,6 +173,96 @@ public sealed partial class MainViewModel
         get => Settings.ShareShowMessageFlags;
         set { if (Settings.ShareShowMessageFlags == value) return; Settings.ShareShowMessageFlags = value; Raise(); Save(); SharedLocationsChanged?.Invoke(); }
     }
+
+    /// <summary>The preset status choices shown in the dropdown (None / MAYDAY! / Need a Ride).</summary>
+    public IReadOnlyList<ShareStatusPreset> StatusPresets => ShareStatusPresets.All;
+
+    /// <summary>Your broadcast status tag. Picking a distress preset also fills the matching default message text.</summary>
+    public ShareStatusTag ShareStatusTag
+    {
+        get => Settings.ShareStatusTag;
+        set
+        {
+            if (Settings.ShareStatusTag == value) return;
+            Settings.ShareStatusTag = value;
+            // Picking Mayday / Need a Ride fills its canonical message so the flag reads right; None leaves custom text.
+            if (value != ShareStatusTag.None) ShareStatusMessage = ShareStatusPresets.For(value).Message;
+            Raise(); Save(); _ = ShareTickAsync();
+        }
+    }
+
+    /// <summary>Whether broadcasting uses the build's shared built-in webhook (so the update interval is floored higher).</summary>
+    public bool ShareUsingSharedWebhook =>
+        string.IsNullOrWhiteSpace(Settings.ShareWebhookUrl) && DiscordDefaults.HasBakedWebhook;
+
+    /// <summary>The actual interval the timer runs at: the saved value, clamped to the safe range for the webhook in use.</summary>
+    public int EffectiveShareIntervalSeconds =>
+        ShareRate.Clamp(Settings.ShareIntervalSeconds, ShareUsingSharedWebhook);
+
+    /// <summary>Seconds between sharing updates (broadcast + poll). Stored as typed; the live timer uses the clamped value.</summary>
+    public int ShareIntervalSeconds
+    {
+        get => Settings.ShareIntervalSeconds;
+        set
+        {
+            if (Settings.ShareIntervalSeconds == value) return;
+            Settings.ShareIntervalSeconds = value;
+            Raise(); Raise(nameof(EffectiveShareIntervalSeconds)); Raise(nameof(ShareIntervalHint)); Save();
+            if (_shareTimer != null) _shareTimer.Interval = TimeSpan.FromSeconds(EffectiveShareIntervalSeconds);
+        }
+    }
+
+    /// <summary>A one-line explanation of the interval floor in effect, for the settings panel.</summary>
+    public string ShareIntervalHint
+    {
+        get
+        {
+            var eff = EffectiveShareIntervalSeconds;
+            var floored = eff != Math.Max(Settings.ShareIntervalSeconds, 1);
+            return ShareUsingSharedWebhook
+                ? $"Using the built-in shared webhook: updates no faster than every {ShareRate.SharedWebhookMinSeconds}s so a whole crew fits its rate limit"
+                  + (floored ? $" (your {Settings.ShareIntervalSeconds}s raised to {eff}s)." : $" — running every {eff}s.")
+                : $"Using your own webhook: can go as fast as every {ShareRate.OwnWebhookMinSeconds}s"
+                  + (floored ? $" (your {Settings.ShareIntervalSeconds}s clamped to {eff}s)." : $" — running every {eff}s.");
+        }
+    }
+
+    // --- Alert chimes (gentle sounds for shared-locations events) -----------------------------------------------
+    public bool ShareSoundsEnabled
+    {
+        get => Settings.ShareSoundsEnabled;
+        set { if (Settings.ShareSoundsEnabled == value) return; Settings.ShareSoundsEnabled = value; Raise(); Save(); }
+    }
+    public bool ShareSoundOnline
+    {
+        get => Settings.ShareSoundOnline;
+        set { if (Settings.ShareSoundOnline == value) return; Settings.ShareSoundOnline = value; Raise(); Save(); }
+    }
+    public bool ShareSoundOffline
+    {
+        get => Settings.ShareSoundOffline;
+        set { if (Settings.ShareSoundOffline == value) return; Settings.ShareSoundOffline = value; Raise(); Save(); }
+    }
+    public bool ShareSoundImposter
+    {
+        get => Settings.ShareSoundImposter;
+        set { if (Settings.ShareSoundImposter == value) return; Settings.ShareSoundImposter = value; Raise(); Save(); }
+    }
+    public bool ShareSoundDistress
+    {
+        get => Settings.ShareSoundDistress;
+        set { if (Settings.ShareSoundDistress == value) return; Settings.ShareSoundDistress = value; Raise(); Save(); }
+    }
+
+    /// <summary>Whether a given alert should chime now, honouring the master switch and the per-category mute.</summary>
+    public bool ShouldChime(ShareAlert alert) => Settings.ShareSoundsEnabled && alert switch
+    {
+        ShareAlert.FriendOnline => Settings.ShareSoundOnline,
+        ShareAlert.FriendOffline => Settings.ShareSoundOffline,
+        ShareAlert.Imposter => Settings.ShareSoundImposter,
+        ShareAlert.Mayday or ShareAlert.NeedRide => Settings.ShareSoundDistress,
+        _ => false,
+    };
 
     // --- Identity: who a shared marker belongs to ---------------------------------------------------------------
 
@@ -294,7 +387,7 @@ public sealed partial class MainViewModel
 
     private DispatcherTimer CreateShareTimer()
     {
-        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(ShareIntervalSeconds) };
+        var t = new DispatcherTimer { Interval = TimeSpan.FromSeconds(EffectiveShareIntervalSeconds) };
         t.Tick += async (_, _) => await ShareTickAsync();
         return t;
     }
@@ -339,6 +432,7 @@ public sealed partial class MainViewModel
             Updated = DateTimeOffset.UtcNow,
             Depart = reason,
             Status = Settings.ShareStatusMessage,
+            Tag = Settings.ShareStatusTag,
         };
         try { await _share.UpsertAsync(bye, ct); } catch { /* best effort on the way out */ }
     }
@@ -369,18 +463,27 @@ public sealed partial class MainViewModel
                     X = p.X, Y = p.Y, Z = p.Z,
                     Updated = DateTimeOffset.UtcNow,
                     Status = Settings.ShareStatusMessage,
+                    Tag = Settings.ShareStatusTag,
                 };
                 await _share.UpsertAsync(me, default);
             }
 
             var all = await _share.FetchAsync(default);
+            if (all is null)   // rate-limited this tick: keep the last positions on the map, say so, try again next tick
+            {
+                var until = _share.ThrottledUntil;
+                ShareStatus = until is { } t
+                    ? $"Discord rate-limited us — pausing updates for {Math.Max(1, (int)(t - DateTimeOffset.UtcNow).TotalSeconds)}s."
+                    : "Discord rate-limited us — pausing briefly.";
+                return;
+            }
             var now = DateTimeOffset.UtcNow;
             var mine = ResolveShareId();
 
             // Departures: announce once when a friend's broadcast ends — their final "stopped"/"closed" reason, or a
             // timeout inferred from a stale/absent fix. Fed the friends-only view (self excluded), expired kept in.
             var departed = _departures.Update(all.Where(l => l.Id != mine).ToList(), now);
-            foreach (var d in departed) FriendDeparted?.Invoke(d);
+            foreach (var d in departed) { FriendDeparted?.Invoke(d); ShareAlerted?.Invoke(ShareAlert.FriendOffline); }
 
             // Ledger: record every identity combo we see (ours included), keep the newest, flag collisions.
             var changed = false;
@@ -399,6 +502,11 @@ public sealed partial class MainViewModel
             SharedLocations = all.Where(l => l.Id != mine && !l.IsExpired(now, Settings.ShareStaleSeconds)).ToList();
             SharedMarkers = SharedLocations.Select(BuildMarker).ToList();
             SharedLocationsChanged?.Invoke();
+
+            // Gentle chimes on transitions: a friend coming online, a new imposter flag, a raised distress tag.
+            // (Offline chimes ride with the departures above.) The tracker primes silently on the first tick.
+            var suspectIds = SharedMarkers.Where(m => m.Suspect).Select(m => m.Loc.Id).ToHashSet(StringComparer.Ordinal);
+            foreach (var a in _alerts.Update(SharedLocations, suspectIds)) ShareAlerted?.Invoke(a);
             RecordSharedPings(SharedLocations);   // anyone whose broadcast we can see is a passive sighting
             var flagged = SharedMarkers.Count(m => m.Suspect);
             var summary = $"Sharing: {SharedLocations.Count} friend(s) on the map"

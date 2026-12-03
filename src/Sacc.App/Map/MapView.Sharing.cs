@@ -33,6 +33,10 @@ public sealed partial class MapView
 
     private static readonly Brush FriendFill = Frozen(new SolidColorBrush(Color.FromRgb(0x3C, 0xC8, 0x7A)));
     private static readonly Brush SuspectFill = Frozen(new SolidColorBrush(Color.FromRgb(0xE2, 0x3B, 0x3B)));
+    private static readonly Brush MaydayFill = Frozen(new SolidColorBrush(Color.FromRgb(0xE2, 0x3B, 0x3B)));
+    private static readonly Brush NeedRideFill = Frozen(new SolidColorBrush(Color.FromRgb(0xF2, 0xB1, 0x3B)));
+    private static readonly Pen MaydayRing = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0xE2, 0x3B, 0x3B)), 1.5));
+    private static readonly Pen NeedRideRing = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0xF2, 0xB1, 0x3B)), 1.5));
     private static readonly Pen FriendPen = Frozen(new Pen(Brushes.Black, 1.2));
     private static readonly Brush StatusBack = Frozen(new SolidColorBrush(Color.FromArgb(0xC8, 0x10, 0x14, 0x18)));
     private static readonly Pen StatusPen = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0x5F, 0xCB, 0x6B)), 1));
@@ -43,16 +47,28 @@ public sealed partial class MapView
         foreach (var f in friends)
         {
             var p = WorldToScreen(new Vec3(f.Loc.X, f.Loc.Y, 0));
-            if (Offscreen(p, 12)) continue;
-            dc.DrawEllipse(f.Suspect ? SuspectFill : FriendFill, FriendPen, p, 6, 6);
+            if (Offscreen(p, 14)) continue;
+            var tag = f.Loc.Tag;
+            // Fill precedence: a suspected imposter stays red; otherwise a distress tag recolours the marker.
+            var fill = f.Suspect ? SuspectFill
+                : tag == ShareStatusTag.Mayday ? MaydayFill
+                : tag == ShareStatusTag.NeedRide ? NeedRideFill
+                : FriendFill;
+            dc.DrawEllipse(fill, FriendPen, p, 6, 6);
+            // A tag draws an alert ring around the marker so it stands out at a glance (cheap, allocation-free — S-001).
+            if (tag == ShareStatusTag.Mayday) dc.DrawEllipse(null, MaydayRing, p, 9, 9);
+            else if (tag == ShareStatusTag.NeedRide) dc.DrawEllipse(null, NeedRideRing, p, 9, 9);
             var name = string.IsNullOrWhiteSpace(f.Loc.Name) ? "friend" : f.Loc.Name;
             Label(dc, f.Suspect ? name + " ⚠" : name, p, 6);
 
             var status = f.Loc.Status;
-            if (string.IsNullOrWhiteSpace(status)) continue;
             var selected = f.Loc.Id == _selectedFriendId;
-            if (selected) DrawStatusFlag(dc, status, p, full: true);           // click → full message, wrapped
-            else if (_showMessageFlags) DrawStatusFlag(dc, ShortStatus(status), p, full: false);   // flags on → 12-char preview
+            if (selected && !string.IsNullOrWhiteSpace(status))
+                DrawStatusFlag(dc, status, p, full: true);                     // click → full message, wrapped
+            else if (tag != ShareStatusTag.None)
+                DrawStatusFlag(dc, ShortStatus(ShareStatusPresets.For(tag).Message), p, full: false);   // tag always shows
+            else if (_showMessageFlags && !string.IsNullOrWhiteSpace(status))
+                DrawStatusFlag(dc, ShortStatus(status), p, full: false);       // flags on → 12-char preview
         }
     }
 
