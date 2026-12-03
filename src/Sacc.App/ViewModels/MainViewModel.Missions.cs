@@ -182,11 +182,11 @@ public sealed partial class MainViewModel
 
     public string MissionHint => _tool switch
     {
-        MissionTool.Centre => "Click the map to set this phase's centre.",
+        MissionTool.Centre => "Click the map to set this phase's center.",
         MissionTool.Spawn => "Click the map to place spawns, using the settings under Next spawn. Esc to finish.",
         MissionTool.Prefab => "Click the map to place the selected prefab scene. Esc to finish.",
         MissionTool.Move => "Click the map to move the selected spawn there.",
-        _ => "Click a numbered centre or a pin to select it. Drag to pan, scroll to zoom.",
+        _ => "Click a numbered center or a pin to select it. Drag to pan, scroll to zoom.",
     };
 
     /// <summary>A click on the mission map, by tool. <paramref name="pixels"/> measures on-screen distance between two world spots.</summary>
@@ -227,7 +227,7 @@ public sealed partial class MainViewModel
 
     private void SelectAt(Vec3 world, Func<Vec3, Vec3, double> pixels)
     {
-        // Pins of the phase in view first: they sit on top of its centre.
+        // Pins of the phase in view first: they sit on top of its center.
         var pin = _selectedPhase?.Spawns.Select(s => (s, d: pixels(s.At, world))).Where(t => t.d <= PinHitPixels).OrderBy(t => t.d).Select(t => t.s).FirstOrDefault();
         if (pin != null) { SelectedSpawn = pin; return; }
         var phase = _selectedMission!.Phases.Where(p => p.Center != null).Select(p => (p, d: pixels(p.Center!.Value, world)))
@@ -611,7 +611,7 @@ public sealed partial class MainViewModel
         var near = phase.Center is { } c && _profile.PlayersListedAt is { } at
             ? Players.Where(p => p.LastSeen >= at && p.Location is { } l && MissionEngine.Distance(l, c) <= phase.RadiusM * 100).Select(p => p.Nickname.Length > 0 ? p.Nickname : p.SteamId).ToList()
             : new List<string>();
-        var warning = "This teleports you to the phase centre, and destroys every item of these types in the radius, including players' own."
+        var warning = "This teleports you to the phase center, and destroys every item of these types in the radius, including players' own."
             + (near.Count > 0 ? $"\n\nIn the area at the last player read: {string.Join(", ", near)}." : "")
             + (missed.Length > 0 ? $"\n\n{missed}" : "");
         if (!_confirm($"Run cleanup for '{phase.Name}'?\n\n{string.Join("\n", plan.Lines)}\n\n{warning}")) return;

@@ -54,7 +54,7 @@ public sealed partial class MainViewModel
 
     /// <summary>Raised when the selected vehicle changes, so the map can refresh its highlight.</summary>
     public event Action? SelectedVehicleChanged;
-    /// <summary>Raised by "Show on map" to recentre on the selected vehicle.</summary>
+    /// <summary>Raised by "Show on map" to recenter on the selected vehicle.</summary>
     public event Action<VehicleRecord>? CenterOnVehicleRequested;
 
     /// <summary>Select a vehicle picked on the map: highlight it everywhere (centring is never automatic).</summary>

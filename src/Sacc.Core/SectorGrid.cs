@@ -110,7 +110,7 @@ public sealed partial class SectorGrid
         return true;
     }
 
-    /// <summary>World centre of a sector or keypad cell name.</summary>
+    /// <summary>World center of a sector or keypad cell name.</summary>
     public Vec3? CenterOf(string? text)
     {
         if (!TryParse(text, out var r, out _)) return null;

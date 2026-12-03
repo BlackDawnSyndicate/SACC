@@ -38,7 +38,7 @@ public sealed class GroundMap
 
     /// <summary>
     /// What a climb says about the ground at (x, y): accepted at <paramref name="acceptedZ"/> after
-    /// <paramref name="refusedZ"/> was refused. Null when the two steps aren't neighbours (e.g. the climb's
+    /// <paramref name="refusedZ"/> was refused. Null when the two steps aren't neighbors (e.g. the climb's
     /// first step was accepted), because then the ground could be anywhere below.
     /// </summary>
     public static GroundSample? FromClimb(double x, double y, double refusedZ, double acceptedZ, double step, string source, DateTime at)

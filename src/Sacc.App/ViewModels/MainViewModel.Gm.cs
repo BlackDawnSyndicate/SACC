@@ -207,7 +207,7 @@ public sealed partial class MainViewModel
         return (z + lift, source);
     }
 
-    /// <summary>Centimetres added to a terrain-grid height only, to centre the landscape-vs-walkable bias (default +150).</summary>
+    /// <summary>Centimeters added to a terrain-grid height only, to center the landscape-vs-walkable bias (default +150).</summary>
     public string GmTerrainLift { get => Num(Settings.GmTerrainLiftCm); set { if (TryNum(value, out var v)) { Settings.GmTerrainLiftCm = v; Raise(); UpdateGmSpot(); } } }
 
     public ICommand LoadTerrainCommand => _loadTerrain ??= new RelayCommand(() =>

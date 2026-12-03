@@ -380,11 +380,11 @@ public sealed partial class MainViewModel : ObservableObject
 
     /// <summary>Raised whenever the selected player changes, so the map can refresh its highlight ring.</summary>
     public event Action? SelectedPlayerChanged;
-    /// <summary>Raised when an explicit "Show last location" asks the map to recentre on a player.</summary>
+    /// <summary>Raised when an explicit "Show last location" asks the map to recenter on a player.</summary>
     public event Action<PlayerRecord>? CenterOnPlayerRequested;
 
     private ICommand? _showLastLocation;
-    /// <summary>Right-click "Show last location": recentre the map on the selected player's last-known position.</summary>
+    /// <summary>Right-click "Show last location": recenter the map on the selected player's last-known position.</summary>
     public ICommand ShowLastLocationCommand => _showLastLocation ??= new RelayCommand(() =>
     {
         if (SelectedPlayer is { Location: { } } p) CenterOnPlayerRequested?.Invoke(p);
@@ -941,7 +941,7 @@ public sealed partial class MainViewModel : ObservableObject
         }
         catch (System.ComponentModel.Win32Exception)
         {
-            Status = "Restart as administrator was cancelled.";
+            Status = "Restart as administrator was canceled.";
         }
     }
 

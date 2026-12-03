@@ -44,8 +44,8 @@ public sealed class MissionPhase : Notifying
 
     [JsonIgnore]
     public string CenterText => Center is { } c
-        ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Centre: {c.X:0} {c.Y:0}")
-        : "No centre yet: use the Centre tool on the map.";
+        ? string.Create(System.Globalization.CultureInfo.InvariantCulture, $"Center: {c.X:0} {c.Y:0}")
+        : "No center yet: use the Center tool on the map.";
 }
 
 /// <summary>What became of a preplaced spawn. Values are saved in the profile, so don't renumber them.</summary>
@@ -137,6 +137,6 @@ public sealed class PrefabMember : Notifying
     public int Count { get => _count; set => Set(ref _count, Math.Clamp(value, 1, 50)); }
     /// <summary>How many pins, spaced evenly in a ring.</summary>
     public int Copies { get => _copies; set => Set(ref _copies, Math.Clamp(value, 1, 50)); }
-    /// <summary>The ring's radius in metres; 0 = on the spot you clicked.</summary>
+    /// <summary>The ring's radius in meters; 0 = on the spot you clicked.</summary>
     public double OffsetM { get => _offsetM; set => Set(ref _offsetM, Math.Max(0, value)); }
 }

@@ -7,7 +7,7 @@ namespace Sacc.App.ViewModels;
 /// <summary>
 /// The read-only Fishing map: on top of the finalized water (salt sea + fresh rivers/lakes) it answers "what can I
 /// catch here, now?" and "where and when can I catch &lt;species&gt;?". A time-of-day slider (<see cref="FishHour"/>)
-/// drives which species are biting, from the mined per-hour activity curves (<see cref="FishData"/>). Tint colours the
+/// drives which species are biting, from the mined per-hour activity curves (<see cref="FishData"/>). Tint colors the
 /// water by type; scatter sprinkles the active species' icons over their water. Selecting a species highlights its
 /// water and its active hours; clicking a water body lists what's biting there now.
 /// </summary>

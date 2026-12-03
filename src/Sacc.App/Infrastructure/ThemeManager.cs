@@ -4,8 +4,8 @@ using System.Windows.Media;
 namespace Sacc.App.Infrastructure;
 
 /// <summary>
-/// Colour schemes for SACC. Each scheme sets the header bar, the accent (the "SACC" title, section headings and the
-/// primary button), the body/panel colour, the default text colour, the input (field) colour and the muted-text colour.
+/// Color schemes for SACC. Each scheme sets the header bar, the accent (the "SACC" title, section headings and the
+/// primary button), the body/panel color, the default text color, the input (field) color and the muted-text color.
 /// Light schemes use dark text on a tinted panel; the dark schemes (Multicam, Night, Sunset, Raider, Punk) use light text
 /// on a dark panel. The brushes live in App.xaml as shared, mutable resources, so changing a brush's
 /// <see cref="SolidColorBrush.Color"/> re-themes every control that uses it live, without a restart. A few native-control
@@ -77,7 +77,7 @@ public static class ThemeManager
     private static void Set(ResourceDictionary res, string key, string hex) =>
         res[key] = new SolidColorBrush((Color)ColorConverter.ConvertFromString(hex));
 
-    // Linear blend between two colours (t = 0 → a, t = 1 → b), for deriving elevation surfaces.
+    // Linear blend between two colors (t = 0 → a, t = 1 → b), for deriving elevation surfaces.
     private static Color Lerp(Color a, Color b, double t) => Color.FromRgb(
         (byte)(a.R + (b.R - a.R) * t),
         (byte)(a.G + (b.G - a.G) * t),

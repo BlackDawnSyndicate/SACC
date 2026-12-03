@@ -67,7 +67,7 @@
                               ToolTip="Player mode (PNUT-SACC): hide every admin tool and run as a navigation-only app">PNUT</CheckBox>
                     <TextBlock Text="Theme" Foreground="#DDE3E6" VerticalAlignment="Center" Margin="18,0,6,0"/>
                     <ComboBox ItemsSource="{Binding ThemeNames}" SelectedItem="{Binding Theme}" Width="120" VerticalAlignment="Center"
-                              AutomationProperties.Name="Colour scheme" ToolTip="Colour scheme (header &amp; accent colours)"/>
+                              AutomationProperties.Name="Color scheme" ToolTip="Color scheme (header &amp; accent colors)"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding EditionName}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
@@ -606,7 +606,7 @@
                                 <CheckBox Content="{Binding MapOnlineLabel}" IsChecked="{Binding MapShowOnline}" VerticalAlignment="Center" Margin="0,0,10,0"
                                           ToolTip="{Binding MapOnlineTip}"/>
                                 <CheckBox Content="Offline dots" IsChecked="{Binding MapShowPlayers}" VerticalAlignment="Center"
-                                          ToolTip="Everyone else, where they were last seen (grey)"/>
+                                          ToolTip="Everyone else, where they were last seen (gray)"/>
                             </WrapPanel>
                             <Border DockPanel.Dock="Bottom" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,6" Margin="0,6,0,0">
                                 <StackPanel>
@@ -1197,8 +1197,8 @@
                     <DockPanel Grid.Column="2">
                         <WrapPanel DockPanel.Dock="Top" IsEnabled="{Binding HasMission}">
                             <RadioButton GroupName="MissionTool" Style="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding ToolSelect}" Content="Select" Padding="8,3" Margin="0,0,2,4"/>
-                            <RadioButton GroupName="MissionTool" Style="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding ToolCentre}" Content="Centre" Padding="8,3" Margin="0,0,2,4"
-                                         ToolTip="Click the map to set this phase's centre"/>
+                            <RadioButton GroupName="MissionTool" Style="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding ToolCentre}" Content="Center" Padding="8,3" Margin="0,0,2,4"
+                                         ToolTip="Click the map to set this phase's center"/>
                             <RadioButton GroupName="MissionTool" Style="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding ToolSpawn}" Content="Spawn" Padding="8,3" Margin="0,0,2,4"
                                          ToolTip="Click the map to place spawns"/>
                             <RadioButton GroupName="MissionTool" Style="{StaticResource {x:Type ToggleButton}}" IsChecked="{Binding ToolPrefab}" Content="Prefab" Padding="8,3" Margin="0,0,2,4"
@@ -1212,7 +1212,7 @@
                         <TextBlock DockPanel.Dock="Top" Text="{Binding MissionHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,4"/>
                         <Border DockPanel.Dock="Bottom" Padding="0,4,0,0">
                             <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap"
-                                       Text="Pins: ● creature  ▬ vehicle  ■ item or kit. Grey = not spawned, green = spawned, amber = some refused, red = refused, blue = sent, not confirmed. Yellow dashes = trigger radius, red dots = hold radius."/>
+                                       Text="Pins: ● creature  ▬ vehicle  ■ item or kit. Gray = not spawned, green = spawned, amber = some refused, red = refused, blue = sent, not confirmed. Yellow dashes = trigger radius, red dots = hold radius."/>
                         </Border>
                         <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
                             <map:MapView x:Name="MissionCanvas"/>
@@ -1230,7 +1230,7 @@
                                         <TextBlock Text="{Binding SelectedPhase.CenterText}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,3,0,3"/>
                                         <DockPanel Margin="0,0,0,3">
                                             <TextBlock Text="Radius (m)" VerticalAlignment="Center" Width="80"/>
-                                            <TextBox Text="{Binding SelectedPhase.RadiusM, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Phase radius in metres"
+                                            <TextBox Text="{Binding SelectedPhase.RadiusM, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Phase radius in meters"
                                                      ToolTip="The phase's area, and how far its cleanup reaches"/>
                                         </DockPanel>
                                         <DockPanel Margin="0,0,0,3">
@@ -1268,12 +1268,12 @@
                                     </DockPanel>
                                     <DockPanel Margin="0,0,0,3">
                                         <TextBlock Text="Trigger (m)" VerticalAlignment="Center" Width="80"/>
-                                        <TextBox Text="{Binding EditSpawn.TriggerRadiusM, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Trigger radius in metres"
+                                        <TextBox Text="{Binding EditSpawn.TriggerRadiusM, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Trigger radius in meters"
                                                  ToolTip="Wait until a player comes this close. 0 = spawn as soon as the phase starts."/>
                                     </DockPanel>
                                     <DockPanel Margin="0,0,0,3">
                                         <TextBlock Text="Hold (m)" VerticalAlignment="Center" Width="80"/>
-                                        <TextBox Text="{Binding EditSpawn.HoldRadiusM, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Hold radius in metres"
+                                        <TextBox Text="{Binding EditSpawn.HoldRadiusM, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Hold radius in meters"
                                                  ToolTip="Don't spawn while a player is this close, so nothing appears on top of them. 0 = no check."/>
                                     </DockPanel>
                                     <TextBlock Text="{Binding EditSpawn.RuleText}" Style="{StaticResource Muted}" TextWrapping="Wrap"/>
@@ -1308,7 +1308,7 @@
                                                             <TextBlock Grid.Column="2" Text="Pins" VerticalAlignment="Center" Margin="6,0,3,0"/>
                                                             <TextBox Grid.Column="3" Text="{Binding Copies, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Member pins" ToolTip="How many pins, spaced evenly in a ring"/>
                                                             <TextBlock Grid.Column="4" Text="Ring m" VerticalAlignment="Center" Margin="6,0,3,0"/>
-                                                            <TextBox Grid.Column="5" Text="{Binding OffsetM, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Member ring radius in metres" ToolTip="The ring's radius; 0 = on the spot you click"/>
+                                                            <TextBox Grid.Column="5" Text="{Binding OffsetM, UpdateSourceTrigger=LostFocus}" AutomationProperties.Name="Member ring radius in meters" ToolTip="The ring's radius; 0 = on the spot you click"/>
                                                         </Grid>
                                                     </StackPanel>
                                                 </Border>
@@ -1356,7 +1356,7 @@
                                              AutomationProperties.Name="Extra cleanup commands" ToolTip="Your own # commands to add to this phase's cleanup, one per line"/>
                                     <WrapPanel Margin="0,4,0,0">
                                         <Button Style="{StaticResource DangerButton}" Command="{Binding CleanupPhaseCommand}" Content="Clean up…"
-                                                ToolTip="Teleports you to the phase centre and destroys the item types this phase spawned. It shows the commands first."/>
+                                                ToolTip="Teleports you to the phase center and destroys the item types this phase spawned. It shows the commands first."/>
                                         <Button Command="{Binding ResetRunCommand}" Content="Reset phase…" ToolTip="Forget what this phase spawned, so it can run again"/>
                                     </WrapPanel>
                                 </StackPanel>
@@ -1569,9 +1569,9 @@
                             <DockPanel Style="{StaticResource Field}" Margin="0,0,0,9"><TextBlock DockPanel.Dock="Left" Width="185" Text="Clipboard reply timeout (ms)"/><TextBox Text="{Binding Settings.ClipboardCaptureTimeoutMs}" AutomationProperties.Name="Clipboard reply timeout"/></DockPanel>
                         </StackPanel>
 
-                        <!-- Right column: behaviour, spawning and appearance -->
+                        <!-- Right column: behavior, spawning and appearance -->
                         <StackPanel Grid.Row="0" Grid.Column="2">
-                            <TextBlock Text="Behaviour &amp; appearance" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
+                            <TextBlock Text="Behavior &amp; appearance" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
                             <CheckBox IsChecked="{Binding Settings.RestoreClipboard}" Content="Restore my clipboard text after sending"/>
                             <CheckBox IsChecked="{Binding Settings.ReturnFocusToSacc}" Content="Switch back to SACC after sending"/>
                             <CheckBox IsChecked="{Binding Settings.ConfirmDangerous}" Content="Confirm kick / ban / destroy-all commands"/>
@@ -1583,7 +1583,7 @@
                             <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="sent when Full is ticked; the game caps overflow"/>
                             <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Magazine pattern (regex)"/><TextBox Text="{Binding Settings.MagazinePattern}" FontFamily="Cascadia Mono, Consolas" AutomationProperties.Name="Magazine pattern"/></DockPanel>
                             <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="which codes a kit's 'Fill magazines' fills"/>
-                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="Colour scheme moved to the top bar, next to Dry run / On top."/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="Color scheme moved to the top bar, next to Dry run / On top."/>
 
                             <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,2,0,12"/>
                             <CheckBox IsChecked="{Binding MinimapEnabled}" Content="Position minimap (from SCUM's Ctrl+C)"/>
@@ -1601,11 +1601,11 @@
                             <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Auto-copy every (s)"/><TextBox Text="{Binding MinimapAutoCopySeconds}" AutomationProperties.Name="Auto-copy interval seconds"/></DockPanel>
                             <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="how often to refresh your position automatically"/>
 
-                            <CheckBox IsChecked="{Binding MinimapRangeRings}" Content="Range rings (centred on you)"/>
-                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="concentric distance rings around your position; labelled in metres"/>
-                            <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Ring step (m)"/><TextBox Text="{Binding MinimapRangeStepM}" AutomationProperties.Name="Ring step metres"/></DockPanel>
+                            <CheckBox IsChecked="{Binding MinimapRangeRings}" Content="Range rings (centered on you)"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="concentric distance rings around your position; labeled in meters"/>
+                            <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Ring step (m)"/><TextBox Text="{Binding MinimapRangeStepM}" AutomationProperties.Name="Ring step meters"/></DockPanel>
                             <CheckBox IsChecked="{Binding MinimapRangeByCount}" Content="Set by ring count (instead of outer range)" Margin="0,0,0,4"/>
-                            <DockPanel Style="{StaticResource Field}" Visibility="{Binding MinimapRangeByCount, Converter={StaticResource InverseBoolToVisibility}}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Outer range (m)"/><TextBox Text="{Binding MinimapRangeOuterM}" AutomationProperties.Name="Outer range metres"/></DockPanel>
+                            <DockPanel Style="{StaticResource Field}" Visibility="{Binding MinimapRangeByCount, Converter={StaticResource InverseBoolToVisibility}}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Outer range (m)"/><TextBox Text="{Binding MinimapRangeOuterM}" AutomationProperties.Name="Outer range meters"/></DockPanel>
                             <DockPanel Style="{StaticResource Field}" Visibility="{Binding MinimapRangeByCount, Converter={StaticResource BoolToVisibility}}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Number of rings"/><TextBox Text="{Binding MinimapRangeCount}" AutomationProperties.Name="Number of rings"/></DockPanel>
                             <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Text="{Binding MinimapRangeRingSummary}"/>
                             <TextBlock TextWrapping="Wrap" Margin="155,2,0,0" Foreground="#E8A33A" Text="{Binding MinimapRangeRingWarning}"/>
@@ -1615,7 +1615,7 @@
                             <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Height units"/><ComboBox ItemsSource="{Binding HeightUnits}" SelectedItem="{Binding HeightUnit}" AutomationProperties.Name="Height units"/></DockPanel>
                             <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="minimap AGL and MSL (default Feet)"/>
                             <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Distance units"/><ComboBox ItemsSource="{Binding DistanceUnits}" SelectedItem="{Binding DistanceUnit}" AutomationProperties.Name="Distance units"/></DockPanel>
-                            <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Text="Metric = metres/kilometres (default); Imperial = feet/miles"/>
+                            <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Text="Metric = meters/kilometers (default); Imperial = feet/miles"/>
                         </StackPanel>
 
                         <!-- Full-width: actions and notes -->

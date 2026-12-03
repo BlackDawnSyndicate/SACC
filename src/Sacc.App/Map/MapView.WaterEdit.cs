@@ -96,7 +96,7 @@ public sealed partial class MapView
     /// <summary>A map interaction selected a feature (or cleared the selection); the view model mirrors its list.</summary>
     public event Action<WaterFeature?>? WaterSelectionChanged;
 
-    /// <summary>Drawing finished or was cancelled; the view model resets its draw toggles.</summary>
+    /// <summary>Drawing finished or was canceled; the view model resets its draw toggles.</summary>
     public event Action? DrawModeEnded;
 
     /// <summary>Ctrl+Z / Ctrl+Y (or Ctrl+Shift+Z) while editing: the view model rolls the overlay back or forward a step.</summary>
@@ -144,7 +144,7 @@ public sealed partial class MapView
             return true;
         }
 
-        // The selected feature's own handles win, so you can edit it without a neighbour stealing the grab.
+        // The selected feature's own handles win, so you can edit it without a neighbor stealing the grab.
         if (_selectedWater is { } sel)
         {
             var vi = NearestVertex(sel, pos, VertexHitPx);

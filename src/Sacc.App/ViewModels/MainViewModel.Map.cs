@@ -76,7 +76,7 @@ public sealed partial class MainViewModel
     public ListCollectionView MapCategoriesView { get; private set; } = new(new List<MapCategoryToggle>());
 
     public event Action? MapChanged;
-    /// <summary>Asks the map to centre on a world point at a zoom level.</summary>
+    /// <summary>Asks the map to center on a world point at a zoom level.</summary>
     public event Action<Vec3, double>? MapGoRequested;
 
     public IReadOnlyList<KeyValuePair<GridStyle, string>> MapGridChoices { get; } = new[]
@@ -113,7 +113,7 @@ public sealed partial class MainViewModel
         {
             MapGoRequested?.Invoke(centre, isKeypad ? 4.5 : 3);
             MapPointPicked(centre, null);
-            Status = $"Centred on {text.ToUpperInvariant().Replace(" ", "")}.";
+            Status = $"Centered on {text.ToUpperInvariant().Replace(" ", "")}.";
             return;
         }
 
@@ -124,7 +124,7 @@ public sealed partial class MainViewModel
                 nums.Count == 3 ? double.Parse(nums[2], CultureInfo.InvariantCulture) : Settings.MapTeleportZ);
             MapGoRequested?.Invoke(p, 4.5);
             MapPointPicked(p, null);
-            Status = "Centred on those coordinates.";
+            Status = "Centered on those coordinates.";
             return;
         }
 
@@ -136,7 +136,7 @@ public sealed partial class MainViewModel
         {
             MapGoRequested?.Invoke(loc, 5);
             MapPointPicked(loc, null);
-            Status = $"Centred on {player.Display} (last known position).";
+            Status = $"Centered on {player.Display} (last known position).";
             return;
         }
         Status = player != null
@@ -489,7 +489,7 @@ public sealed partial class MainViewModel
         Status = $"Saved '{b.Name}' to Locations.";
     }
 
-    /// <summary>Open scum-map.com, optionally centred on a world spot ("X,Y,zoom" is their own URL format).</summary>
+    /// <summary>Open scum-map.com, optionally centered on a world spot ("X,Y,zoom" is their own URL format).</summary>
     private void OpenScumMap(string? centre)
     {
         var url = string.IsNullOrEmpty(centre) ? ScumMapClient.SiteUrl : $"https://scum-map.com/en/scum/island/{centre}";

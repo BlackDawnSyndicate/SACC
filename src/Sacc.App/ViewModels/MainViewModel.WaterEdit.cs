@@ -237,7 +237,7 @@ public sealed partial class MainViewModel
         Raise(nameof(SelectedWaterFeature));
     }
 
-    /// <summary>Called by the map when a draw finishes or is cancelled: reflect it in the toggles.</summary>
+    /// <summary>Called by the map when a draw finishes or is canceled: reflect it in the toggles.</summary>
     public void OnWaterDrawEnded()
     {
         if (Set(ref _drawMode, MapView.WaterDrawMode.None))
@@ -262,7 +262,7 @@ public sealed partial class MainViewModel
         Raise(nameof(WaterFeaturesLabel));
     }
 
-    /// <summary>A shape was retyped (salt/fresh/name) in the list: persist it and repaint the map so its colour updates.</summary>
+    /// <summary>A shape was retyped (salt/fresh/name) in the list: persist it and repaint the map so its color updates.</summary>
     private void OnWaterFeatureRetyped()
     {
         CommitWater();

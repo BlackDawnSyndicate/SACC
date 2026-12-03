@@ -3,7 +3,7 @@ using System.Windows.Controls;
 
 namespace Sacc.App;
 
-/// <summary>A small modal prompt with a message and up to a handful of labelled buttons; returns the clicked label.</summary>
+/// <summary>A small modal prompt with a message and up to a handful of labeled buttons; returns the clicked label.</summary>
 public partial class ChoiceDialog : Window
 {
     private string? _choice;

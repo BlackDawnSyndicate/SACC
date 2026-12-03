@@ -153,13 +153,13 @@ public sealed partial class MapView : FrameworkElement
     public Vec3? SelfPosition { get => _self; set { _self = value; InvalidateVisual(); } }
 
     private bool _showRangeRings;
-    /// <summary>Draw concentric range rings centred on <see cref="SelfPosition"/> (minimap only).</summary>
+    /// <summary>Draw concentric range rings centered on <see cref="SelfPosition"/> (minimap only).</summary>
     public bool ShowRangeRings { get => _showRangeRings; set { _showRangeRings = value; InvalidateVisual(); } }
     private IReadOnlyList<double> _rangeRingRadiiCm = Array.Empty<double>();
-    /// <summary>Ring radii in world units (cm), innermost first; labelled in metres. Centre is <see cref="SelfPosition"/>.</summary>
+    /// <summary>Ring radii in world units (cm), innermost first; labeled in meters. Center is <see cref="SelfPosition"/>.</summary>
     public IReadOnlyList<double> RangeRingRadiiCm { get => _rangeRingRadiiCm; set { _rangeRingRadiiCm = value ?? Array.Empty<double>(); InvalidateVisual(); } }
 
-    /// <summary>The marker under the cursor; its toggle-category is labelled on hover when the marker isn't labelled itself.</summary>
+    /// <summary>The marker under the cursor; its toggle-category is labeled on hover when the marker isn't labeled itself.</summary>
     private MapMarker? _hoverMarker;
 
     private double _labelUpright;
@@ -189,7 +189,7 @@ public sealed partial class MapView : FrameworkElement
     private static readonly Brush GridHalo = Frozen(new SolidColorBrush(Color.FromArgb(0xC0, 0, 0, 0)));
     private static readonly Typeface GridFace = new(new FontFamily("Segoe UI"), FontStyles.Normal, FontWeights.SemiBold, FontStretches.Normal);
 
-    // Map-features overlays (threat zones, hunting areas): a translucent fill under a solid outline, coloured by tier/biome.
+    // Map-features overlays (threat zones, hunting areas): a translucent fill under a solid outline, colored by tier/biome.
     private static readonly (Pen Pen, Brush Fill) ThreatHigh = AreaStyle("#E53935");
     private static readonly (Pen Pen, Brush Fill) ThreatMedium = AreaStyle("#FFB300");
     private static readonly (Pen Pen, Brush Fill) ThreatLow = AreaStyle("#7CB342");
@@ -243,7 +243,7 @@ public sealed partial class MapView : FrameworkElement
         InvalidateVisual();
     }
 
-    /// <summary>Centre on a world position (e.g. a player or saved location).</summary>
+    /// <summary>Center on a world position (e.g. a player or saved location).</summary>
     public void CenterOn(double worldX, double worldY, double? zoom = null)
     {
         if (_projection == null) return;
@@ -252,7 +252,7 @@ public sealed partial class MapView : FrameworkElement
         InvalidateVisual();
     }
 
-    /// <summary>Centre on a world position, zoomed so this many world units around it fit the view.</summary>
+    /// <summary>Center on a world position, zoomed so this many world units around it fit the view.</summary>
     public void Frame(double worldX, double worldY, double worldRadius)
     {
         if (_projection == null) return;
@@ -305,7 +305,7 @@ public sealed partial class MapView : FrameworkElement
         var y0 = Math.Max(0, (int)Math.Floor(top / tileUnits)); var y1 = Math.Min(tilesY - 1, (int)Math.Floor(bottom / tileUnits));
 
         // The base-map stack, bottom-first. With no stack set (minimap/mission), fall back to the single tile
-        // template plus the temperature overlay on top, matching the old single-layer behaviour.
+        // template plus the temperature overlay on top, matching the old single-layer behavior.
         var layers = _baseLayers;
         if (layers.Count == 0)
         {
@@ -314,7 +314,7 @@ public sealed partial class MapView : FrameworkElement
             layers = fb;
         }
 
-        // Only the lowest tile layer paints placeholders, so upper transparent layers never flash grey boxes
+        // Only the lowest tile layer paints placeholders, so upper transparent layers never flash gray boxes
         // over tiles that are already drawn underneath.
         var bottomTileIndex = -1;
         for (var i = 0; i < layers.Count; i++) if (!layers[i].Temperature) { bottomTileIndex = i; break; }
@@ -392,7 +392,7 @@ public sealed partial class MapView : FrameworkElement
                         || (v.Id.Length > 0 && v.Id == _selectedVehicle.Id)))
                     dc.DrawRoundedRectangle(null, SelectedRing, new Rect(p.X - 9, p.Y - 7, 18, 14), 3, 3);
                 var name = v.Code.StartsWith("BPC_", StringComparison.OrdinalIgnoreCase) ? v.Code[4..] : v.Code;
-                // While filtering by car ID, the few cars left are labelled with their ID at any zoom.
+                // While filtering by car ID, the few cars left are labeled with their ID at any zoom.
                 if (_labelVehicleIds)
                 {
                     var owner = v.OwnerSteamId.Length == 0 ? null
@@ -439,7 +439,7 @@ public sealed partial class MapView : FrameworkElement
         Label(dc, text, p, r);
     }
 
-    /// <summary>Concentric range rings centred on the player, each labelled with its distance in metres. Under the self marker.</summary>
+    /// <summary>Concentric range rings centered on the player, each labeled with its distance in meters. Under the self marker.</summary>
     private void DrawRangeRings(DrawingContext dc)
     {
         if (_projection == null || _self is not { } loc || _rangeRingRadiiCm.Count == 0) return;
@@ -450,7 +450,7 @@ public sealed partial class MapView : FrameworkElement
             if (r < 2) continue;                              // too small to read at this zoom
             if (c.X + r < 0 || c.X - r > ActualWidth || c.Y + r < 0 || c.Y - r > ActualHeight) continue; // fully off-screen
             dc.DrawEllipse(null, RangeRingPen, c, r, r);
-            // Label the distance (metres) at the top of the ring once it's big enough not to pile up at the centre.
+            // Label the distance (meters) at the top of the ring once it's big enough not to pile up at the center.
             if (r >= 22) Label(dc, $"{cm / 100:0.#} m", new Point(c.X, c.Y - r), 2);
         }
     }
@@ -465,7 +465,7 @@ public sealed partial class MapView : FrameworkElement
         dc.DrawEllipse(SelfFill, SelfOutline, p, 5, 5);
     }
 
-    // Saturated enough to read on the map's greens and greys; a player keeps their colour.
+    // Saturated enough to read on the map's greens and grays; a player keeps their color.
     private static readonly Pen[] TrackPens = new[] { "#FF4D4D", "#FFB300", "#00E5FF", "#FF40FF", "#7CFF4D", "#FFFFFF", "#4D7CFF", "#FF8A65" }
         .Select(c => { var pen = new Pen(new SolidColorBrush((Color)ColorConverter.ConvertFromString(c)), 2.5) { LineJoin = PenLineJoin.Round }; pen.Freeze(); return pen; }).ToArray();
 
@@ -598,7 +598,7 @@ public sealed partial class MapView : FrameworkElement
                     MissionSpawnState.Sent => PinSent,
                     _ => PinPending,
                 };
-                // Shape says what it is (vehicle, item or kit, creature), colour says what happened to it.
+                // Shape says what it is (vehicle, item or kit, creature), color says what happened to it.
                 var selected = s == _selSpawn;
                 var pen = selected ? SelectedPin : MarkerOutline;
                 if (s.Kind == "vehicle") dc.DrawRoundedRectangle(fill, pen, new Rect(p.X - 8, p.Y - 5, 16, 10), 2, 2);
@@ -737,7 +737,7 @@ public sealed partial class MapView : FrameworkElement
         dc.Pop();
     }
 
-    /// <summary>Draw one tile layer over the visible area. Only the lowest layer paints grey placeholders for
+    /// <summary>Draw one tile layer over the visible area. Only the lowest layer paints gray placeholders for
     /// tiles still loading; higher layers just leave gaps (showing the layers beneath) until their tiles arrive.</summary>
     private void DrawTileLayer(DrawingContext dc, string template, int nz, double tileUnits, double scale,
                                int x0, int x1, int y0, int y1, bool drawPlaceholders)

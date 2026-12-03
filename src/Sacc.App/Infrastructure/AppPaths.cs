@@ -88,6 +88,10 @@ public static class FileLog
 {
     private static readonly object Lock = new();
 
+    /// <summary>Roll the log once it passes this size (S-003: append-stores stay bounded). We keep the current
+    /// file plus one previous one (sacc.log.old), so on-disk log growth is capped at roughly twice this.</summary>
+    private const long MaxBytes = 5 * 1024 * 1024;
+
     public static void Write(string level, string message)
     {
         try
@@ -95,9 +99,25 @@ public static class FileLog
             lock (Lock)
             {
                 Directory.CreateDirectory(AppPaths.Root);
+                RollIfTooBig();
                 File.AppendAllText(AppPaths.Log, $"{DateTime.Now:yyyy-MM-dd HH:mm:ss.fff}|{level}|{message}{Environment.NewLine}");
             }
         }
         catch (IOException) { /* logging must never take the app down */ }
+    }
+
+    // Once sacc.log passes MaxBytes, move it to sacc.log.old (replacing any previous .old) and start a fresh
+    // sacc.log. That keeps at most two log files, so the log can't grow without bound.
+    private static void RollIfTooBig()
+    {
+        try
+        {
+            var info = new FileInfo(AppPaths.Log);
+            if (!info.Exists || info.Length < MaxBytes) return;
+            var old = AppPaths.Log + ".old";
+            File.Delete(old);              // no-op when it isn't there
+            File.Move(AppPaths.Log, old);
+        }
+        catch (IOException) { /* a locked file just means we skip the roll this time */ }
     }
 }

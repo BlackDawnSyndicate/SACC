@@ -111,7 +111,7 @@ public static partial class MissionEngine
 
     /// <summary>
     /// A phase's cleanup. #DestroyAllItemsWithinRadius works around the admin and takes one item type, so the plan
-    /// teleports you to the phase centre, then destroys each item type this phase spawned, then runs your own lines.
+    /// teleports you to the phase center, then destroys each item type this phase spawned, then runs your own lines.
     /// Creatures and vehicles have no such command yet; they're listed as not covered.
     /// </summary>
     public static CleanupPlan Cleanup(MissionPhase phase, CommandDef? teleport, CommandDef? destroy)
@@ -125,7 +125,7 @@ public static partial class MissionEngine
 
         if (codes.Count > 0)
         {
-            if (phase.Center is not { } c) return new CleanupPlan(lines, notCovered, "This phase has no centre to clean up around.");
+            if (phase.Center is not { } c) return new CleanupPlan(lines, notCovered, "This phase has no center to clean up around.");
             if (teleport == null || destroy == null) return new CleanupPlan(lines, notCovered, "The command catalog is missing 'teleport' or 'destroy-items-radius'.");
             lines.Add(TemplateRenderer.Render(teleport, new Dictionary<string, string?>
             {
@@ -180,7 +180,7 @@ public static partial class MissionEngine
             if (i > 0) text.Append('\n');
             text.Append(CultureInfo.InvariantCulture, $"// ==== {mission.Name}: phase {i + 1} of {mission.Phases.Count}: {phase.Name} ====\n");
             if (phase.Center is { } c)
-                text.Append(CultureInfo.InvariantCulture, $"// Centre {WhalleyBotExport.Coords(c)}, radius {phase.RadiusM:0} m\n");
+                text.Append(CultureInfo.InvariantCulture, $"// Center {WhalleyBotExport.Coords(c)}, radius {phase.RadiusM:0} m\n");
             if (phase.Announce.Length > 0 && announce != null)
                 text.Append(TemplateRenderer.Render(announce, new Dictionary<string, string?> { ["message"] = phase.Announce }).Text).Append('\n');
 
@@ -215,7 +215,7 @@ public static partial class MissionEngine
                     }).Text).Append('\n');
                     foreach (var code in items)
                         text.Append(TemplateRenderer.Render(destroy, new Dictionary<string, string?> { ["item"] = code, ["radius"] = radius }).Text).Append('\n');
-                    Note("Cleanup teleports whoever runs it to the phase centre, because #DestroyAllItemsWithinRadius works around them. It destroys every item of those types in the radius, players' included.");
+                    Note("Cleanup teleports whoever runs it to the phase center, because #DestroyAllItemsWithinRadius works around them. It destroys every item of those types in the radius, players' included.");
                 }
                 foreach (var e in extras) text.Append(e).Append('\n');
             }

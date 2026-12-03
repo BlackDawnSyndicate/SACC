@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.46
+
+Added subtle depth and motion: menus, tooltips, and dropdowns now cast a soft shadow so they read as floating above the window, and buttons give a small press-in cue when clicked. Buttons and toggles now show an accent outline when focused by keyboard, so Tab and arrow navigation is easy to follow. All of it respects the Windows "Show animations" setting — turn animations off and the motion collapses to instant.
+
 ## 0.8.45
 
 Added a command palette: press Ctrl+K (or the Search button in the header) to jump straight to any view, catalog command, or saved location. Type to filter, arrow keys to move, Enter to open, Esc to close; your recent picks come back first. Commands open in the Console ready for you to review — nothing is sent automatically.

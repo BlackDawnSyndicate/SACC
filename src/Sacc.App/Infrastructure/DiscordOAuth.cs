@@ -121,7 +121,7 @@ public static class DiscordOAuth
         try { ctx = await listener.GetContextAsync(); }
         catch (Exception) when (timeout.IsCancellationRequested)
         {
-            throw new OperationCanceledException("Discord sign-in timed out or was cancelled.");
+            throw new OperationCanceledException("Discord sign-in timed out or was canceled.");
         }
 
         var query = ctx.Request.QueryString;

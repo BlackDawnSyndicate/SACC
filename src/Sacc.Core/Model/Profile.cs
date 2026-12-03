@@ -32,7 +32,7 @@ public enum HeightUnit
 [JsonConverter(typeof(JsonStringEnumConverter))]
 public enum DistanceUnit
 {
-    /// <summary>Metres and kilometres (default).</summary>
+    /// <summary>Meters and kilometers (default).</summary>
     Metric,
     /// <summary>Feet and miles.</summary>
     Imperial,
@@ -141,7 +141,7 @@ public sealed class Settings
     /// <summary>Map tab: the base-map layer stack (tile types + temperature), top-to-bottom, with per-layer
     /// visibility and opacity. Reconciled with the map's offered types on load; empty until first used.</summary>
     public List<MapLayerState> MapLayers { get; set; } = new();
-    /// <summary>The app's colour scheme (see ThemeManager): changes the header and accent colours. "Default" keeps the original look.</summary>
+    /// <summary>The app's color scheme (see ThemeManager): changes the header and accent colors. "Default" keeps the original look.</summary>
     public string Theme { get; set; } = "Default";
     /// <summary>Player edition (PNUT-SACC): hide every admin tool and run as a navigation-only app. Toggled from the header.</summary>
     public bool PlayerMode { get; set; }
@@ -174,7 +174,7 @@ public sealed class Settings
 
     /// <summary>Units for height readouts (the minimap's AGL and MSL). Default Feet.</summary>
     public HeightUnit HeightUnit { get; set; } = HeightUnit.Feet;
-    /// <summary>Units for distance readouts. Default Metric (metres / kilometres).</summary>
+    /// <summary>Units for distance readouts. Default Metric (meters / kilometers).</summary>
     public DistanceUnit DistanceUnit { get; set; } = DistanceUnit.Metric;
 
     /// <summary>Show a position minimap overlay driven by the coordinates SCUM copies to the clipboard on Ctrl+C.</summary>
@@ -194,13 +194,13 @@ public sealed class Settings
     public double MinimapLeft { get; set; } = -1;
     public double MinimapTop { get; set; } = -1;
     public double MinimapSize { get; set; } = 280;
-    /// <summary>Draw concentric range rings centred on your position on the minimap.</summary>
+    /// <summary>Draw concentric range rings centered on your position on the minimap.</summary>
     public bool MinimapRangeRings { get; set; }
-    /// <summary>Distance between range rings, in metres.</summary>
+    /// <summary>Distance between range rings, in meters.</summary>
     public double MinimapRangeStepM { get; set; } = 100;
     /// <summary>How the outer extent is set: false = by outer range (<see cref="MinimapRangeOuterM"/>), true = by a fixed ring count (<see cref="MinimapRangeCount"/>).</summary>
     public bool MinimapRangeByCount { get; set; }
-    /// <summary>Outer range the rings reach, in metres (used when <see cref="MinimapRangeByCount"/> is false).</summary>
+    /// <summary>Outer range the rings reach, in meters (used when <see cref="MinimapRangeByCount"/> is false).</summary>
     public double MinimapRangeOuterM { get; set; } = 500;
     /// <summary>Number of rings (used when <see cref="MinimapRangeByCount"/> is true).</summary>
     public int MinimapRangeCount { get; set; } = 5;

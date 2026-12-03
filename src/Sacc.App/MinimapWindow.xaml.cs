@@ -59,7 +59,7 @@ public partial class MinimapWindow : Window
         HasMap = true;
     }
 
-    /// <summary>Move the marker to a world position, recentre on it, and (optionally) rotate to the direction of travel.</summary>
+    /// <summary>Move the marker to a world position, recenter on it, and (optionally) rotate to the direction of travel.</summary>
     public void MoveTo(Vec3 world, double zoom, bool rotate)
     {
         MiniMap.SelfPosition = world;
@@ -124,7 +124,7 @@ public partial class MinimapWindow : Window
         BeginAnimation(OpacityProperty, anim);
     }
 
-    // Keep the map a centred square the size of the viewport diagonal, so it covers the whole area at any
+    // Keep the map a centered square the size of the viewport diagonal, so it covers the whole area at any
     // aspect ratio and any rotation (the overhang is clipped by MapHost).
     private void MapHost_SizeChanged(object sender, SizeChangedEventArgs e)
     {

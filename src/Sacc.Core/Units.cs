@@ -4,7 +4,7 @@ using Sacc.Core.Model;
 namespace Sacc.Core;
 
 /// <summary>
-/// Formats heights and distances in the player's chosen units. Inputs are metres; output is a short display
+/// Formats heights and distances in the player's chosen units. Inputs are meters; output is a short display
 /// string with its unit. Heights default to feet (aviation-style AGL/MSL); distances default to metric.
 /// </summary>
 public static class Units
@@ -20,7 +20,7 @@ public static class Units
         : $"{metres.ToString("#,##0", CultureInfo.InvariantCulture)} m";
 
     /// <summary>
-    /// A distance: metres then kilometres (metric), or feet then miles (imperial). It switches to the larger unit
+    /// A distance: meters then kilometers (metric), or feet then miles (imperial). It switches to the larger unit
     /// at 1 km / 1 mile.
     /// </summary>
     public static string FormatDistance(double metres, DistanceUnit unit)

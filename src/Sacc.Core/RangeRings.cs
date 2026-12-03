@@ -3,7 +3,7 @@ namespace Sacc.Core;
 /// <summary>
 /// Works out the radii for the minimap's range rings. A ring plan is a <b>step</b> (the gap between rings) plus one
 /// of two ways to say how far they go: an <b>outer range</b> (rings every step out to that range) or a fixed
-/// <b>ring count</b>. Distances are in metres. We never plot more than <see cref="MaxRings"/> rings — past that the
+/// <b>ring count</b>. Distances are in meters. We never plot more than <see cref="MaxRings"/> rings — past that the
 /// caller is expected to warn the player (the count would bury the map).
 /// </summary>
 public static class RangeRings
@@ -21,7 +21,7 @@ public static class RangeRings
     }
 
     /// <summary>
-    /// The ring radii in metres (step, 2·step, … innermost first), for a given step and ring count. Empty when the
+    /// The ring radii in meters (step, 2·step, … innermost first), for a given step and ring count. Empty when the
     /// step is not positive or the count is not positive; never longer than <see cref="MaxRings"/> (a larger count is
     /// clamped, so a caller that forgot to check still gets a safe list).
     /// </summary>

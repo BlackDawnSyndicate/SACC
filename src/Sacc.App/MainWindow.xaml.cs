@@ -449,7 +449,7 @@ public partial class MainWindow : Window
 
     private void ViewOnScumMap_Click(object sender, RoutedEventArgs e)
     {
-        // scum-map.com's own URL format: /en/scum/island/X,Y,zoom (centre of view, world coordinates).
+        // scum-map.com's own URL format: /en/scum/island/X,Y,zoom (center of view, world coordinates).
         var (x, y) = _vm.MapPoint is { } p ? (p.X, p.Y) : MapCanvas.CenterWorld;
         var zoom = Math.Clamp((int)Math.Round(MapCanvas.Zoom), 0, 8);
         _vm.OpenScumMapCommand.Execute(FormattableString.Invariant($"{x:0.####},{y:0.####},{Math.Max(zoom, 4)}"));
@@ -524,7 +524,7 @@ public partial class MainWindow : Window
 
     // Items list: a single click only selects the row (it no longer fills the code box, which would filter the
     // list down to that one code); double-click or Enter adds the item to the "To spawn" basket with the current
-    // amount and stack settings. Vehicles keep the pick-into-box behaviour.
+    // amount and stack settings. Vehicles keep the pick-into-box behavior.
     private void VehicleMatches_Click(object sender, MouseButtonEventArgs e) => PickFrom(VehicleMatchesList, c => _vm.VehicleCode = c, VehicleCodeBox, focus: false);
 
     private void ItemMatches_DoubleClick(object sender, MouseButtonEventArgs e)

@@ -2,7 +2,7 @@ using Sacc.App.Infrastructure;
 
 namespace Sacc.App.ViewModels;
 
-/// <summary>The colour-scheme picker (Settings tab); applies a theme to the live brushes.</summary>
+/// <summary>The color-scheme picker (Settings tab); applies a theme to the live brushes.</summary>
 public sealed partial class MainViewModel
 {
     public IReadOnlyList<string> ThemeNames { get; } = ThemeManager.Names.ToList();
