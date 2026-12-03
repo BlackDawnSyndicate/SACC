@@ -64,6 +64,34 @@ public class FlightAlarmsTests
     }
 
     [Fact]
+    public void LowButClimbing_DoesNotFireTerrain()
+    {
+        // Below the terrain floor but climbing at 5 m/s — the terrain "pull up" is inhibited.
+        var a = FlightAlarms.Evaluate(aglM: 20, airspeedKmh: 200, verticalSpeedMs: 5, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        Assert.False(a.Terrain);
+    }
+
+    [Fact]
+    public void LowAndClimbingButSlow_StillFiresStall_NotTerrain()
+    {
+        // Stall is independent of climb state, so it still sounds; terrain stays inhibited while climbing.
+        var a = FlightAlarms.Evaluate(aglM: 20, airspeedKmh: 50, verticalSpeedMs: 5, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        Assert.False(a.Terrain);
+        Assert.True(a.Stall);
+    }
+
+    [Fact]
+    public void LowAndLevel_StillFiresTerrain()
+    {
+        // A gentle climb under the inhibit threshold (here level) does not inhibit terrain.
+        var a = FlightAlarms.Evaluate(aglM: 20, airspeedKmh: 200, verticalSpeedMs: 0.2, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        Assert.True(a.Terrain);
+    }
+
+    [Fact]
     public void FastDescent_WhileAirborne_FiresSinkRate()
     {
         // Descending at 10 m/s (~1,969 ft/min), well past the ~1,000 ft/min threshold, with AGL safe and airspeed fine.

@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.53
+
+Changed Flight mode's terrain warning so it stays quiet while you're climbing: the "terrain / pull up" callout no longer sounds when you're gaining height, only when level or descending toward the ground. Sink-rate and stall warnings are unaffected.
+
 ## 0.8.52
 
 Added a sink-rate warning to Flight mode: a "sink rate / pull up" callout when you're descending faster than a set rate while airborne (default 1,000 ft/min, configurable; 0 turns it off). The flight HUD now also shows a vertical-speed readout (feet per minute, + climbing / − descending).
