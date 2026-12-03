@@ -180,12 +180,16 @@ public partial class MainWindow : Window
         var ground = _vm.MapTerrainGrid?.At(loc.X, loc.Y);
         var aglM = Sacc.Core.Altitude.AglMetres(loc.Z, ground);
         var mslM = Sacc.Core.Altitude.MslMetres(loc.Z);
-        _minimap.SetFlight(dyn, aglM, mslM, _vm.Settings.HeightUnit);
+        _minimap.SetFlight(dyn, aglM, mslM);
 
         _airborne = ComputeAirborne(aglM, dyn);
-        // Unknown airspeed (no valid fix pair yet) must never trip the stall warning, so pass +inf.
+        // Unknown airspeed (no valid fix pair yet) must never trip the stall warning, so pass +inf; likewise an
+        // unknown vertical speed must never trip the sink-rate warning, so pass 0 (level) until a valid fix pair.
         var airspeed = dyn.Valid ? dyn.AirspeedKmh : double.PositiveInfinity;
-        var alarms = FlightAlarms.Evaluate(aglM, airspeed, _airborne, _vm.FlightTerrainWarnAglM, _vm.FlightStallSpeedKmh);
+        var vSpeed = dyn.Valid ? dyn.VerticalSpeedMs : 0.0;
+        var sinkWarnMs = Sacc.Core.Units.FpmToMs(_vm.FlightSinkRateWarnFpm);
+        var alarms = FlightAlarms.Evaluate(aglM, airspeed, vSpeed, _airborne,
+                                           _vm.FlightTerrainWarnAglM, _vm.FlightStallSpeedKmh, sinkWarnMs);
         _flightAudio.Apply(alarms, _vm.FlightAudioEnabled);
     }
 
@@ -216,7 +220,7 @@ public partial class MainWindow : Window
         {
             var ground = _vm.MapTerrainGrid?.At(p.X, p.Y);
             _minimap.SetFlight(FlightDynamics.Invalid,
-                Sacc.Core.Altitude.AglMetres(p.Z, ground), Sacc.Core.Altitude.MslMetres(p.Z), _vm.Settings.HeightUnit);
+                Sacc.Core.Altitude.AglMetres(p.Z, ground), Sacc.Core.Altitude.MslMetres(p.Z));
         }
     }
 

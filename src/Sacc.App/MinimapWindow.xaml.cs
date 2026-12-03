@@ -100,18 +100,21 @@ public partial class MinimapWindow : Window
     }
 
     /// <summary>
-    /// Update the flight instruments. Altitudes always show; speeds and the attitude pitch show only when the fix
-    /// pair is <see cref="FlightDynamics.Valid"/> (regular fixes), else "—". Heading reuses the compass heading so
-    /// the two always agree. The attitude card pitches 2 px per degree, clamped to ±40°; wings stay level.
+    /// Update the flight instruments. Altitudes and vertical speed read in aviation units (feet, feet/minute)
+    /// regardless of the app's height-unit setting. Altitudes always show; airspeed, ground speed, vertical speed and
+    /// the attitude pitch show only when the fix pair is <see cref="FlightDynamics.Valid"/> (regular fixes), else "—".
+    /// Heading reuses the compass heading so the two always agree. The attitude card pitches 2 px per degree, clamped
+    /// to ±40°; wings stay level.
     /// </summary>
-    public void SetFlight(FlightDynamics d, double? aglMetres, double mslMetres, HeightUnit unit)
+    public void SetFlight(FlightDynamics d, double? aglMetres, double mslMetres)
     {
-        FltMslValue.Text = Units.FormatHeight(mslMetres, unit);
-        FltAglValue.Text = aglMetres is { } agl ? Units.FormatHeight(agl, unit) : "—";
+        FltMslValue.Text = Units.FormatHeight(mslMetres, HeightUnit.Feet);
+        FltAglValue.Text = aglMetres is { } agl ? Units.FormatHeight(agl, HeightUnit.Feet) : "—";
         if (d.Valid)
         {
             FltAirValue.Text = ((int)Math.Round(d.AirspeedKmh)).ToString();
             FltGsValue.Text = ((int)Math.Round(d.GroundSpeedKmh)).ToString();
+            FltVsValue.Text = Units.FormatFpm(d.VerticalSpeedMs);
             var pitch = Math.Max(-40.0, Math.Min(40.0, d.FlightPathAngleDeg));
             AttPitch.Y = pitch * 2.0;
         }
@@ -119,6 +122,7 @@ public partial class MinimapWindow : Window
         {
             FltAirValue.Text = "—";
             FltGsValue.Text = "—";
+            FltVsValue.Text = "—";
             AttPitch.Y = 0;
         }
         var hdg = ((int)Math.Round(_heading) % 360 + 360) % 360;

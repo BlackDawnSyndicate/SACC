@@ -208,10 +208,14 @@ public sealed class Settings
     /// <summary>Turn the minimap into a flight HUD: altitude dials, airspeed/ground speed (km/h), a flight-path
     /// attitude indicator, and GPWS/stall audio warnings. Works best with Auto Ctrl+C on (needs regular fixes).</summary>
     public bool FlightMode { get; set; }
-    /// <summary>Terrain warning height (AGL, meters): "woop woop / terrain / pull up" sounds below this while airborne.</summary>
-    public double FlightTerrainWarnAglM { get; set; } = 60;
+    /// <summary>Terrain warning height (AGL, meters): "woop woop / terrain / pull up" sounds below this while airborne.
+    /// Stored in metres (the profile key never changes units); the UI shows and accepts it in feet. Default 200 ft.</summary>
+    public double FlightTerrainWarnAglM { get; set; } = 60.96;   // 200 ft
     /// <summary>Stall warning speed (km/h): the stall callout sounds below this airspeed while airborne.</summary>
-    public double FlightStallSpeedKmh { get; set; } = 65;
+    public double FlightStallSpeedKmh { get; set; } = 90;
+    /// <summary>Sink-rate warning (feet/minute): a "sink rate / pull up" callout sounds when descending faster than this
+    /// while airborne. 0 disables it.</summary>
+    public double FlightSinkRateWarnFpm { get; set; } = 1000;
     /// <summary>Play the flight warning sounds. Off = instruments only, no audio.</summary>
     public bool FlightAudioEnabled { get; set; } = true;
 }

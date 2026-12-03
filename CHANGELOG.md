@@ -4,6 +4,14 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.52
+
+Added a sink-rate warning to Flight mode: a "sink rate / pull up" callout when you're descending faster than a set rate while airborne (default 1,000 ft/min, configurable; 0 turns it off). The flight HUD now also shows a vertical-speed readout (feet per minute, + climbing / − descending).
+Changed Flight mode's altitudes to read in feet: the MSL/AGL dials and the terrain warning are now in feet (aviation units), independent of the app's height-unit setting. Speeds stay in km/h.
+Changed warnings so that when more than one fires at once — terrain, sink rate and stall — they are all announced in turn instead of one masking the others.
+Changed the default thresholds: stall warning now 90 km/h (more time to react) and terrain warning 200 ft.
+Changed the built-in callout voice to a slower British female voice, and added a "sink rate" callout. You can still drop your own warble.wav / terrain.wav / pullup.wav / sinkrate.wav / stall.wav into the "flight" folder to use your own.
+
 ## 0.8.51
 
 SACC now quietly keeps a history of everything it observes — players, vehicles and flags from your #List reads, and shared locations including your own — in an observations file alongside its other data. Nothing changes on screen yet; this is the groundwork for upcoming map history, heat maps and pattern-of-life, and it starts building that history from the moment you run this build.

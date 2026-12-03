@@ -40,4 +40,16 @@ public static class Units
     /// <summary>A flight speed in km/h, e.g. "128 km/h" (whole units). Used by the minimap flight instruments.</summary>
     public static string FormatSpeedKmh(double kmh) =>
         $"{kmh.ToString("#,##0", CultureInfo.InvariantCulture)} km/h";
+
+    private const double FpmPerMs = 196.8503937;   // feet per minute per metre/second
+
+    /// <summary>A climb/descent rate in feet per minute, signed (aviation VSI convention), e.g. "+1,200", "-800", "0".</summary>
+    public static string FormatFpm(double metresPerSecond) =>
+        (metresPerSecond * FpmPerMs).ToString("+#,##0;-#,##0;0", CultureInfo.InvariantCulture);
+
+    /// <summary>Convert a feet/minute rate to metres/second (sign preserved).</summary>
+    public static double FpmToMs(double fpm) => fpm / FpmPerMs;
+
+    /// <summary>Convert feet to metres.</summary>
+    public static double FeetToMetres(double feet) => feet / FeetPerMetre;
 }

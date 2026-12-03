@@ -241,13 +241,27 @@ public sealed partial class MainViewModel : ObservableObject
     public double FlightTerrainWarnAglM
     {
         get => Settings.FlightTerrainWarnAglM;
-        set { Settings.FlightTerrainWarnAglM = Math.Max(0, value); Raise(); Save(); }
+        set { Settings.FlightTerrainWarnAglM = Math.Max(0, value); Raise(); Raise(nameof(FlightTerrainWarnAglFt)); Save(); }
+    }
+
+    /// <summary>The terrain-warning height in feet (aviation units), for the settings UI. Stored internally in metres
+    /// so the profile key never changes units; whole-foot display avoids a long converted decimal in the text box.</summary>
+    public double FlightTerrainWarnAglFt
+    {
+        get => Math.Round(Sacc.Core.Units.ToFeet(Settings.FlightTerrainWarnAglM));
+        set { Settings.FlightTerrainWarnAglM = Math.Max(0, Sacc.Core.Units.FeetToMetres(value)); Raise(); Raise(nameof(FlightTerrainWarnAglM)); Save(); }
     }
 
     public double FlightStallSpeedKmh
     {
         get => Settings.FlightStallSpeedKmh;
         set { Settings.FlightStallSpeedKmh = Math.Max(0, value); Raise(); Save(); }
+    }
+
+    public double FlightSinkRateWarnFpm
+    {
+        get => Settings.FlightSinkRateWarnFpm;
+        set { Settings.FlightSinkRateWarnFpm = Math.Max(0, value); Raise(); Save(); }
     }
 
     public bool FlightAudioEnabled

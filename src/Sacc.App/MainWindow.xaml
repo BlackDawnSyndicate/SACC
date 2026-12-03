@@ -1604,14 +1604,16 @@
 
                                 <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,2,0,10"/>
                                 <CheckBox IsChecked="{Binding FlightMode}" Content="Flight mode (flight instruments + warnings)"
-                                          ToolTip="Turn the minimap into a flight HUD: MSL/AGL dials, airspeed and ground speed (km/h), a flight-path attitude indicator, and GPWS/stall audio warnings. Best with Auto Ctrl+C on."/>
+                                          ToolTip="Turn the minimap into a flight HUD: MSL/AGL dials and vertical speed (feet / ft-per-min), airspeed and ground speed (km/h), a flight-path attitude indicator, and GPWS/sink-rate/stall audio warnings. Best with Auto Ctrl+C on."/>
                                 <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="needs regular fixes — turn Auto Ctrl+C on for live speeds and attitude"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Terrain warn AGL (m)"/><TextBox Text="{Binding FlightTerrainWarnAglM}" AutomationProperties.Name="Terrain warning AGL meters"/></DockPanel>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Terrain warn AGL (ft)"/><TextBox Text="{Binding FlightTerrainWarnAglFt}" AutomationProperties.Name="Terrain warning AGL feet"/></DockPanel>
                                 <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="'woop woop / terrain / pull up' sounds below this height while airborne"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Sink-rate warn (ft/min)"/><TextBox Text="{Binding FlightSinkRateWarnFpm}" AutomationProperties.Name="Sink rate warning feet per minute"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="'sink rate / pull up' sounds when descending faster than this while airborne (0 = off)"/>
                                 <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Stall speed (km/h)"/><TextBox Text="{Binding FlightStallSpeedKmh}" AutomationProperties.Name="Stall warning speed km/h"/></DockPanel>
                                 <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="stall callout sounds below this airspeed while airborne"/>
                                 <CheckBox IsChecked="{Binding FlightAudioEnabled}" Content="Play flight warning sounds"
-                                          ToolTip="Off = instruments only, no audio. Drop your own warble.wav / terrain.wav / pullup.wav / stall.wav into SACC's 'flight' folder to replace the built-in callouts."/>
+                                          ToolTip="Off = instruments only, no audio. When several warnings fire at once they are announced in turn. Drop your own warble.wav / terrain.wav / pullup.wav / sinkrate.wav / stall.wav into SACC's 'flight' folder to replace the built-in callouts."/>
                             </StackPanel></Border>
 
                             <!-- Range rings -->

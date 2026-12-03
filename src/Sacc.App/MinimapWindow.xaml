@@ -117,6 +117,13 @@
                                 <TextBlock x:Name="FltGsValue" Style="{StaticResource InstrValue}" Text="—"/>
                             </StackPanel>
                         </Border>
+                        <Border Style="{StaticResource InstrBox}"
+                                ToolTip="Vertical speed — climb (+) or descent (−) rate in feet per minute, from successive fixes. Needs regular fixes.">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource InstrLabel}" Text="VS ft/m"/>
+                                <TextBlock x:Name="FltVsValue" Style="{StaticResource InstrValue}" Text="—"/>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                     <!-- attitude indicator (bottom center): flight-path pitch + heading; wings stay level (bank not sensed) -->
                     <Border Width="96" Height="96" CornerRadius="48" ClipToBounds="True" HorizontalAlignment="Center"
