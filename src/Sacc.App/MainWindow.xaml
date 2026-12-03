@@ -7,6 +7,7 @@
         Topmost="{Binding AlwaysOnTop}" Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}">
     <Window.InputBindings>
         <KeyBinding Key="Escape" Command="{Binding StopCommand}"/>
+        <KeyBinding Modifiers="Control" Key="K" Command="{Binding OpenPaletteCommand}"/>
     </Window.InputBindings>
     <Window.Resources>
         <DataTemplate x:Key="TextField">
@@ -34,11 +35,17 @@
                                      Choice="{StaticResource ChoiceField}" Player="{StaticResource PlayerField}"/>
     </Window.Resources>
 
+    <Grid>
     <DockPanel>
         <!-- Header -->
         <Border DockPanel.Dock="Top" Background="{DynamicResource HeaderBrush}" Padding="14,10">
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Command="{Binding OpenPaletteCommand}" Margin="0,0,14,0" Padding="8,2" MinWidth="0" VerticalAlignment="Center"
+                            Background="#22FFFFFF" BorderBrush="#55FFFFFF" Foreground="#DDE3E6"
+                            ToolTip="Command palette — jump to a view, command or saved location (Ctrl+K)">
+                        <TextBlock><Run Text="&#x2315;  Search"/><Run Text="   Ctrl+K" Foreground="#9FB3BD"/></TextBlock>
+                    </Button>
                     <Ellipse Width="10" Height="10" Margin="0,0,6,0">
                         <Ellipse.Style>
                             <Style TargetType="Ellipse">
@@ -1697,4 +1704,47 @@
             </TabItem>
         </TabControl>
     </DockPanel>
+
+    <!-- Command palette (Ctrl+K): a dim backdrop + a centered card. It lives in the window's visual tree
+         (not a Popup), so it inherits the view-model DataContext. -->
+    <Grid Panel.ZIndex="100" Visibility="{Binding PaletteOpen, Converter={StaticResource BoolToVisibility}}">
+        <Rectangle Fill="#80000000">
+            <Rectangle.InputBindings>
+                <MouseBinding MouseAction="LeftClick" Command="{Binding ClosePaletteCommand}"/>
+            </Rectangle.InputBindings>
+        </Rectangle>
+        <Border Width="560" MaxHeight="440" VerticalAlignment="Top" HorizontalAlignment="Center" Margin="0,120,0,0"
+                Background="{DynamicResource OverlayBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                CornerRadius="{StaticResource RadiusLg}" SnapsToDevicePixels="True">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="3" Opacity="0.35" Color="#000000"/>
+            </Border.Effect>
+            <DockPanel Margin="10">
+                <TextBox x:Name="PaletteBox" DockPanel.Dock="Top" Margin="0,0,0,8" Padding="8,6"
+                         FontSize="{StaticResource FontSizeLarge}"
+                         Text="{Binding PaletteQuery, UpdateSourceTrigger=PropertyChanged}"
+                         PreviewKeyDown="PaletteBox_PreviewKeyDown"
+                         ToolTip="Type to find a view, command or saved location. Up/Down to move, Enter to open, Esc to close."/>
+                <ListBox x:Name="PaletteList" MaxHeight="360" ItemsSource="{Binding PaletteResults}"
+                         SelectedIndex="{Binding PaletteSelectedIndex}" MouseDoubleClick="PaletteList_MouseDoubleClick">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <DockPanel>
+                                <Border DockPanel.Dock="Right" VerticalAlignment="Center" Margin="8,0,0,0" Padding="6,1"
+                                        Background="{DynamicResource CardBrush}" CornerRadius="{StaticResource RadiusSm}">
+                                    <TextBlock Text="{Binding Kind}" FontSize="{StaticResource FontSizeSmall}" Foreground="{DynamicResource MutedBrush}"/>
+                                </Border>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding Title}"/>
+                                    <TextBlock Text="{Binding Subtitle}" FontSize="{StaticResource FontSizeSmall}" Foreground="{DynamicResource MutedBrush}"
+                                               Visibility="{Binding Subtitle, Converter={StaticResource NotEmptyToVisibility}}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+    </Grid>
+    </Grid>
 </Window>

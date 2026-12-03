@@ -30,6 +30,7 @@ public partial class MainWindow : Window
         ThemeManager.Apply(_vm.Theme);
         WireMap();
         WireMinimap();
+        WirePalette();
 
         _vm.PlayerModeChanged += ApplyEditionLayout;
         ApplyEditionLayout(_vm.IsPlayerEdition);
@@ -358,6 +359,42 @@ public partial class MainWindow : Window
     private void ShowSpawnerTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = SpawnerTab;
     private void ShowMissionsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = MissionTab;
     private void ShowMacrosTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = MacrosTab;
+
+    // ---- Command palette (Ctrl+K): the view-model raises NavigateRequested with a target; map it to a tab.
+    private void WirePalette()
+    {
+        _vm.NavigateRequested += target => MainTabs.SelectedItem = target switch
+        {
+            "Kits" => KitsTab,
+            "Spawner" => SpawnerTab,
+            "Missions" => MissionTab,
+            "Macros" => MacrosTab,
+            "Console" => ConsoleTab,
+            "Log" => LogTab,
+            "Settings" => SettingsTab,
+            _ => MapTab,
+        };
+        _vm.PaletteToggled += open =>
+        {
+            if (open) Dispatcher.BeginInvoke(() => { PaletteBox.Focus(); PaletteBox.SelectAll(); });
+        };
+    }
+
+    private void PaletteBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Down: _vm.MovePaletteSelection(1); PaletteList.ScrollIntoView(PaletteList.SelectedItem); e.Handled = true; break;
+            case Key.Up: _vm.MovePaletteSelection(-1); PaletteList.ScrollIntoView(PaletteList.SelectedItem); e.Handled = true; break;
+            case Key.Enter: _vm.ActivateSelectedPalette(); e.Handled = true; break;
+            case Key.Escape: _vm.PaletteOpen = false; e.Handled = true; break;   // keep Esc from reaching StopCommand
+        }
+    }
+
+    private void PaletteList_MouseDoubleClick(object sender, MouseButtonEventArgs e)
+    {
+        if (PaletteList.SelectedItem is PaletteEntry entry) _vm.ActivatePalette(entry);
+    }
 
     private void PlayersBar_MouseDoubleClick(object sender, MouseButtonEventArgs e)
     {

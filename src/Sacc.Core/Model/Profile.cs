@@ -66,6 +66,8 @@ public sealed class Settings
     /// <summary>Set by "Don't show this again" on the Vehicles tab's "destroy this vehicle?" (Health → 0) prompt.</summary>
     public bool SuppressDestroyVehiclePrompt { get; set; }
     public bool AlwaysOnTop { get; set; }
+    /// <summary>Command-palette (Ctrl+K) recent picks, newest first; kind-prefixed ids (nav:/cmd:/loc:).</summary>
+    public List<string> PaletteRecents { get; set; } = new();
     /// <summary>Your own SteamID64, used as the default target for self-commands.</summary>
     public string MySteamId { get; set; } = "";
     public int HistoryLimit { get; set; } = 500;
