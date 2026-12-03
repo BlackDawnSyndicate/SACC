@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.47
+
+Reorganized the Settings tab into cards — one tidy block per topic (Connection & timing, Sending behavior, Spawning, Position minimap, Range rings, Units, Actions, and Location sharing) instead of two long columns. The cards reflow to fit your window width, so Settings is easier to scan and find things in.
+
 ## 0.8.46
 
 Added subtle depth and motion: menus, tooltips, and dropdowns now cast a soft shadow so they read as floating above the window, and buttons give a small press-in cue when clicked. Buttons and toggles now show an accent outline when focused by keyboard, so Tab and arrow navigation is easy to follow. All of it respects the Windows "Show animations" setting — turn animations off and the motion collapses to instant.
