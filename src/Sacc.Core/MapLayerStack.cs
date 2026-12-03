@@ -22,6 +22,28 @@ public static class MapLayers
 
     public static double ClampOpacity(double o) => double.IsNaN(o) ? 1.0 : Math.Clamp(o, MinOpacity, 1.0);
 
+    /// <summary>The reorderable area overlays (polygon fills), in their default draw stack order top-to-bottom:
+    /// index 0 is drawn on top, the last entry at the bottom. Place names sit above the zones, water at the base.
+    /// These are the ids used in <c>Settings.MapOverlayOrder</c> and <c>Settings.MapOverlayOpacity</c>.</summary>
+    public static readonly string[] AreaOverlayIds = { "locations", "patrol", "hunting", "threat", "water" };
+
+    /// <summary>Merge a saved overlay order with the known area overlays: keep saved ids that are still area
+    /// overlays, in their saved order and without duplicates, then append any area overlay the save is missing in
+    /// the default order. An empty or null save yields the full default order. Returned top-to-bottom (index 0 on
+    /// top), matching <see cref="AreaOverlayIds"/>; never drops or invents an overlay, so the renderer always gets
+    /// all five exactly once however stale or partial the save.</summary>
+    public static List<string> ReconcileOverlayOrder(IEnumerable<string>? saved)
+    {
+        var result = new List<string>();
+        if (saved != null)
+            foreach (var id in saved)
+                if (Array.IndexOf(AreaOverlayIds, id) >= 0 && !result.Contains(id))
+                    result.Add(id);
+        foreach (var id in AreaOverlayIds)
+            if (!result.Contains(id)) result.Add(id);
+        return result;
+    }
+
     /// <summary>
     /// Merge <paramref name="saved"/> with the available <paramref name="typeNames"/> plus a temperature layer:
     /// saved entries keep their order, visibility and opacity; types no longer offered are dropped; newly offered

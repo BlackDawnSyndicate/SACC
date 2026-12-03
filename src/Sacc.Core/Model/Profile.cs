@@ -146,6 +146,10 @@ public sealed class Settings
     /// the area overlays shown in the unified Overlays list. Visibility stays on the individual MapShow* flags;
     /// this only adds the fade. Absent key = fully opaque. Additive — never renames an existing setting (S-018).</summary>
     public Dictionary<string, double> MapOverlayOpacity { get; set; } = new();
+    /// <summary>Map tab: the draw order of the area overlays (place names, patrol, hunting, threat, water) in the
+    /// unified Overlays list, top-to-bottom (index 0 draws on top). Reconciled against the known overlays on load,
+    /// so a stale or partial save still yields all five. Empty = the default order. Additive (S-018).</summary>
+    public List<string> MapOverlayOrder { get; set; } = new();
     /// <summary>The app's color scheme (see ThemeManager): changes the header and accent colors. "Default" keeps the original look.</summary>
     public string Theme { get; set; } = "Default";
     /// <summary>Player edition (PNUT-SACC): hide every admin tool and run as a navigation-only app. Toggled from the header.</summary>

@@ -119,4 +119,35 @@ public class MapLayerStackTests
         Assert.Single(r, l => l.Id == "Regular");
         Assert.True(r.Single(l => l.Id == "Regular").Visible);   // the first wins
     }
+
+    [Fact]
+    public void ReconcileOverlayOrder_NullOrEmpty_IsTheDefaultOrder()
+    {
+        Assert.Equal(MapLayers.AreaOverlayIds, MapLayers.ReconcileOverlayOrder(null));
+        Assert.Equal(MapLayers.AreaOverlayIds, MapLayers.ReconcileOverlayOrder(Array.Empty<string>()));
+    }
+
+    [Fact]
+    public void ReconcileOverlayOrder_KeepsSavedOrder_ThenAppendsMissing()
+    {
+        // Saved only moved water to the top; the rest keep the default order behind it.
+        var r = MapLayers.ReconcileOverlayOrder(new[] { "water", "threat" });
+        Assert.Equal(new[] { "water", "threat", "locations", "patrol", "hunting" }, r);
+    }
+
+    [Fact]
+    public void ReconcileOverlayOrder_FullReorder_IsPreserved()
+    {
+        var order = new[] { "water", "locations", "threat", "hunting", "patrol" };
+        Assert.Equal(order, MapLayers.ReconcileOverlayOrder(order));
+    }
+
+    [Fact]
+    public void ReconcileOverlayOrder_DropsUnknownAndDuplicates_StillAllFiveOnce()
+    {
+        var r = MapLayers.ReconcileOverlayOrder(new[] { "water", "bogus", "water", "patrol" });
+        Assert.Equal(new[] { "water", "patrol", "locations", "hunting", "threat" }, r);
+        Assert.Equal(MapLayers.AreaOverlayIds.Length, r.Count);
+        Assert.Equal(MapLayers.AreaOverlayIds.OrderBy(x => x), r.OrderBy(x => x));   // exactly the five, no more, no less
+    }
 }

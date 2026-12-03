@@ -127,7 +127,7 @@ public sealed partial class MapView : FrameworkElement
 
     // Per-overlay opacity (0.05–1) for the area overlays, driven by the unified Overlays list. 1 = opaque; the
     // draw blocks wrap in PushOpacity when a value is < 1. Visibility still lives on the Show* flags above, so an
-    // overlay at low opacity is still only drawn when its flag is on. Order is unchanged in this slice.
+    // overlay at low opacity is still only drawn when its flag is on.
     public double TracksOpacity { get => _tracksOpacity; set { _tracksOpacity = value; InvalidateVisual(); } }
     private double _tracksOpacity = 1.0;
     public double ThreatOpacity { get => _threatOpacity; set { _threatOpacity = value; InvalidateVisual(); } }
@@ -140,6 +140,66 @@ public sealed partial class MapView : FrameworkElement
     private double _locationsOpacity = 1.0;
     public double WaterOpacity { get => _waterOpacity; set { _waterOpacity = value; InvalidateVisual(); } }
     private double _waterOpacity = 1.0;
+
+    // The order the five area overlays draw in, bottom-first (so DrawFeatures iterates it forward: the first entry
+    // is painted first / underneath, the last on top). The unified Overlays list persists the order top-first and
+    // the VM reverses it into this field via SetAreaOverlayOrder, so the array below is also the built-in default.
+    private enum AreaOverlay { Water, Threat, Hunting, Patrol, Locations }
+    private readonly AreaOverlay[] _areaOrder =
+        { AreaOverlay.Water, AreaOverlay.Threat, AreaOverlay.Hunting, AreaOverlay.Patrol, AreaOverlay.Locations };
+
+    /// <summary>Set the area overlays' draw order from overlay ids given <b>bottom-first</b> (the VM reverses the
+    /// top-first list it shows). Unknown ids are ignored and any missing overlay keeps its default slot, so the
+    /// renderer always has all five exactly once. Rewrites <see cref="_areaOrder"/> in place (no per-render
+    /// allocation, S-001) and redraws only when the order actually changed.</summary>
+    public void SetAreaOverlayOrder(IReadOnlyList<string> idsBottomFirst)
+    {
+        var changed = false;
+        var filled = 0;
+        var seen = (Water: false, Threat: false, Hunting: false, Patrol: false, Locations: false);
+        // First pass: lay down the ids we recognise, in the given order, each at most once.
+        for (var i = 0; i < idsBottomFirst.Count && filled < _areaOrder.Length; i++)
+        {
+            if (!TryArea(idsBottomFirst[i], out var a)) continue;
+            switch (a)
+            {
+                case AreaOverlay.Water: if (seen.Water) continue; seen.Water = true; break;
+                case AreaOverlay.Threat: if (seen.Threat) continue; seen.Threat = true; break;
+                case AreaOverlay.Hunting: if (seen.Hunting) continue; seen.Hunting = true; break;
+                case AreaOverlay.Patrol: if (seen.Patrol) continue; seen.Patrol = true; break;
+                default: if (seen.Locations) continue; seen.Locations = true; break;
+            }
+            if (_areaOrder[filled] != a) { _areaOrder[filled] = a; changed = true; }
+            filled++;
+        }
+        // Second pass: append any overlay the caller left out, in the built-in default order, so none is dropped.
+        for (var d = 0; d < 5 && filled < _areaOrder.Length; d++)
+        {
+            var a = (AreaOverlay)d;
+            var already = a switch
+            {
+                AreaOverlay.Water => seen.Water, AreaOverlay.Threat => seen.Threat,
+                AreaOverlay.Hunting => seen.Hunting, AreaOverlay.Patrol => seen.Patrol, _ => seen.Locations,
+            };
+            if (already) continue;
+            if (_areaOrder[filled] != a) { _areaOrder[filled] = a; changed = true; }
+            filled++;
+        }
+        if (changed) InvalidateVisual();
+    }
+
+    private static bool TryArea(string id, out AreaOverlay a)
+    {
+        switch (id)
+        {
+            case "water": a = AreaOverlay.Water; return true;
+            case "threat": a = AreaOverlay.Threat; return true;
+            case "hunting": a = AreaOverlay.Hunting; return true;
+            case "patrol": a = AreaOverlay.Patrol; return true;
+            case "locations": a = AreaOverlay.Locations; return true;
+            default: a = AreaOverlay.Water; return false;
+        }
+    }
 
     /// <summary>The loaded terrain height grid; the temperature overlay is computed from it.</summary>
     public GroundGrid? Terrain
@@ -806,138 +866,158 @@ public sealed partial class MapView : FrameworkElement
     private void DrawFeatures(DrawingContext dc)
     {
         if (_projection == null || _features == null) return;
+        // Draw the area overlays in the user's order, bottom-first (the first entry is painted underneath). Each
+        // method carries its own Show* gate and opacity push, so the loop just dispatches; iterating the fixed-size
+        // field array allocates nothing per render (S-001).
+        foreach (var overlay in _areaOrder)
+        {
+            switch (overlay)
+            {
+                case AreaOverlay.Water: DrawWaterOverlay(dc); break;
+                case AreaOverlay.Threat: DrawThreatOverlay(dc); break;
+                case AreaOverlay.Hunting: DrawHuntingOverlay(dc); break;
+                case AreaOverlay.Patrol: DrawPatrolOverlay(dc); break;
+                case AreaOverlay.Locations: DrawLocationsOverlay(dc); break;
+            }
+        }
+    }
+
+    // A hand-editable water overlay, once present, supersedes the mined rivers and lakes. The saltwater sea stays the
+    // terrain detection (below sea level), drawn underneath, so the hand-drawn fresh water marries with the detected
+    // sea into one hydrology overlay — the overlay carries rivers and lakes, the terrain carries the sea.
+    private void DrawWaterOverlay(DrawingContext dc)
+    {
+        if (!_showWater || _features == null) return;
+        var waterPushed = _waterOpacity < 1.0;
+        if (waterPushed) dc.PushOpacity(_waterOpacity);
+        if (_waterOverlay is { } overlay)
+        {
+            DrawSeaCore(dc);
+            DrawEditableWater(dc, overlay);
+        }
+        else
+        {
+            DrawSeaCore(dc);   // saltwater sea from the terrain grid (covers the island and the Z archipelago)
+
+            // Rivers: each river's water surface is mined as a closed, valley-filled outline — flooded out to its banks
+            // from the terrain below the water line and bounded so it can't overspill — so fill it like a lake. Older
+            // data (or a river whose valley couldn't be traced) carries a centreline instead, stroked at the river
+            // mesh's real world width with round joins/caps.
+            foreach (var w in _features.WaterBodies)
+            {
+                if (w.IsClosed || w.IsSaltwater || w.IsLand) continue;
+                var pts = w.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
+                if (w.Filled)
+                {
+                    if (pts.Count >= 3) dc.DrawGeometry(RiverBrush, WaterFresh.Pen, PolyGeometry(pts, true));
+                    continue;
+                }
+
+                if (pts.Count < 2) continue;
+                var widthCm = w.Width > 0 ? w.Width : RiverWidthCm;
+                var thickness = Math.Max(RiverMinPixels, WorldToPixels(new Vec3(w.Points[0].X, w.Points[0].Y, 0), widthCm));
+                dc.DrawGeometry(null, new Pen(RiverBrush, thickness)
+                {
+                    LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round,
+                }, PolyGeometry(pts, false));
+            }
+
+            // Lakes and reservoirs: filled from their own mined outline (the spline is the real shape).
+            foreach (var w in _features.WaterBodies)
+            {
+                if (!w.IsClosed || w.IsSaltwater || w.IsLand) continue;
+                var pts = w.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
+                if (pts.Count >= 3) dc.DrawGeometry(LakeFill, WaterFresh.Pen, PolyGeometry(pts, true));
+            }
+        }
+        if (waterPushed) dc.Pop();
+    }
+
+    private void DrawThreatOverlay(DrawingContext dc)
+    {
+        if (!_showThreat || _features == null) return;
         var labels = _zoom >= 4.5;
-
-        // A hand-editable water overlay, once present, supersedes the mined rivers and lakes. The saltwater sea stays the
-        // terrain detection (below sea level), drawn underneath, so the hand-drawn fresh water marries with the detected
-        // sea into one hydrology overlay — the overlay carries rivers and lakes, the terrain carries the sea.
-        if (_showWater)
+        var threatPushed = _threatOpacity < 1.0;
+        if (threatPushed) dc.PushOpacity(_threatOpacity);
+        foreach (var z in _features.ThreatZones)
         {
-            var waterPushed = _waterOpacity < 1.0;
-            if (waterPushed) dc.PushOpacity(_waterOpacity);
-            if (_waterOverlay is { } overlay)
+            var at = new Vec3(z.X, z.Y, 0);
+            var p = WorldToScreen(at);
+            double rx = WorldToPixels(at, z.Rx), ry = WorldToPixels(at, z.Ry);
+            if (Offscreen(p, Math.Max(rx, ry))) continue;
+            var (pen, fill) = z.Tier switch
             {
-                DrawSeaCore(dc);
-                DrawEditableWater(dc, overlay);
-            }
-            else
+                ThreatTier.High => ThreatHigh,
+                ThreatTier.Medium => ThreatMedium,
+                ThreatTier.Low => ThreatLow,
+                _ => ThreatNone,
+            };
+            if (Math.Abs(z.Yaw) > 0.5 && Math.Abs(rx - ry) > 1)
             {
-                DrawSeaCore(dc);   // saltwater sea from the terrain grid (covers the island and the Z archipelago)
-
-                // Rivers: each river's water surface is mined as a closed, valley-filled outline — flooded out to its banks
-                // from the terrain below the water line and bounded so it can't overspill — so fill it like a lake. Older
-                // data (or a river whose valley couldn't be traced) carries a centreline instead, stroked at the river
-                // mesh's real world width with round joins/caps.
-                foreach (var w in _features.WaterBodies)
-                {
-                    if (w.IsClosed || w.IsSaltwater || w.IsLand) continue;
-                    var pts = w.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
-                    if (w.Filled)
-                    {
-                        if (pts.Count >= 3) dc.DrawGeometry(RiverBrush, WaterFresh.Pen, PolyGeometry(pts, true));
-                        continue;
-                    }
-
-                    if (pts.Count < 2) continue;
-                    var widthCm = w.Width > 0 ? w.Width : RiverWidthCm;
-                    var thickness = Math.Max(RiverMinPixels, WorldToPixels(new Vec3(w.Points[0].X, w.Points[0].Y, 0), widthCm));
-                    dc.DrawGeometry(null, new Pen(RiverBrush, thickness)
-                    {
-                        LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round,
-                    }, PolyGeometry(pts, false));
-                }
-
-                // Lakes and reservoirs: filled from their own mined outline (the spline is the real shape).
-                foreach (var w in _features.WaterBodies)
-                {
-                    if (!w.IsClosed || w.IsSaltwater || w.IsLand) continue;
-                    var pts = w.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
-                    if (pts.Count >= 3) dc.DrawGeometry(LakeFill, WaterFresh.Pen, PolyGeometry(pts, true));
-                }
+                dc.PushTransform(new RotateTransform(-z.Yaw, p.X, p.Y));
+                dc.DrawEllipse(fill, pen, p, rx, ry);
+                dc.Pop();
             }
-            if (waterPushed) dc.Pop();
+            else dc.DrawEllipse(fill, pen, p, rx, ry);
+            if (labels) Label(dc, Pretty(z.Settings), p, 4);
         }
+        if (threatPushed) dc.Pop();
+    }
 
-        if (_showThreat)
+    private void DrawHuntingOverlay(DrawingContext dc)
+    {
+        if (!_showHunting || _features == null) return;
+        var labels = _zoom >= 4.5;
+        var huntingPushed = _huntingOpacity < 1.0;
+        if (huntingPushed) dc.PushOpacity(_huntingOpacity);
+        foreach (var h in _features.HuntingAreas)
         {
-            var threatPushed = _threatOpacity < 1.0;
-            if (threatPushed) dc.PushOpacity(_threatOpacity);
-            foreach (var z in _features.ThreatZones)
-            {
-                var at = new Vec3(z.X, z.Y, 0);
-                var p = WorldToScreen(at);
-                double rx = WorldToPixels(at, z.Rx), ry = WorldToPixels(at, z.Ry);
-                if (Offscreen(p, Math.Max(rx, ry))) continue;
-                var (pen, fill) = z.Tier switch
-                {
-                    ThreatTier.High => ThreatHigh,
-                    ThreatTier.Medium => ThreatMedium,
-                    ThreatTier.Low => ThreatLow,
-                    _ => ThreatNone,
-                };
-                if (Math.Abs(z.Yaw) > 0.5 && Math.Abs(rx - ry) > 1)
-                {
-                    dc.PushTransform(new RotateTransform(-z.Yaw, p.X, p.Y));
-                    dc.DrawEllipse(fill, pen, p, rx, ry);
-                    dc.Pop();
-                }
-                else dc.DrawEllipse(fill, pen, p, rx, ry);
-                if (labels) Label(dc, Pretty(z.Settings), p, 4);
-            }
-            if (threatPushed) dc.Pop();
+            var at = new Vec3(h.X, h.Y, 0);
+            var p = WorldToScreen(at);
+            var r = WorldToPixels(at, h.R);
+            if (Offscreen(p, r)) continue;
+            var (pen, fill) = h.IsMutantDen ? HuntingDen : HuntingGame;
+            dc.DrawEllipse(fill, pen, p, r, r);
+            if (labels) Label(dc, Pretty(h.Biome), p, 4);
         }
+        if (huntingPushed) dc.Pop();
+    }
 
-        if (_showHunting)
+    private void DrawPatrolOverlay(DrawingContext dc)
+    {
+        if (!_showPatrol || _features == null) return;
+        var patrolPushed = _patrolOpacity < 1.0;
+        if (patrolPushed) dc.PushOpacity(_patrolOpacity);
+        foreach (var route in _features.PatrolPaths)
         {
-            var huntingPushed = _huntingOpacity < 1.0;
-            if (huntingPushed) dc.PushOpacity(_huntingOpacity);
-            foreach (var h in _features.HuntingAreas)
+            var pts = route.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
+            if (pts.Count < 2 || pts.TrueForAll(pt => Offscreen(pt, 0))) continue;
+            var g = new StreamGeometry();
+            using (var c = g.Open())
             {
-                var at = new Vec3(h.X, h.Y, 0);
-                var p = WorldToScreen(at);
-                var r = WorldToPixels(at, h.R);
-                if (Offscreen(p, r)) continue;
-                var (pen, fill) = h.IsMutantDen ? HuntingDen : HuntingGame;
-                dc.DrawEllipse(fill, pen, p, r, r);
-                if (labels) Label(dc, Pretty(h.Biome), p, 4);
+                c.BeginFigure(pts[0], false, false);
+                c.PolyLineTo(pts.Skip(1).ToList(), true, true);
             }
-            if (huntingPushed) dc.Pop();
+            g.Freeze();
+            dc.DrawGeometry(null, PatrolPen, g);
+            dc.DrawEllipse(PatrolDot, null, pts[0], 3, 3); // the sentry's post
         }
+        if (patrolPushed) dc.Pop();
+    }
 
-        if (_showPatrol)
+    private void DrawLocationsOverlay(DrawingContext dc)
+    {
+        if (!_showLocations || _features == null) return;
+        var locationsPushed = _locationsOpacity < 1.0;
+        if (locationsPushed) dc.PushOpacity(_locationsOpacity);
+        foreach (var loc in _features.Locations)
         {
-            var patrolPushed = _patrolOpacity < 1.0;
-            if (patrolPushed) dc.PushOpacity(_patrolOpacity);
-            foreach (var route in _features.PatrolPaths)
-            {
-                var pts = route.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
-                if (pts.Count < 2 || pts.TrueForAll(pt => Offscreen(pt, 0))) continue;
-                var g = new StreamGeometry();
-                using (var c = g.Open())
-                {
-                    c.BeginFigure(pts[0], false, false);
-                    c.PolyLineTo(pts.Skip(1).ToList(), true, true);
-                }
-                g.Freeze();
-                dc.DrawGeometry(null, PatrolPen, g);
-                dc.DrawEllipse(PatrolDot, null, pts[0], 3, 3); // the sentry's post
-            }
-            if (patrolPushed) dc.Pop();
+            var p = WorldToScreen(new Vec3(loc.X, loc.Y, 0));
+            if (Offscreen(p, 10)) continue;
+            dc.DrawGeometry(LocationFill, MarkerOutline, Diamond(p, 4));
+            if (_zoom >= 2.5) Label(dc, loc.Name, p, 5);
         }
-
-        if (_showLocations)
-        {
-            var locationsPushed = _locationsOpacity < 1.0;
-            if (locationsPushed) dc.PushOpacity(_locationsOpacity);
-            foreach (var loc in _features.Locations)
-            {
-                var p = WorldToScreen(new Vec3(loc.X, loc.Y, 0));
-                if (Offscreen(p, 10)) continue;
-                dc.DrawGeometry(LocationFill, MarkerOutline, Diamond(p, 4));
-                if (_zoom >= 2.5) Label(dc, loc.Name, p, 5);
-            }
-            if (locationsPushed) dc.Pop();
-        }
+        if (locationsPushed) dc.Pop();
     }
 
     private static StreamGeometry PolyGeometry(IReadOnlyList<Point> pts, bool closed)

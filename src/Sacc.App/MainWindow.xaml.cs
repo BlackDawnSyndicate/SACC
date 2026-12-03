@@ -459,6 +459,7 @@ public partial class MainWindow : Window
         v.PatrolOpacity = _vm.OverlayOpacity("patrol");
         v.LocationsOpacity = _vm.OverlayOpacity("locations");
         v.WaterOpacity = _vm.OverlayOpacity("water");
+        v.SetAreaOverlayOrder(_vm.AreaOverlayOrderBottomFirst);   // the order the area fills stack in
         v.WaterOverlay = _vm.WaterLayer;   // the editable overlay supersedes the mined water when present
         v.ShowFishing = _vm.MapShowFishing;
         v.FishSet = _vm.MapFishSpecies;

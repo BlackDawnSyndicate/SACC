@@ -162,11 +162,20 @@
                             </ItemsControl>
                             <TextBlock Text="Overlays" Style="{StaticResource SectionLabel}" Margin="0,2,0,4"/>
                             <ItemsControl ItemsSource="{Binding MapOverlayLayers}" Margin="0,0,0,8"
-                                          ToolTip="Show or hide each map overlay in one place; drag an area overlay's slider to fade it so the map shows through.">
+                                          ToolTip="Show or hide each map overlay in one place; drag an area overlay's slider to fade it, and use ▲▼ to change which area overlay sits on top.">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
                                         <Border Background="#141B1F" CornerRadius="3" Padding="4,3" Margin="0,0,0,3" ToolTip="{Binding Tip}">
                                             <DockPanel>
+                                                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
+                                                            Visibility="{Binding CanReorder, Converter={StaticResource BoolToVisibility}}">
+                                                    <Button Content="▲" MinWidth="0" Padding="5,0" Margin="2,0,0,0"
+                                                            Command="{Binding DataContext.MoveOverlayUpCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}" ToolTip="Move up (towards the top of the overlay stack)"/>
+                                                    <Button Content="▼" MinWidth="0" Padding="5,0" Margin="2,0,0,0"
+                                                            Command="{Binding DataContext.MoveOverlayDownCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                            CommandParameter="{Binding}" ToolTip="Move down (towards the bottom of the overlay stack)"/>
+                                                </StackPanel>
                                                 <TextBlock DockPanel.Dock="Right" Text="{Binding OpacityPercent, StringFormat={}{0}%}" Width="34"
                                                            TextAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Muted}"
                                                            Visibility="{Binding HasOpacity, Converter={StaticResource BoolToVisibility}}"/>

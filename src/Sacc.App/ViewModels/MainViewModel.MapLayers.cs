@@ -20,6 +20,8 @@ public sealed partial class MainViewModel
 
     public ICommand MoveMapLayerUpCommand { get; private set; } = null!;
     public ICommand MoveMapLayerDownCommand { get; private set; } = null!;
+    public ICommand MoveOverlayUpCommand { get; private set; } = null!;
+    public ICommand MoveOverlayDownCommand { get; private set; } = null!;
 
     private void InitMapLayers()
     {
@@ -27,7 +29,27 @@ public sealed partial class MainViewModel
             p => MoveMapLayer(p, -1), p => p is MapLayerVM vm && MapLayers.IndexOf(vm) > 0);
         MoveMapLayerDownCommand = new RelayCommand(
             p => MoveMapLayer(p, +1), p => p is MapLayerVM vm && MapLayers.IndexOf(vm) >= 0 && MapLayers.IndexOf(vm) < MapLayers.Count - 1);
+        // The area overlays reorder only among themselves (they're the tail of the list), so "up" stops at the first
+        // reorderable row and "down" at the last row.
+        MoveOverlayUpCommand = new RelayCommand(
+            p => MoveOverlay(p, -1), p => p is MapOverlayVM vm && vm.CanReorder && MapOverlayLayers.IndexOf(vm) > FirstAreaIndex);
+        MoveOverlayDownCommand = new RelayCommand(
+            p => MoveOverlay(p, +1), p => p is MapOverlayVM vm && vm.CanReorder && MapOverlayLayers.IndexOf(vm) is var i && i >= 0 && i < MapOverlayLayers.Count - 1);
         InitOverlayLayers();
+    }
+
+    /// <summary>Index of the first reorderable (area) overlay row; the area overlays are the contiguous tail of the
+    /// list, so this marks the top of the block the move commands may shuffle within.</summary>
+    private int FirstAreaIndex
+    {
+        get { for (var i = 0; i < MapOverlayLayers.Count; i++) if (MapOverlayLayers[i].CanReorder) return i; return MapOverlayLayers.Count; }
+    }
+
+    /// <summary>The area overlays' draw order for the renderer, <b>bottom-first</b> — the reverse of the top-first
+    /// order the Overlays list shows and persists. Pushed into MapView by ApplyMapLayers.</summary>
+    public IReadOnlyList<string> AreaOverlayOrderBottomFirst
+    {
+        get { var top = Sacc.Core.MapLayers.ReconcileOverlayOrder(Settings.MapOverlayOrder); top.Reverse(); return top; }
     }
 
     /// <summary>Build the unified overlay rows once. Each row binds straight to an existing MapShow* flag for
@@ -38,7 +60,8 @@ public sealed partial class MainViewModel
         void Add(string name, Func<bool> get, Action<bool> set, string prop, string? opacityId = null, string? tip = null) =>
             MapOverlayLayers.Add(new MapOverlayVM(name, get, set, opacityId, OverlayOpacity, SetOverlayOpacity, this, prop, tip));
 
-        // Flags, vehicles and tracks come from admin #List reads, so they're admin-edition only (as before).
+        // The marker overlays (non-reorderable) sit above the area block, drawn on top of the fills, so they lead the
+        // list. Flags, vehicles and tracks come from admin #List reads, so they're admin-edition only (as before).
         if (!AppPaths.IsPlayerEdition)
         {
             Add("Base flags", () => MapShowFlags, v => MapShowFlags = v, nameof(MapShowFlags),
@@ -50,16 +73,48 @@ public sealed partial class MainViewModel
         }
         Add("Saved locations", () => MapShowBookmarks, v => MapShowBookmarks = v, nameof(MapShowBookmarks),
             tip: "Your own saved map locations (bookmarks).");
-        Add("Threat zones", () => MapShowThreatZones, v => MapShowThreatZones = v, nameof(MapShowThreatZones), "threat",
-            "The island's threat zones, where hordes spawn: red = high (HTZ), amber = medium (MTZ). Bundled with SACC.");
-        Add("Hunting areas", () => MapShowHuntingAreas, v => MapShowHuntingAreas = v, nameof(MapShowHuntingAreas), "hunting",
-            "The island's hunting areas, where animals live (brown); purple = a mutant den. Bundled with SACC.");
-        Add("Patrol paths", () => MapShowPatrolPaths, v => MapShowPatrolPaths = v, nameof(MapShowPatrolPaths), "patrol",
-            "The routes the sentry mechs walk at military locations (orange dashed line, a dot at each spawner).");
-        Add("Island place names", () => MapShowLocations, v => MapShowLocations = v, nameof(MapShowLocations), "locations",
-            "The island's place names (towns and POIs) at their centres; names show as you zoom in.");
-        Add("Water (rivers & lakes)", () => MapShowWater, v => MapShowWater = v, nameof(MapShowWater), "water",
-            "The island's water: the saltwater sea from the terrain grid plus freshwater rivers and lakes.");
+
+        // The five area overlays (polygon fills). They're reorderable among themselves, so build them by id and add
+        // them in the saved order, top-first (index 0 = drawn on top), with ▲▼ in the UI to reshuffle.
+        MapOverlayVM AreaRow(string id, string name, Func<bool> get, Action<bool> set, string prop, string tip) =>
+            new(name, get, set, id, OverlayOpacity, SetOverlayOpacity, this, prop, tip, orderId: id);
+        var area = new Dictionary<string, MapOverlayVM>
+        {
+            ["threat"] = AreaRow("threat", "Threat zones", () => MapShowThreatZones, v => MapShowThreatZones = v, nameof(MapShowThreatZones),
+                "The island's threat zones, where hordes spawn: red = high (HTZ), amber = medium (MTZ). Bundled with SACC."),
+            ["hunting"] = AreaRow("hunting", "Hunting areas", () => MapShowHuntingAreas, v => MapShowHuntingAreas = v, nameof(MapShowHuntingAreas),
+                "The island's hunting areas, where animals live (brown); purple = a mutant den. Bundled with SACC."),
+            ["patrol"] = AreaRow("patrol", "Patrol paths", () => MapShowPatrolPaths, v => MapShowPatrolPaths = v, nameof(MapShowPatrolPaths),
+                "The routes the sentry mechs walk at military locations (orange dashed line, a dot at each spawner)."),
+            ["locations"] = AreaRow("locations", "Island place names", () => MapShowLocations, v => MapShowLocations = v, nameof(MapShowLocations),
+                "The island's place names (towns and POIs) at their centres; names show as you zoom in."),
+            ["water"] = AreaRow("water", "Water (rivers & lakes)", () => MapShowWater, v => MapShowWater = v, nameof(MapShowWater),
+                "The island's water: the saltwater sea from the terrain grid plus freshwater rivers and lakes."),
+        };
+        foreach (var id in Sacc.Core.MapLayers.ReconcileOverlayOrder(Settings.MapOverlayOrder))
+            MapOverlayLayers.Add(area[id]);
+    }
+
+    private void MoveOverlay(object? param, int dir)
+    {
+        if (param is not MapOverlayVM vm || !vm.CanReorder) return;
+        var i = MapOverlayLayers.IndexOf(vm);
+        var j = i + dir;
+        if (i < 0 || j < FirstAreaIndex || j >= MapOverlayLayers.Count || !MapOverlayLayers[j].CanReorder) return;
+        MapOverlayLayers.Move(i, j);
+        PersistOverlayOrder();
+        CommandManager.InvalidateRequerySuggested();
+    }
+
+    /// <summary>Write the area overlays' current display order (top-first) back to settings and redraw. The list
+    /// always holds all five area rows, so the saved order is complete.</summary>
+    private void PersistOverlayOrder()
+    {
+        var order = new List<string>();
+        foreach (var r in MapOverlayLayers) if (r.OrderId is { } id) order.Add(id);
+        Settings.MapOverlayOrder = order;
+        Save();
+        MapChanged?.Invoke();
     }
 
     /// <summary>An overlay's stored opacity (clamped), 1.0 when it has never been faded.</summary>
@@ -183,10 +238,11 @@ public sealed class MapOverlayVM : ObservableObject
     public MapOverlayVM(
         string displayName, Func<bool> getVisible, Action<bool> setVisible,
         string? opacityId, Func<string, double> getOpacity, Action<string, double> setOpacity,
-        INotifyPropertyChanged owner, string sourceProperty, string? tip = null)
+        INotifyPropertyChanged owner, string sourceProperty, string? tip = null, string? orderId = null)
     {
         DisplayName = displayName;
         Tip = tip;
+        OrderId = orderId;
         _getVisible = getVisible;
         _setVisible = setVisible;
         _opacityId = opacityId;
@@ -199,6 +255,9 @@ public sealed class MapOverlayVM : ObservableObject
     public string DisplayName { get; }
     public string? Tip { get; }
     public bool HasOpacity => _opacityId != null;
+    /// <summary>The area-overlay id when this row can be reordered in the draw stack; null for the fixed marker rows.</summary>
+    public string? OrderId { get; }
+    public bool CanReorder => OrderId != null;
 
     public bool Visible
     {
