@@ -1083,6 +1083,7 @@ public sealed partial class MapView : FrameworkElement
             if (_pressPlayer is { } pl && ReferenceEquals(PlayerNear(p), pl)) PlayerSelected?.Invoke(pl);
             else if (_pressVehicle is { } v && ReferenceEquals(VehicleNear(p), v)) VehicleSelected?.Invoke(v);
             else if (WorldAt(p) is { } w) Clicked?.Invoke(w, MarkerNear(p));
+            SelectFriendAt(p);   // show the clicked friend's full status flag (or clear it when clicking empty)
             FishingClick(p);   // read-only: "what's biting here now" (no-op unless the fishing overlay is on)
         }
         _dragStart = null;

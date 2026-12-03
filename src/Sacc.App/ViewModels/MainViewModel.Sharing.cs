@@ -152,6 +152,25 @@ public sealed partial class MainViewModel
         set { if (Settings.ShareName == value) return; Settings.ShareName = value ?? ""; Raise(); Save(); }
     }
 
+    /// <summary>Your broadcast status message, clamped to <see cref="LocationShare.MaxStatusBytes"/> bytes.</summary>
+    public string ShareStatusMessage
+    {
+        get => Settings.ShareStatusMessage;
+        set
+        {
+            var v = LocationShare.ClampStatus(value);
+            if (Settings.ShareStatusMessage == v) return;
+            Settings.ShareStatusMessage = v; Raise(); Save();
+        }
+    }
+
+    /// <summary>Show every friend's status as a map flag (12-char preview), not only on click.</summary>
+    public bool ShareShowMessageFlags
+    {
+        get => Settings.ShareShowMessageFlags;
+        set { if (Settings.ShareShowMessageFlags == value) return; Settings.ShareShowMessageFlags = value; Raise(); Save(); SharedLocationsChanged?.Invoke(); }
+    }
+
     // --- Identity: who a shared marker belongs to ---------------------------------------------------------------
 
     /// <summary>Whether this build can offer Discord sign-in (a client id is baked in).</summary>
@@ -319,6 +338,7 @@ public sealed partial class MainViewModel
             X = p.X, Y = p.Y, Z = p.Z,
             Updated = DateTimeOffset.UtcNow,
             Depart = reason,
+            Status = Settings.ShareStatusMessage,
         };
         try { await _share.UpsertAsync(bye, ct); } catch { /* best effort on the way out */ }
     }
@@ -348,6 +368,7 @@ public sealed partial class MainViewModel
                     DiscordName = Settings.ShareDiscordName,
                     X = p.X, Y = p.Y, Z = p.Z,
                     Updated = DateTimeOffset.UtcNow,
+                    Status = Settings.ShareStatusMessage,
                 };
                 await _share.UpsertAsync(me, default);
             }

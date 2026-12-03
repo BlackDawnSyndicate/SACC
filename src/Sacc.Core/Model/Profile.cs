@@ -161,6 +161,10 @@ public sealed class Settings
     public string ShareWebhookUrl { get; set; } = "";
     /// <summary>Your display name on the shared map (defaults to your verified Discord name).</summary>
     public string ShareName { get; set; } = "";
+    /// <summary>A short free-text status you broadcast with your position (≤144 bytes); friends see it on click or as a flag.</summary>
+    public string ShareStatusMessage { get; set; } = "";
+    /// <summary>Show every friend's status as a flag on the map (a 12-char preview), not only when you click them.</summary>
+    public bool ShareShowMessageFlags { get; set; }
     /// <summary>A stable id generated once, used only as a last-resort identity when you haven't signed in and no SteamID64 was found.</summary>
     public string ShareId { get; set; } = "";
     /// <summary>Your verified Discord user id, from signing in; empty until you do. The primary shared identity.</summary>

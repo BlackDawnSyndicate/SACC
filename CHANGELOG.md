@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.57
+
+Added a broadcast status message to location sharing: set a short note (up to 144 characters) in Settings and it travels with your position. Friends see your full message when they click your marker; with "Show friends' message flags on the map" turned on, everyone's status shows as a flag on the map, trimmed to a 12-character preview.
+
 ## 0.8.56
 
 Added a map notice for departures: when a friend stops sharing, a short banner now appears on the Map ("X has stopped location sharing", "X has closed the client", or "X has timed out") and fades on its own, instead of only showing in the sharing panel.

@@ -1,3 +1,4 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
@@ -41,6 +42,9 @@ public sealed record SharedLocation
     public DateTimeOffset Updated { get; init; }
     /// <summary>Set on a final "last broadcast" to say the player has stopped; <see cref="DepartReason.None"/> on a live fix.</summary>
     public DepartReason Depart { get; init; } = DepartReason.None;
+    /// <summary>A short free-text status the sharer broadcasts (≤144 UTF-8 bytes). Watchers read it on a click, or on
+    /// every marker when "message flags" is on (where the map shows a 12-character preview).</summary>
+    public string Status { get; init; } = "";
 
     /// <summary>Whether this fix is older than <paramref name="maxAge"/> as of <paramref name="now"/> (drop it off the map).</summary>
     public bool IsStale(DateTimeOffset now, TimeSpan maxAge) => now - Updated > maxAge;
@@ -74,6 +78,19 @@ public static class LocationShare
         public double Z { get; set; }
         public long T { get; set; }   // Updated, unix milliseconds
         public byte? G { get; set; }  // depart reason (1=stopped, 2=closed), omitted on a live fix
+        public string? Ms { get; set; }  // status message (≤144 bytes), omitted when empty
+    }
+
+    /// <summary>The cap on a sharer's status message, in UTF-8 bytes.</summary>
+    public const int MaxStatusBytes = 144;
+
+    /// <summary>Trim a status message to <see cref="MaxStatusBytes"/> UTF-8 bytes without splitting a character.</summary>
+    public static string ClampStatus(string? s)
+    {
+        if (string.IsNullOrEmpty(s)) return "";
+        while (Encoding.UTF8.GetByteCount(s) > MaxStatusBytes && s.Length > 0) s = s[..^1];
+        if (s.Length > 0 && char.IsHighSurrogate(s[^1])) s = s[..^1];   // never leave a dangling surrogate
+        return s;
     }
 
     private static readonly JsonSerializerOptions Options = new()
@@ -92,6 +109,7 @@ public static class LocationShare
             Dn = string.IsNullOrEmpty(loc.DiscordName) ? null : loc.DiscordName,
             X = loc.X, Y = loc.Y, Z = loc.Z, T = loc.Updated.ToUnixTimeMilliseconds(),
             G = loc.Depart == DepartReason.None ? null : (byte)loc.Depart,
+            Ms = string.IsNullOrEmpty(loc.Status) ? null : ClampStatus(loc.Status),
         };
         return Prefix + JsonSerializer.Serialize(dto, Options);
     }
@@ -116,6 +134,7 @@ public static class LocationShare
                 Z = dto.Z,
                 Updated = DateTimeOffset.FromUnixTimeMilliseconds(dto.T),
                 Depart = dto.G is 1 ? DepartReason.Stopped : dto.G is 2 ? DepartReason.Closed : DepartReason.None,
+                Status = ClampStatus(dto.Ms),
             };
         }
         catch (JsonException)

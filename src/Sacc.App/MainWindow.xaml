@@ -1699,6 +1699,13 @@
                                         <TextBox Text="{Binding ShareName, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left"/>
                                     </DockPanel>
                                     <DockPanel Margin="0,0,0,4">
+                                        <TextBlock Text="Status message" Width="110" VerticalAlignment="Center"/>
+                                        <TextBox Text="{Binding ShareStatusMessage, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left" MaxLength="144"
+                                                 ToolTip="A short note broadcast with your position (up to 144 characters). Friends see it when they click your marker, or as a 12-character flag if they turn message flags on."/>
+                                    </DockPanel>
+                                    <CheckBox Content="Show friends' message flags on the map" IsChecked="{Binding ShareShowMessageFlags}" Margin="0,0,0,8"
+                                              ToolTip="Show every friend's status as a short flag on the map (a 12-character preview). Off = you only see a friend's message when you click their marker."/>
+                                    <DockPanel Margin="0,0,0,4">
                                         <TextBlock Text="Keep pings for (s)" Width="110" VerticalAlignment="Center"/>
                                         <TextBox Text="{Binding ShareStaleSeconds, UpdateSourceTrigger=LostFocus}" Width="80" HorizontalAlignment="Left"
                                                  ToolTip="How long a friend's last position stays on your map. 0 = keep it until they send a newer one."/>

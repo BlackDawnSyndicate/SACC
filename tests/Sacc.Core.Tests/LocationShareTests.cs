@@ -45,6 +45,44 @@ public class LocationShareTests
     }
 
     [Fact]
+    public void StatusRoundTripsAndIsOmittedWhenEmpty()
+    {
+        var quiet = Sample();
+        Assert.Equal("", quiet.Status);
+        Assert.DoesNotContain("\"ms\"", LocationShare.Encode(quiet), StringComparison.OrdinalIgnoreCase);
+
+        var chatty = Sample() with { Status = "heading to the bunker, bring ammo" };
+        var back = LocationShare.TryParse(LocationShare.Encode(chatty));
+        Assert.Equal("heading to the bunker, bring ammo", back!.Status);
+    }
+
+    [Fact]
+    public void ClampStatusCapsAt144BytesWithoutSplittingAChar()
+    {
+        Assert.Equal("", LocationShare.ClampStatus(null));
+        Assert.Equal("", LocationShare.ClampStatus(""));
+
+        var longText = new string('a', 200);
+        var clamped = LocationShare.ClampStatus(longText);
+        Assert.Equal(144, System.Text.Encoding.UTF8.GetByteCount(clamped));
+
+        // Emoji are 4 UTF-8 bytes each; 40 of them = 160 bytes must trim to whole emoji within 144.
+        var emoji = string.Concat(System.Linq.Enumerable.Repeat("😀", 40));
+        var e = LocationShare.ClampStatus(emoji);
+        Assert.True(System.Text.Encoding.UTF8.GetByteCount(e) <= 144);
+        Assert.DoesNotContain('�', e);          // no replacement char
+        Assert.False(e.Length > 0 && char.IsHighSurrogate(e[^1]));   // no dangling surrogate
+    }
+
+    [Fact]
+    public void EncodeClampsAnOverlongStatus()
+    {
+        var loc = Sample() with { Status = new string('x', 500) };
+        var back = LocationShare.TryParse(LocationShare.Encode(loc));
+        Assert.Equal(144, System.Text.Encoding.UTF8.GetByteCount(back!.Status));
+    }
+
+    [Fact]
     public void OmitsIdentityFieldsWhenAbsentAndStillParses()
     {
         var loc = new SharedLocation { Id = "i:guid", Name = "Anon", X = 1, Y = 2, Z = 3, Updated = DateTimeOffset.UtcNow };
