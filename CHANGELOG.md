@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.60
+
+Changed the Map tab's overlay toggles into one unified "Overlays" list, bringing them in line with the base-map layers above: flags, vehicles, player tracks, saved locations, threat zones, hunting areas, patrol paths, island place names and water now sit together with a tooltip explaining each.
+Added a per-overlay opacity slider to the area overlays — threat zones, hunting areas, patrol paths, place names, water and the player-tracks layer — so you can fade a busy overlay back instead of only turning it fully on or off. Each overlay remembers its own fade, and the toggles themselves work exactly as before.
+
 ## 0.8.59
 
 Added bindable hotkeys for the position minimap: set a global shortcut in Settings to toggle Flight mode on/off and another to toggle auto Ctrl+C (position auto-updating). They work even while SCUM is the focused window, so you can flip either without alt-tabbing. Click the box, press your combo (Esc or Clear to unbind); pick keys the game doesn't use, since a bound hotkey is captured system-wide. Turning either on also switches the minimap on, and if a combo is already claimed by another app SACC tells you instead of failing silently.

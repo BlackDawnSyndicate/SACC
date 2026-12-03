@@ -142,6 +142,10 @@ public sealed class Settings
     /// <summary>Map tab: the base-map layer stack (tile types + temperature), top-to-bottom, with per-layer
     /// visibility and opacity. Reconciled with the map's offered types on load; empty until first used.</summary>
     public List<MapLayerState> MapLayers { get; set; } = new();
+    /// <summary>Map tab: per-overlay opacity (0.05–1), keyed by overlay id (e.g. "threat", "water", "tracks"), for
+    /// the area overlays shown in the unified Overlays list. Visibility stays on the individual MapShow* flags;
+    /// this only adds the fade. Absent key = fully opaque. Additive — never renames an existing setting (S-018).</summary>
+    public Dictionary<string, double> MapOverlayOpacity { get; set; } = new();
     /// <summary>The app's color scheme (see ThemeManager): changes the header and accent colors. "Default" keeps the original look.</summary>
     public string Theme { get; set; } = "Default";
     /// <summary>Player edition (PNUT-SACC): hide every admin tool and run as a navigation-only app. Toggled from the header.</summary>

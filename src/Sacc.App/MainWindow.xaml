@@ -160,6 +160,27 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
+                            <TextBlock Text="Overlays" Style="{StaticResource SectionLabel}" Margin="0,2,0,4"/>
+                            <ItemsControl ItemsSource="{Binding MapOverlayLayers}" Margin="0,0,0,8"
+                                          ToolTip="Show or hide each map overlay in one place; drag an area overlay's slider to fade it so the map shows through.">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="#141B1F" CornerRadius="3" Padding="4,3" Margin="0,0,0,3" ToolTip="{Binding Tip}">
+                                            <DockPanel>
+                                                <TextBlock DockPanel.Dock="Right" Text="{Binding OpacityPercent, StringFormat={}{0}%}" Width="34"
+                                                           TextAlignment="Right" VerticalAlignment="Center" Style="{StaticResource Muted}"
+                                                           Visibility="{Binding HasOpacity, Converter={StaticResource BoolToVisibility}}"/>
+                                                <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Visible}" Content="{Binding DisplayName}"
+                                                          VerticalAlignment="Center" MinWidth="120"/>
+                                                <Slider Minimum="0.05" Maximum="1" Value="{Binding Opacity}" VerticalAlignment="Center" Margin="6,0,4,0"
+                                                        IsEnabled="{Binding Visible}" AutomationProperties.Name="Overlay opacity"
+                                                        Visibility="{Binding HasOpacity, Converter={StaticResource BoolToVisibility}}"
+                                                        ToolTip="Overlay opacity: lower lets the map show through."/>
+                                            </DockPanel>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
                             <ComboBox ItemsSource="{Binding MapGridChoices}" SelectedValuePath="Key" DisplayMemberPath="Value"
                                       SelectedValue="{Binding MapGrid}" Margin="0,0,0,6" ToolTip="Sector / keypad grid overlay"/>
                             <DockPanel Margin="0,0,0,8">
@@ -177,21 +198,21 @@
                                         ToolTip="Read #ListFlags output you copied yourself"/>
                                 <Button DockPanel.Dock="Right" Command="{Binding RefreshFlagsCommand}" Content="Refresh" Padding="6,0" Margin="4,0,0,0"
                                         ToolTip="Sends #ListFlags 1 true, 2 true, … and reads each page from the clipboard"/>
-                                <CheckBox Content="{Binding MapFlagsLabel}" IsChecked="{Binding MapShowFlags}" VerticalAlignment="Center"
-                                          ToolTip="{Binding MapFlagsTip}"/>
+                                <TextBlock Text="{Binding MapFlagsLabel}" VerticalAlignment="Center"
+                                           ToolTip="{Binding MapFlagsTip}"/>
                             </DockPanel>
                             <DockPanel Margin="0,0,0,4">
                                 <Button DockPanel.Dock="Right" Command="{Binding PasteVehiclesCommand}" Content="Paste" Padding="6,0" Margin="4,0,0,0"
                                         ToolTip="Read #ListSpawnedVehicles output you copied yourself"/>
                                 <Button DockPanel.Dock="Right" Command="{Binding RefreshVehiclesCommand}" Content="Refresh" Padding="6,0" Margin="4,0,0,0"
                                         ToolTip="Sends #ListSpawnedVehicles true and reads the clipboard"/>
-                                <CheckBox Content="{Binding MapVehiclesLabel}" IsChecked="{Binding MapShowVehicles}" VerticalAlignment="Center"
-                                          ToolTip="{Binding MapVehiclesTip}"/>
+                                <TextBlock Text="{Binding MapVehiclesLabel}" VerticalAlignment="Center"
+                                           ToolTip="{Binding MapVehiclesTip}"/>
                             </DockPanel>
                             <TextBlock Margin="18,0,0,4" Style="{StaticResource Muted}" TextWrapping="Wrap"
                                        Text="Filter and act on vehicles in the Vehicles tab on the right →"/>
-                            <CheckBox Content="{Binding MapTracksLabel}" IsChecked="{Binding MapShowTracks}" Margin="0,0,0,2"
-                                      ToolTip="Where tracked players went: a ring and time where a run starts, a dot and time where it ends. No line joins separate sessions."/>
+                            <TextBlock Text="{Binding MapTracksLabel}" Margin="0,0,0,2" VerticalAlignment="Center" FontWeight="SemiBold"
+                                       ToolTip="Where tracked players went. Toggle the 'Player tracks' overlay above; set up what to track here."/>
                             <DockPanel Margin="18,0,0,4">
                                 <TextBlock DockPanel.Dock="Right" Text="h" VerticalAlignment="Center" Margin="3,0,0,0"/>
                                 <TextBox DockPanel.Dock="Right" Width="36" Text="{Binding MapTrackHours, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Track hours"
@@ -211,18 +232,6 @@
                                 <Button Command="{Binding ClearTracksCommand}" Content="Clear tracks" ToolTip="Delete every tracked point (tracks.csv)"/>
                             </WrapPanel>
                             </StackPanel>
-                            <CheckBox Content="Show saved locations" IsChecked="{Binding MapShowBookmarks}" Margin="0,0,0,8"/>
-                            <TextBlock Text="Island overlays" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
-                            <CheckBox Content="{Binding MapThreatZonesLabel}" IsChecked="{Binding MapShowThreatZones}" Margin="0,0,0,2"
-                                      ToolTip="The island's threat zones, where zombie/NPC hordes spawn: red = high threat (HTZ), amber = medium (MTZ). From the data bundled with SACC."/>
-                            <CheckBox Content="{Binding MapHuntingAreasLabel}" IsChecked="{Binding MapShowHuntingAreas}" Margin="0,0,0,2"
-                                      ToolTip="The island's hunting areas, where animals live (brown); purple = a mutant den. From the data bundled with SACC."/>
-                            <CheckBox Content="{Binding MapPatrolPathsLabel}" IsChecked="{Binding MapShowPatrolPaths}" Margin="0,0,0,2"
-                                      ToolTip="The routes the sentry mechs walk at military locations (orange dashed line, a dot at each spawner). From the data bundled with SACC."/>
-                            <CheckBox Content="{Binding MapLocationsLabel}" IsChecked="{Binding MapShowLocations}" Margin="0,0,0,2"
-                                      ToolTip="The island's place names (towns and POIs) at their centres. Names show as you zoom in. From the data bundled with SACC."/>
-                            <CheckBox Content="{Binding MapWaterLabel}" IsChecked="{Binding MapShowWater}" Margin="0,0,0,8"
-                                      ToolTip="The island's water: the saltwater sea (from the terrain grid — everything below sea level, coastline and the Z islands included) plus freshwater rivers and lakes mined from the base game. Fish are freshwater in rivers/lakes, saltwater at sea."/>
                         </StackPanel>
                         </ScrollViewer>
                         <TextBlock DockPanel.Dock="Bottom" Text="{Binding MapStatus}" Style="{StaticResource Muted}" Margin="0,6,0,0"/>

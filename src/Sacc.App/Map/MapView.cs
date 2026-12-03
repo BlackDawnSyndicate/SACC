@@ -125,6 +125,22 @@ public sealed partial class MapView : FrameworkElement
     public bool ShowLocations { get => _showLocations; set { _showLocations = value; InvalidateVisual(); } }
     private bool _showLocations;
 
+    // Per-overlay opacity (0.05–1) for the area overlays, driven by the unified Overlays list. 1 = opaque; the
+    // draw blocks wrap in PushOpacity when a value is < 1. Visibility still lives on the Show* flags above, so an
+    // overlay at low opacity is still only drawn when its flag is on. Order is unchanged in this slice.
+    public double TracksOpacity { get => _tracksOpacity; set { _tracksOpacity = value; InvalidateVisual(); } }
+    private double _tracksOpacity = 1.0;
+    public double ThreatOpacity { get => _threatOpacity; set { _threatOpacity = value; InvalidateVisual(); } }
+    private double _threatOpacity = 1.0;
+    public double HuntingOpacity { get => _huntingOpacity; set { _huntingOpacity = value; InvalidateVisual(); } }
+    private double _huntingOpacity = 1.0;
+    public double PatrolOpacity { get => _patrolOpacity; set { _patrolOpacity = value; InvalidateVisual(); } }
+    private double _patrolOpacity = 1.0;
+    public double LocationsOpacity { get => _locationsOpacity; set { _locationsOpacity = value; InvalidateVisual(); } }
+    private double _locationsOpacity = 1.0;
+    public double WaterOpacity { get => _waterOpacity; set { _waterOpacity = value; InvalidateVisual(); } }
+    private double _waterOpacity = 1.0;
+
     /// <summary>The loaded terrain height grid; the temperature overlay is computed from it.</summary>
     public GroundGrid? Terrain
     {
@@ -402,7 +418,13 @@ public sealed partial class MapView : FrameworkElement
                 else if (_zoom >= 3) Label(dc, name, p, 6);
             }
 
-        if (_showTracks) DrawTracks(dc);
+        if (_showTracks)
+        {
+            var tracksPushed = _tracksOpacity < 1.0;
+            if (tracksPushed) dc.PushOpacity(_tracksOpacity);
+            DrawTracks(dc);
+            if (tracksPushed) dc.Pop();
+        }
         DrawMission(dc);
 
         if ((_showPlayers || _showOnline) && _players != null)
@@ -789,48 +811,57 @@ public sealed partial class MapView : FrameworkElement
         // A hand-editable water overlay, once present, supersedes the mined rivers and lakes. The saltwater sea stays the
         // terrain detection (below sea level), drawn underneath, so the hand-drawn fresh water marries with the detected
         // sea into one hydrology overlay — the overlay carries rivers and lakes, the terrain carries the sea.
-        if (_showWater && _waterOverlay is { } overlay)
+        if (_showWater)
         {
-            DrawSeaCore(dc);
-            DrawEditableWater(dc, overlay);
-        }
-        else if (_showWater)
-        {
-            DrawSeaCore(dc);   // saltwater sea from the terrain grid (covers the island and the Z archipelago)
-
-            // Rivers: each river's water surface is mined as a closed, valley-filled outline — flooded out to its banks
-            // from the terrain below the water line and bounded so it can't overspill — so fill it like a lake. Older
-            // data (or a river whose valley couldn't be traced) carries a centreline instead, stroked at the river
-            // mesh's real world width with round joins/caps.
-            foreach (var w in _features.WaterBodies)
+            var waterPushed = _waterOpacity < 1.0;
+            if (waterPushed) dc.PushOpacity(_waterOpacity);
+            if (_waterOverlay is { } overlay)
             {
-                if (w.IsClosed || w.IsSaltwater || w.IsLand) continue;
-                var pts = w.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
-                if (w.Filled)
+                DrawSeaCore(dc);
+                DrawEditableWater(dc, overlay);
+            }
+            else
+            {
+                DrawSeaCore(dc);   // saltwater sea from the terrain grid (covers the island and the Z archipelago)
+
+                // Rivers: each river's water surface is mined as a closed, valley-filled outline — flooded out to its banks
+                // from the terrain below the water line and bounded so it can't overspill — so fill it like a lake. Older
+                // data (or a river whose valley couldn't be traced) carries a centreline instead, stroked at the river
+                // mesh's real world width with round joins/caps.
+                foreach (var w in _features.WaterBodies)
                 {
-                    if (pts.Count >= 3) dc.DrawGeometry(RiverBrush, WaterFresh.Pen, PolyGeometry(pts, true));
-                    continue;
+                    if (w.IsClosed || w.IsSaltwater || w.IsLand) continue;
+                    var pts = w.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
+                    if (w.Filled)
+                    {
+                        if (pts.Count >= 3) dc.DrawGeometry(RiverBrush, WaterFresh.Pen, PolyGeometry(pts, true));
+                        continue;
+                    }
+
+                    if (pts.Count < 2) continue;
+                    var widthCm = w.Width > 0 ? w.Width : RiverWidthCm;
+                    var thickness = Math.Max(RiverMinPixels, WorldToPixels(new Vec3(w.Points[0].X, w.Points[0].Y, 0), widthCm));
+                    dc.DrawGeometry(null, new Pen(RiverBrush, thickness)
+                    {
+                        LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round,
+                    }, PolyGeometry(pts, false));
                 }
 
-                if (pts.Count < 2) continue;
-                var widthCm = w.Width > 0 ? w.Width : RiverWidthCm;
-                var thickness = Math.Max(RiverMinPixels, WorldToPixels(new Vec3(w.Points[0].X, w.Points[0].Y, 0), widthCm));
-                dc.DrawGeometry(null, new Pen(RiverBrush, thickness)
+                // Lakes and reservoirs: filled from their own mined outline (the spline is the real shape).
+                foreach (var w in _features.WaterBodies)
                 {
-                    LineJoin = PenLineJoin.Round, StartLineCap = PenLineCap.Round, EndLineCap = PenLineCap.Round,
-                }, PolyGeometry(pts, false));
+                    if (!w.IsClosed || w.IsSaltwater || w.IsLand) continue;
+                    var pts = w.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
+                    if (pts.Count >= 3) dc.DrawGeometry(LakeFill, WaterFresh.Pen, PolyGeometry(pts, true));
+                }
             }
-
-            // Lakes and reservoirs: filled from their own mined outline (the spline is the real shape).
-            foreach (var w in _features.WaterBodies)
-            {
-                if (!w.IsClosed || w.IsSaltwater || w.IsLand) continue;
-                var pts = w.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
-                if (pts.Count >= 3) dc.DrawGeometry(LakeFill, WaterFresh.Pen, PolyGeometry(pts, true));
-            }
+            if (waterPushed) dc.Pop();
         }
 
         if (_showThreat)
+        {
+            var threatPushed = _threatOpacity < 1.0;
+            if (threatPushed) dc.PushOpacity(_threatOpacity);
             foreach (var z in _features.ThreatZones)
             {
                 var at = new Vec3(z.X, z.Y, 0);
@@ -853,8 +884,13 @@ public sealed partial class MapView : FrameworkElement
                 else dc.DrawEllipse(fill, pen, p, rx, ry);
                 if (labels) Label(dc, Pretty(z.Settings), p, 4);
             }
+            if (threatPushed) dc.Pop();
+        }
 
         if (_showHunting)
+        {
+            var huntingPushed = _huntingOpacity < 1.0;
+            if (huntingPushed) dc.PushOpacity(_huntingOpacity);
             foreach (var h in _features.HuntingAreas)
             {
                 var at = new Vec3(h.X, h.Y, 0);
@@ -865,8 +901,13 @@ public sealed partial class MapView : FrameworkElement
                 dc.DrawEllipse(fill, pen, p, r, r);
                 if (labels) Label(dc, Pretty(h.Biome), p, 4);
             }
+            if (huntingPushed) dc.Pop();
+        }
 
         if (_showPatrol)
+        {
+            var patrolPushed = _patrolOpacity < 1.0;
+            if (patrolPushed) dc.PushOpacity(_patrolOpacity);
             foreach (var route in _features.PatrolPaths)
             {
                 var pts = route.Points.Select(pt => WorldToScreen(new Vec3(pt.X, pt.Y, 0))).ToList();
@@ -881,8 +922,13 @@ public sealed partial class MapView : FrameworkElement
                 dc.DrawGeometry(null, PatrolPen, g);
                 dc.DrawEllipse(PatrolDot, null, pts[0], 3, 3); // the sentry's post
             }
+            if (patrolPushed) dc.Pop();
+        }
 
         if (_showLocations)
+        {
+            var locationsPushed = _locationsOpacity < 1.0;
+            if (locationsPushed) dc.PushOpacity(_locationsOpacity);
             foreach (var loc in _features.Locations)
             {
                 var p = WorldToScreen(new Vec3(loc.X, loc.Y, 0));
@@ -890,6 +936,8 @@ public sealed partial class MapView : FrameworkElement
                 dc.DrawGeometry(LocationFill, MarkerOutline, Diamond(p, 4));
                 if (_zoom >= 2.5) Label(dc, loc.Name, p, 5);
             }
+            if (locationsPushed) dc.Pop();
+        }
     }
 
     private static StreamGeometry PolyGeometry(IReadOnlyList<Point> pts, bool closed)

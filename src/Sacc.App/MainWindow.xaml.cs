@@ -441,6 +441,12 @@ public partial class MainWindow : Window
         v.ShowPatrolPaths = _vm.MapShowPatrolPaths;
         v.ShowLocations = _vm.MapShowLocations;
         v.ShowWater = _vm.MapShowWater;
+        v.TracksOpacity = _vm.OverlayOpacity("tracks");
+        v.ThreatOpacity = _vm.OverlayOpacity("threat");
+        v.HuntingOpacity = _vm.OverlayOpacity("hunting");
+        v.PatrolOpacity = _vm.OverlayOpacity("patrol");
+        v.LocationsOpacity = _vm.OverlayOpacity("locations");
+        v.WaterOpacity = _vm.OverlayOpacity("water");
         v.WaterOverlay = _vm.WaterLayer;   // the editable overlay supersedes the mined water when present
         v.ShowFishing = _vm.MapShowFishing;
         v.FishSet = _vm.MapFishSpecies;
