@@ -238,6 +238,31 @@ public sealed partial class MainViewModel : ObservableObject
         set { Settings.FlightMode = value; Raise(); Save(); MinimapChanged?.Invoke(); }
     }
 
+    /// <summary>Raised when a global-hotkey binding changes, so the window owner re-registers the system hotkeys.</summary>
+    public event Action? HotkeysChanged;
+
+    /// <summary>Global hotkey that toggles flight mode (canonical <see cref="Sacc.Core.Hotkey"/> string; empty = unbound).</summary>
+    public string HotkeyFlightMode
+    {
+        get => Settings.HotkeyFlightMode;
+        set { Settings.HotkeyFlightMode = value ?? ""; Raise(); Save(); HotkeysChanged?.Invoke(); }
+    }
+
+    /// <summary>Global hotkey that toggles auto Ctrl+C position updating (empty = unbound).</summary>
+    public string HotkeyAutoCopy
+    {
+        get => Settings.HotkeyAutoCopy;
+        set { Settings.HotkeyAutoCopy = value ?? ""; Raise(); Save(); HotkeysChanged?.Invoke(); }
+    }
+
+    private string _hotkeyStatus = "";
+    /// <summary>A note about hotkey registration (e.g. a combo another app already owns); empty when all bindings took.</summary>
+    public string HotkeyStatus
+    {
+        get => _hotkeyStatus;
+        set { _hotkeyStatus = value; Raise(); }
+    }
+
     public double FlightTerrainWarnAglM
     {
         get => Settings.FlightTerrainWarnAglM;

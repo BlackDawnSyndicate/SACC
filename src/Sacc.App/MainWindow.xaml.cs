@@ -104,6 +104,9 @@ public partial class MainWindow : Window
     private bool _airborne;
     private FlightAlarms _lastAlarms = FlightAlarms.None;   // last evaluated warnings, re-sounded when an audio toggle changes
 
+    // System-wide hotkeys that toggle flight mode / auto Ctrl+C even while SCUM holds focus.
+    private GlobalHotkeys? _hotkeys;
+
     private void WireMinimap()
     {
         _clipboard = new ClipboardMonitor();
@@ -111,8 +114,55 @@ public partial class MainWindow : Window
         _autoCopy = new System.Windows.Threading.DispatcherTimer();
         _autoCopy.Tick += (_, _) => { if (_vm.MinimapEnabled && _vm.MinimapAutoCopy) _vm.TryAutoCopyPosition(); };
         _vm.MinimapChanged += ApplyMinimapSetting;
+        _vm.HotkeysChanged += ApplyHotkeys;
         ApplyMinimapSetting();
     }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        // The HWND exists now, so global hotkeys can bind to it.
+        _hotkeys = new GlobalHotkeys(new WindowInteropHelper(this).Handle);
+        ApplyHotkeys();
+    }
+
+    // (Re)register the global hotkeys from settings — on startup and whenever a binding changes. A combo Windows
+    // refuses (already owned by another app) is surfaced via HotkeyStatus so a bound-but-dead key is never a silent
+    // no-op (S-002). Each hotkey also turns the minimap on when enabling, so the toggle always does something visible.
+    private void ApplyHotkeys()
+    {
+        if (_hotkeys == null) return;
+        _hotkeys.Clear();
+        var failed = new List<string>();
+
+        Register(_vm.HotkeyFlightMode, "flight mode", ToggleFlightModeHotkey);
+        Register(_vm.HotkeyAutoCopy, "auto Ctrl+C", ToggleAutoCopyHotkey);
+
+        _vm.HotkeyStatus = failed.Count == 0 ? "" : "In use by another app: " + string.Join("; ", failed);
+
+        void Register(string text, string label, Action action)
+        {
+            if (!Sacc.Core.Hotkey.TryParse(text, out var hk)) return;   // unbound / unparseable: nothing to register
+            if (!_hotkeys!.TryRegister(hk, action)) failed.Add($"{hk.Format()} ({label})");
+        }
+    }
+
+    private void ToggleFlightModeHotkey()
+    {
+        var on = !_vm.FlightMode;
+        if (on && !_vm.MinimapEnabled) _vm.MinimapEnabled = true;   // flight HUD needs the minimap on
+        _vm.FlightMode = on;
+    }
+
+    private void ToggleAutoCopyHotkey()
+    {
+        var on = !_vm.MinimapAutoCopy;
+        if (on && !_vm.MinimapEnabled) _vm.MinimapEnabled = true;   // auto-updating needs the minimap on
+        _vm.MinimapAutoCopy = on;
+    }
+
+    private void ClearFlightHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyFlightMode = "";
+    private void ClearAutoCopyHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyAutoCopy = "";
 
     // Start/stop the auto Ctrl+C timer to match the current settings.
     private void ApplyAutoCopy()
@@ -637,6 +687,7 @@ public partial class MainWindow : Window
         _vm.Save();
         _vm.BroadcastClosedOnExit();   // tell watchers we've closed, if we were broadcasting (best-effort, brief)
         _autoCopy?.Stop();
+        _hotkeys?.Dispose();
         _clipboard?.Dispose();
         _minimap?.Close();
         base.OnClosing(e);

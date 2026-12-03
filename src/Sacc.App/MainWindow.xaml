@@ -1626,6 +1626,28 @@
                                     <CheckBox IsChecked="{Binding FlightStallAudio}" Content="Stall callout"
                                               ToolTip="Play the 'stall' callout."/>
                                 </StackPanel>
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,8,0,10"/>
+                                <TextBlock Text="Hotkeys" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" TextWrapping="Wrap"
+                                           Text="Global shortcuts that fire even while SCUM is the focused window. Click a box and press the combo (Esc or Clear to unbind). Pick keys the game doesn't use — a bound hotkey is captured system-wide, so the game won't see it."/>
+                                <DockPanel Style="{StaticResource Field}">
+                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle flight mode"/>
+                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearFlightHotkey_Click"
+                                            AutomationProperties.Name="Clear flight mode hotkey"/>
+                                    <infra:HotkeyBox Hotkey="{Binding HotkeyFlightMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="Flight mode hotkey"
+                                                     ToolTip="Click, then press a key combo (e.g. Ctrl+Alt+F) to toggle flight mode on/off from anywhere. Turning it on also switches the minimap on. Esc / Backspace / Clear unbinds."/>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Field}">
+                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle auto Ctrl+C"/>
+                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearAutoCopyHotkey_Click"
+                                            AutomationProperties.Name="Clear auto copy hotkey"/>
+                                    <infra:HotkeyBox Hotkey="{Binding HotkeyAutoCopy, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="Auto copy hotkey"
+                                                     ToolTip="Click, then press a key combo to toggle position auto-updating (auto Ctrl+C) on/off from anywhere. Turning it on also switches the minimap on. Esc / Backspace / Clear unbinds."/>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Foreground="#E8A33A" TextWrapping="Wrap" Text="{Binding HotkeyStatus}"/>
                             </StackPanel></Border>
 
                             <!-- Range rings -->

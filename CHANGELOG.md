@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.59
+
+Added bindable hotkeys for the position minimap: set a global shortcut in Settings to toggle Flight mode on/off and another to toggle auto Ctrl+C (position auto-updating). They work even while SCUM is the focused window, so you can flip either without alt-tabbing. Click the box, press your combo (Esc or Clear to unbind); pick keys the game doesn't use, since a bound hotkey is captured system-wide. Turning either on also switches the minimap on, and if a combo is already claimed by another app SACC tells you instead of failing silently.
+
 ## 0.8.58
 
 Added status tags to location sharing: a Settings dropdown with presets — MAYDAY! and Need a Ride — that broadcast with your position and change how your marker looks to friends (a red alert marker for Mayday, amber for Need a Ride), with the tag text always shown on the map. Picking a preset fills in your status message too; "None" leaves your own custom message.

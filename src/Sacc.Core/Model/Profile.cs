@@ -249,6 +249,14 @@ public sealed class Settings
     public bool FlightSinkRateAudio { get; set; } = true;
     /// <summary>Play the "stall" callout.</summary>
     public bool FlightStallAudio { get; set; } = true;
+
+    /// <summary>Global hotkey that toggles flight mode on/off, even while SCUM has focus (e.g. "Ctrl+Alt+F").
+    /// Stored as a <see cref="Sacc.Core.Hotkey"/> string; empty = unbound. Pick a combo the game doesn't use —
+    /// a bound hotkey is captured system-wide, so the game won't see it.</summary>
+    public string HotkeyFlightMode { get; set; } = "";
+    /// <summary>Global hotkey that toggles auto Ctrl+C position updating on/off, even while SCUM has focus. Stored
+    /// as a <see cref="Sacc.Core.Hotkey"/> string; empty = unbound.</summary>
+    public string HotkeyAutoCopy { get; set; } = "";
 }
 
 public sealed class PlayerRecord
