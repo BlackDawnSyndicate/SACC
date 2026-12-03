@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.44
+
+Added a High Contrast color scheme to the theme picker, for maximum legibility.
+Changed danger and success text to adapt to the active theme — brighter on dark schemes, deeper on light ones — so warnings and confirmations stay readable in every theme.
+
 ## 0.8.43
 
 Reorganised the PNUT-SACC manual into clear sections: first-time setup (how PNUT-SACC and full SACC relate, install, and getting yourself on the map), the player features both modes share, what admin mode adds, the one-time Discord setup for a group, troubleshooting, and a guide to the other bundled docs.
