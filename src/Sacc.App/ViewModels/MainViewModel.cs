@@ -45,6 +45,7 @@ public sealed partial class MainViewModel : ObservableObject
         FavoriteItems = new(_profile.FavoriteItems);
         FavoriteVehicles = new(_profile.FavoriteVehicles);
         History = new(_profile.History);
+        InitIntel();          // load the observation historian + register feeds before anything records into it
         InitKits();
         InitContainers();
         InitTracking();
@@ -725,6 +726,7 @@ public sealed partial class MainViewModel : ObservableObject
         if (parsed.Count == 0) { Status = "No SteamID64s found in that text."; return; }
         SahImport.MergePlayers(Players, parsed);
         RecordTracks(parsed);
+        RecordPlayers(parsed);
         // #ListPlayers lists who is online, so this batch is the new "online now" set.
         _profile.PlayersListedAt = parsed.Max(p => p.LastSeen);
         RefreshPlayersView();

@@ -241,6 +241,7 @@ public sealed partial class MainViewModel
     private void FlagsUpdated(string status)
     {
         _profile.FlagsListedAt = DateTime.Now;
+        RecordFlags(Flags.ToList());
         Raise(nameof(MapFlagsLabel));
         Raise(nameof(MapFlagsTip));
         MapShowFlags = true;

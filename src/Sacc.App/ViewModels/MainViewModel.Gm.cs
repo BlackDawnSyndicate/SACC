@@ -367,6 +367,7 @@ public sealed partial class MainViewModel
         if (parsed.Count == 0) { Status = "No vehicle locations (X= Y= Z=) found in that text."; return; }
         _profile.Vehicles = parsed;
         _profile.VehiclesListedAt = DateTime.Now;
+        RecordVehicles(parsed);
         RebuildVehicleItems();   // refresh the Vehicles bar list to match
         Raise(nameof(GmVehiclesLabel));
         Raise(nameof(MapVehiclesLabel));

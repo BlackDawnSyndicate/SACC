@@ -28,6 +28,9 @@ public static class AppPaths
     public static string Ground => Path.Combine(Root, "ground.json");
     /// <summary>Tracked player positions, appended to while tracking is on.</summary>
     public static string Tracks => Path.Combine(Root, "tracks.csv");
+    /// <summary>The collection historian: every entity SACC observes, appended as JSON Lines (the general
+    /// successor to <see cref="Tracks"/>). Edition-scoped by what the app can see.</summary>
+    public static string Observations => Path.Combine(Root, "observations.jsonl");
 
     /// <summary>Your own landscape height grid (.scgh), written by GM spawn → Load…; overrides any bundled grid.</summary>
     public static string UserTerrain => Path.Combine(Root, "terrain.scgh");

@@ -16,11 +16,25 @@ public sealed class ObservationLog
     /// <summary>Every observation, in the order recorded.</summary>
     public IReadOnlyList<Observation> All => _items;
 
-    public void Add(Observation o) => _items.Add(o);
+    /// <summary>
+    /// Raised after one or more observations are appended, with just the new batch, so a persister can write
+    /// them through (and the UI can react) without re-scanning the log. Not raised by <see cref="Clear"/> or by
+    /// a zero-length <see cref="AddRange"/>.
+    /// </summary>
+    public event Action<IReadOnlyList<Observation>>? Appended;
+
+    public void Add(Observation o)
+    {
+        _items.Add(o);
+        Appended?.Invoke(new[] { o });
+    }
 
     public void AddRange(IEnumerable<Observation> observations)
     {
-        foreach (var o in observations) _items.Add(o);
+        var batch = observations as IReadOnlyList<Observation> ?? observations.ToList();
+        if (batch.Count == 0) return;
+        _items.AddRange(batch);
+        Appended?.Invoke(batch);
     }
 
     public void Clear() => _items.Clear();

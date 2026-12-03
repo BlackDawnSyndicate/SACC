@@ -60,7 +60,16 @@ public sealed partial class MainViewModel
     });
 
     /// <summary>Your last known position (world cm), fed from the window's clipboard pipeline; broadcast when enabled.</summary>
-    public Vec3? CurrentPosition { get; set; }
+    private Vec3? _currentPosition;
+    public Vec3? CurrentPosition
+    {
+        get => _currentPosition;
+        set
+        {
+            _currentPosition = value;
+            if (value is { } p) RecordSelf(p);   // SACC-as-sensor: your own track goes into the historian too
+        }
+    }
 
     /// <summary>Friends' latest shared positions (you excluded, stale ones dropped). The map renders these.</summary>
     public IReadOnlyList<SharedLocation> SharedLocations { get; private set; } = Array.Empty<SharedLocation>();
@@ -316,6 +325,7 @@ public sealed partial class MainViewModel
             SharedLocations = all.Where(l => l.Id != mine && !l.IsExpired(now, Settings.ShareStaleSeconds)).ToList();
             SharedMarkers = SharedLocations.Select(BuildMarker).ToList();
             SharedLocationsChanged?.Invoke();
+            RecordSharedPings(SharedLocations);   // anyone whose broadcast we can see is a passive sighting
             var flagged = SharedMarkers.Count(m => m.Suspect);
             ShareStatus = $"Sharing: {SharedLocations.Count} friend(s) on the map"
                 + (flagged > 0 ? $" ({flagged} flagged)" : "")

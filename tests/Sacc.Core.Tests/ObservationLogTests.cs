@@ -21,6 +21,20 @@ public class ObservationLogTests
     }
 
     [Fact]
+    public void Appended_FiresWithJustTheNewBatch()
+    {
+        var log = new ObservationLog();
+        var seen = new List<Observation>();
+        log.Appended += batch => seen.AddRange(batch);
+
+        log.Add(Obs("A", 0));
+        log.AddRange(new[] { Obs("B", 1), Obs("C", 2) });
+        log.AddRange(Array.Empty<Observation>());   // no-op: must not fire
+
+        Assert.Equal(3, seen.Count);
+    }
+
+    [Fact]
     public void ForEntity_ReturnsOnlyThatEntity_OldestFirst()
     {
         var log = new ObservationLog();
