@@ -255,6 +255,20 @@ public sealed partial class MainViewModel : ObservableObject
         set { Settings.HotkeyAutoCopy = value ?? ""; Raise(); Save(); HotkeysChanged?.Invoke(); }
     }
 
+    /// <summary>Global hotkey that zooms the minimap in one level (empty = unbound).</summary>
+    public string HotkeyZoomIn
+    {
+        get => Settings.HotkeyZoomIn;
+        set { Settings.HotkeyZoomIn = value ?? ""; Raise(); Save(); HotkeysChanged?.Invoke(); }
+    }
+
+    /// <summary>Global hotkey that zooms the minimap out one level (empty = unbound).</summary>
+    public string HotkeyZoomOut
+    {
+        get => Settings.HotkeyZoomOut;
+        set { Settings.HotkeyZoomOut = value ?? ""; Raise(); Save(); HotkeysChanged?.Invoke(); }
+    }
+
     private string _hotkeyStatus = "";
     /// <summary>A note about hotkey registration (e.g. a combo another app already owns); empty when all bindings took.</summary>
     public string HotkeyStatus

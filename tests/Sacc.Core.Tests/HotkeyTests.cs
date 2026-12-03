@@ -65,4 +65,16 @@ public class HotkeyTests
             Assert.Equal(name, hk.Format());
         }
     }
+
+    [Theory]
+    [InlineData("Alt+P")]
+    [InlineData("Alt+O")]
+    [InlineData("Plus")]     // the + / = key (OEM_PLUS), named so the "+" separator stays unambiguous
+    [InlineData("Minus")]    // the - / _ key (OEM_MINUS)
+    public void DefaultBindings_ParseAndRoundTrip(string binding)
+    {
+        Assert.True(Hotkey.TryParse(binding, out var hk));
+        Assert.True(hk.IsBound);
+        Assert.Equal(binding, hk.Format());
+    }
 }

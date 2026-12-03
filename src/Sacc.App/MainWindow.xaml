@@ -1656,6 +1656,22 @@
                                                      AutomationProperties.Name="Auto copy hotkey"
                                                      ToolTip="Click, then press a key combo to toggle position auto-updating (auto Ctrl+C) on/off from anywhere. Turning it on also switches the minimap on. Esc / Backspace / Clear unbinds."/>
                                 </DockPanel>
+                                <DockPanel Style="{StaticResource Field}">
+                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Zoom minimap in"/>
+                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearZoomInHotkey_Click"
+                                            AutomationProperties.Name="Clear zoom in hotkey"/>
+                                    <infra:HotkeyBox Hotkey="{Binding HotkeyZoomIn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="Zoom in hotkey"
+                                                     ToolTip="Click, then press a key to zoom the minimap in one level (default +). Changes show live while the minimap is on screen. Esc / Backspace / Clear unbinds."/>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Field}">
+                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Zoom minimap out"/>
+                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearZoomOutHotkey_Click"
+                                            AutomationProperties.Name="Clear zoom out hotkey"/>
+                                    <infra:HotkeyBox Hotkey="{Binding HotkeyZoomOut, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="Zoom out hotkey"
+                                                     ToolTip="Click, then press a key to zoom the minimap out one level (default -). Changes show live while the minimap is on screen. Esc / Backspace / Clear unbinds."/>
+                                </DockPanel>
                                 <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Foreground="#E8A33A" TextWrapping="Wrap" Text="{Binding HotkeyStatus}"/>
                             </StackPanel></Border>
 

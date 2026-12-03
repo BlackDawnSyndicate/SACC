@@ -137,6 +137,8 @@ public partial class MainWindow : Window
 
         Register(_vm.HotkeyFlightMode, "flight mode", ToggleFlightModeHotkey);
         Register(_vm.HotkeyAutoCopy, "auto Ctrl+C", ToggleAutoCopyHotkey);
+        Register(_vm.HotkeyZoomIn, "zoom in", () => NudgeZoomHotkey(+1));
+        Register(_vm.HotkeyZoomOut, "zoom out", () => NudgeZoomHotkey(-1));
 
         _vm.HotkeyStatus = failed.Count == 0 ? "" : "In use by another app: " + string.Join("; ", failed);
 
@@ -161,8 +163,18 @@ public partial class MainWindow : Window
         _vm.MinimapAutoCopy = on;
     }
 
+    // Step the minimap zoom and, when the overlay is on screen, re-center at the new zoom so the change shows at once.
+    // Off screen it just updates the stored zoom (applied next time the minimap is shown). MinimapZoom clamps to 0..8.
+    private void NudgeZoomHotkey(double delta)
+    {
+        _vm.MinimapZoom += delta;
+        if (_minimap != null && _lastPos is { } p) _minimap.MoveTo(p, _vm.MinimapZoom, _vm.MinimapRotate);
+    }
+
     private void ClearFlightHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyFlightMode = "";
     private void ClearAutoCopyHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyAutoCopy = "";
+    private void ClearZoomInHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyZoomIn = "";
+    private void ClearZoomOutHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyZoomOut = "";
 
     // Start/stop the auto Ctrl+C timer to match the current settings.
     private void ApplyAutoCopy()

@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.61
+
+Gave the minimap hotkeys sensible defaults and added two more: Alt+P toggles flight mode (piloting), Alt+O toggles auto Ctrl+C, and the + / − keys zoom the minimap in and out a level. Zoom changes show live while the minimap is on screen. Rebind or clear any of them in Settings as before. (If you already set these hotkeys by hand they're left as you had them — the defaults only fill in unbound ones.)
+
 ## 0.8.60
 
 Changed the Map tab's overlay toggles into one unified "Overlays" list, bringing them in line with the base-map layers above: flags, vehicles, player tracks, saved locations, threat zones, hunting areas, patrol paths, island place names and water now sit together with a tooltip explaining each.

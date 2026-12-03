@@ -254,13 +254,19 @@ public sealed class Settings
     /// <summary>Play the "stall" callout.</summary>
     public bool FlightStallAudio { get; set; } = true;
 
-    /// <summary>Global hotkey that toggles flight mode on/off, even while SCUM has focus (e.g. "Ctrl+Alt+F").
-    /// Stored as a <see cref="Sacc.Core.Hotkey"/> string; empty = unbound. Pick a combo the game doesn't use —
-    /// a bound hotkey is captured system-wide, so the game won't see it.</summary>
-    public string HotkeyFlightMode { get; set; } = "";
+    /// <summary>Global hotkey that toggles flight mode (piloting) on/off, even while SCUM has focus. Stored as a
+    /// <see cref="Sacc.Core.Hotkey"/> string; empty = unbound. Pick a combo the game doesn't use — a bound hotkey is
+    /// captured system-wide, so the game won't see it. Default Alt+P.</summary>
+    public string HotkeyFlightMode { get; set; } = "Alt+P";
     /// <summary>Global hotkey that toggles auto Ctrl+C position updating on/off, even while SCUM has focus. Stored
-    /// as a <see cref="Sacc.Core.Hotkey"/> string; empty = unbound.</summary>
-    public string HotkeyAutoCopy { get; set; } = "";
+    /// as a <see cref="Sacc.Core.Hotkey"/> string; empty = unbound. Default Alt+O.</summary>
+    public string HotkeyAutoCopy { get; set; } = "Alt+O";
+    /// <summary>Global hotkey that zooms the minimap in one level. Stored as a <see cref="Sacc.Core.Hotkey"/> string;
+    /// empty = unbound. Default the "+" key.</summary>
+    public string HotkeyZoomIn { get; set; } = "Plus";
+    /// <summary>Global hotkey that zooms the minimap out one level. Stored as a <see cref="Sacc.Core.Hotkey"/> string;
+    /// empty = unbound. Default the "-" key.</summary>
+    public string HotkeyZoomOut { get; set; } = "Minus";
 }
 
 public sealed class PlayerRecord
