@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.48
+
+The command palette (Ctrl+K) now jumps straight to a panel inside a view, not just the view. Type "fishing" to land on the Map's Fishing tab, "players" for the online-players bar, "containers" for the Spawner's Containers tab, and so on — it switches to the right view, reveals the panel if it was collapsed, and selects the tab for you.
+
 ## 0.8.47
 
 Reorganized the Settings tab into cards — one tidy block per topic (Connection & timing, Sending behavior, Spawning, Position minimap, Range rings, Units, Actions, and Location sharing) instead of two long columns. The cards reflow to fit your window width, so Settings is easier to scan and find things in.

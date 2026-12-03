@@ -12,6 +12,7 @@ public class PaletteIndexTests
         new(PaletteKind.Command,  "cmd:spawn-item","Spawn item", "", "spawner give"),
         new(PaletteKind.Command,  "cmd:teleport",  "Teleport",   "", "move tp"),
         new(PaletteKind.Location, "loc:0",         "Base camp",  "", "home notes"),
+        new(PaletteKind.Panel,    "panel:Map/Fishing", "Fishing", "Map panel", "map fishing fish spots"),
     };
 
     [Fact]
@@ -56,5 +57,14 @@ public class PaletteIndexTests
     public void NoMatch_ReturnsEmpty()
     {
         Assert.Empty(PaletteIndex.Search(Entries, "zzzznomatch"));
+    }
+
+    [Fact]
+    public void PanelEntry_DeepLink_RanksByExactTitle()
+    {
+        // The user's example: typing "fishing" lands on the Map's Fishing sub-panel.
+        var r = PaletteIndex.Search(Entries, "fishing");
+        Assert.Equal("panel:Map/Fishing", r[0].Id);
+        Assert.Equal(PaletteKind.Panel, r[0].Kind);
     }
 }

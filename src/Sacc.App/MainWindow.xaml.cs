@@ -374,10 +374,45 @@ public partial class MainWindow : Window
             "Settings" => SettingsTab,
             _ => MapTab,
         };
+        _vm.PanelRequested += SelectPanel;
         _vm.PaletteToggled += open =>
         {
             if (open) Dispatcher.BeginInvoke(() => { PaletteBox.Focus(); PaletteBox.SelectAll(); });
         };
+    }
+
+    // Deep-link from the palette into a sub-panel: reveal the hosting panel if collapsed, then select the inner tab.
+    // The view switch itself already happened via NavigateRequested.
+    private void SelectPanel(string view, string panel)
+    {
+        switch (view)
+        {
+            case "Map":
+                if (panel is "Players" or "Vehicles")   // the right bar
+                {
+                    if (RightBarCol.Width.Value <= 0) ToggleRightPanel_Click(this, new RoutedEventArgs());
+                    SelectTabByHeader(RightBar, panel);
+                }
+                else                                     // the left tool tabs
+                {
+                    if (LeftPanelCol.Width.Value <= 0) ToggleLeftPanel_Click(this, new RoutedEventArgs());
+                    SelectTabByHeader(MapLeftTabs, panel);
+                }
+                break;
+            case "Spawner": SelectTabByHeader(SpawnerTabs, panel); break;
+            case "Missions": SelectTabByHeader(MissionInnerTabs, panel); break;
+        }
+    }
+
+    // Select the tab whose header text matches, skipping any that are hidden (edition/dev-gated).
+    private static void SelectTabByHeader(TabControl tabs, string header)
+    {
+        foreach (var item in tabs.Items)
+            if (item is TabItem { Visibility: Visibility.Visible } ti && ti.Header as string == header)
+            {
+                tabs.SelectedItem = ti;
+                return;
+            }
     }
 
     private void PaletteBox_PreviewKeyDown(object sender, KeyEventArgs e)

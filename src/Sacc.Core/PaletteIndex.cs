@@ -1,7 +1,9 @@
 namespace Sacc.Core;
 
 /// <summary>What a command-palette row does, so the UI can dispatch it.</summary>
-public enum PaletteKind { Nav, Command, Location, Macro }
+/// <remarks><see cref="Panel"/> deep-links into a sub-panel of a view (e.g. the Map's Fishing tab); its
+/// Id is "panel:&lt;view&gt;/&lt;panel&gt;", which the window splits to navigate and select the inner tab.</remarks>
+public enum PaletteKind { Nav, Command, Location, Macro, Panel }
 
 /// <summary>
 /// One searchable command-palette row. <see cref="Id"/> is a stable, kind-prefixed identity (e.g. "nav:Map",

@@ -15,6 +15,9 @@ public sealed partial class MainViewModel
 {
     /// <summary>The window maps these targets ("Map", "Kits", …) to its tabs; keeps nav out of the view-model.</summary>
     public event Action<string>? NavigateRequested;
+    /// <summary>Deep-link into a sub-panel: (view, panel) e.g. ("Map","Fishing"). The window un-collapses the
+    /// hosting panel and selects the inner tab. Always preceded by a <see cref="NavigateRequested"/> for the view.</summary>
+    public event Action<string, string>? PanelRequested;
     /// <summary>Raised when the palette opens/closes so the window can focus the search box.</summary>
     public event Action<bool>? PaletteToggled;
 
@@ -80,6 +83,30 @@ public sealed partial class MainViewModel
         }
         list.Add(new(PaletteKind.Nav, "nav:Settings", "Settings", "Open Settings", "options preferences view"));
 
+        // Sub-panels: deep-link straight to the functionality inside a view (the tab within the tab).
+        // Titled by the exact tab header so an exact-title query (e.g. "fishing") ranks it first; gated to
+        // match the view's own visibility so we never offer a hidden panel.
+        //   Map's left tool tabs (available in both editions unless individually gated):
+        list.Add(new(PaletteKind.Panel, "panel:Map/Layers", "Layers", "Map panel", "map layers overlays show hide"));
+        list.Add(new(PaletteKind.Panel, "panel:Map/Fishing", "Fishing", "Map panel", "map fishing fish spots rod"));
+        list.Add(new(PaletteKind.Panel, "panel:Map/Locations", "Locations", "Map panel", "map locations bookmarks saved places"));
+        list.Add(new(PaletteKind.Panel, "panel:Map/Watch", "Watch", "Map panel", "map watch impersonation ledger pnut"));
+        if (IsAdminEdition)
+            list.Add(new(PaletteKind.Panel, "panel:Map/GM spawn", "GM spawn", "Map panel", "map gm spawn teleport god"));
+        if (IsDevMode)
+            list.Add(new(PaletteKind.Panel, "panel:Map/Water", "Water", "Map panel", "map water edit rivers"));
+        //   Map's right bar + the admin-only views, all gated to admin:
+        if (IsAdminEdition)
+        {
+            list.Add(new(PaletteKind.Panel, "panel:Map/Players", "Players", "Map panel", "map players online who connected"));
+            list.Add(new(PaletteKind.Panel, "panel:Map/Vehicles", "Vehicles", "Map panel", "map vehicles cars list"));
+            list.Add(new(PaletteKind.Panel, "panel:Spawner/Items", "Items", "Spawner panel", "spawner items spawn give"));
+            list.Add(new(PaletteKind.Panel, "panel:Spawner/Vehicles", "Vehicles", "Spawner panel", "spawner vehicles cars spawn"));
+            list.Add(new(PaletteKind.Panel, "panel:Spawner/Containers", "Containers", "Spawner panel", "spawner containers crates"));
+            list.Add(new(PaletteKind.Panel, "panel:Missions/Plan", "Plan", "Missions panel", "missions plan design objectives"));
+            list.Add(new(PaletteKind.Panel, "panel:Missions/Run", "Run", "Missions panel", "missions run execute start"));
+        }
+
         // Catalog commands (admin only: player mode can't send). Opens the Console builder for review, never sends.
         if (IsAdminEdition)
             foreach (var c in _catalog.Commands)
@@ -124,6 +151,17 @@ public sealed partial class MainViewModel
                     var b = Bookmarks[i];
                     NavigateRequested?.Invoke("Map");
                     MapGoRequested?.Invoke(new Vec3(b.X, b.Y, b.Z), 5);
+                }
+                break;
+            case PaletteKind.Panel:
+                var target = entry.Id["panel:".Length..];      // "<view>/<panel>"
+                var slash = target.IndexOf('/');
+                if (slash > 0)
+                {
+                    var view = target[..slash];
+                    var panel = target[(slash + 1)..];
+                    NavigateRequested?.Invoke(view);           // switch to the hosting view first
+                    PanelRequested?.Invoke(view, panel);       // then reveal + select the inner panel
                 }
                 break;
         }

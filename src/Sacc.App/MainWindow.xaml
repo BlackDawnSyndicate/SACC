@@ -226,7 +226,7 @@
                         </StackPanel>
                         </ScrollViewer>
                         <TextBlock DockPanel.Dock="Bottom" Text="{Binding MapStatus}" Style="{StaticResource Muted}" Margin="0,6,0,0"/>
-                        <TabControl>
+                        <TabControl x:Name="MapLeftTabs">
                             <TabItem Header="Layers">
                                 <DockPanel Margin="0,4,0,0">
                                     <StackPanel DockPanel.Dock="Top">
@@ -952,7 +952,7 @@
 
             <!-- ============================================================ Spawner -->
             <TabItem Header="Spawner" x:Name="SpawnerTab" Visibility="Collapsed">
-                <TabControl>
+                <TabControl x:Name="SpawnerTabs">
                     <TabItem Header="Items">
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -1220,7 +1220,7 @@
                     </DockPanel>
 
                     <!-- Right: plan or run the selected phase -->
-                    <TabControl Grid.Column="4" IsEnabled="{Binding HasMission}">
+                    <TabControl Grid.Column="4" x:Name="MissionInnerTabs" IsEnabled="{Binding HasMission}">
                         <TabItem Header="Plan">
                             <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                 <StackPanel Margin="0,6,4,0">
