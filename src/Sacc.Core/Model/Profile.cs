@@ -216,8 +216,17 @@ public sealed class Settings
     /// <summary>Sink-rate warning (feet/minute): a "sink rate / pull up" callout sounds when descending faster than this
     /// while airborne. 0 disables it.</summary>
     public double FlightSinkRateWarnFpm { get; set; } = 1000;
-    /// <summary>Play the flight warning sounds. Off = instruments only, no audio.</summary>
+    /// <summary>Landing inhibit height (AGL, meters): at or below this, warnings go silent (you're probably landing).
+    /// Stored in metres (the profile key never changes units); the UI shows and accepts it in feet. Default 50 ft.</summary>
+    public double FlightLandingInhibitAglM { get; set; } = 15.24;   // 50 ft
+    /// <summary>Play the flight warning sounds. Off = instruments only, no audio (master switch over the three below).</summary>
     public bool FlightAudioEnabled { get; set; } = true;
+    /// <summary>Play the terrain "woop woop / terrain / pull up" callout.</summary>
+    public bool FlightTerrainAudio { get; set; } = true;
+    /// <summary>Play the "sink rate / pull up" callout.</summary>
+    public bool FlightSinkRateAudio { get; set; } = true;
+    /// <summary>Play the "stall" callout.</summary>
+    public bool FlightStallAudio { get; set; } = true;
 }
 
 public sealed class PlayerRecord

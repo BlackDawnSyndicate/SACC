@@ -98,6 +98,7 @@ public partial class MainWindow : Window
     private Vec3? _prevFlightPos;
     private double _prevFlightT;
     private bool _airborne;
+    private FlightAlarms _lastAlarms = FlightAlarms.None;   // last evaluated warnings, re-sounded when an audio toggle changes
 
     private void WireMinimap()
     {
@@ -183,14 +184,28 @@ public partial class MainWindow : Window
         _minimap.SetFlight(dyn, aglM, mslM);
 
         _airborne = ComputeAirborne(aglM, dyn);
-        // Unknown airspeed (no valid fix pair yet) must never trip the stall warning, so pass +inf; likewise an
-        // unknown vertical speed must never trip the sink-rate warning, so pass 0 (level) until a valid fix pair.
+        // Unknown airspeed/ground speed (no valid fix pair yet) must never trip the stall or the stopped-landing
+        // inhibit, so pass +inf; likewise an unknown vertical speed must never trip sink rate, so pass 0 (level).
         var airspeed = dyn.Valid ? dyn.AirspeedKmh : double.PositiveInfinity;
+        var groundSpeed = dyn.Valid ? dyn.GroundSpeedKmh : double.PositiveInfinity;
         var vSpeed = dyn.Valid ? dyn.VerticalSpeedMs : 0.0;
         var sinkWarnMs = Sacc.Core.Units.FpmToMs(_vm.FlightSinkRateWarnFpm);
-        var alarms = FlightAlarms.Evaluate(aglM, airspeed, vSpeed, _airborne,
-                                           _vm.FlightTerrainWarnAglM, _vm.FlightStallSpeedKmh, sinkWarnMs);
-        _flightAudio.Apply(alarms, _vm.FlightAudioEnabled);
+        _lastAlarms = FlightAlarms.Evaluate(aglM, airspeed, groundSpeed, vSpeed, _airborne,
+                                            _vm.FlightTerrainWarnAglM, _vm.FlightStallSpeedKmh, sinkWarnMs,
+                                            _vm.FlightLandingInhibitAglM);
+        ApplyFlightAudio();
+    }
+
+    // Sound the last-evaluated alarms, each gated by its own on/off toggle and the master audio switch. Called on
+    // every fix and when an audio toggle changes, so muting a sound takes effect at once.
+    private void ApplyFlightAudio()
+    {
+        var a = _lastAlarms;
+        var audible = new FlightAlarms(
+            a.Terrain && _vm.FlightTerrainAudio,
+            a.SinkRate && _vm.FlightSinkRateAudio,
+            a.Stall && _vm.FlightStallAudio);
+        _flightAudio.Apply(audible, _vm.FlightAudioEnabled);
     }
 
     // Airborne latch with hysteresis so neither warning fires while on the ground. With a terrain grid, "airborne"
@@ -215,13 +230,15 @@ public partial class MainWindow : Window
     {
         if (_minimap == null) return;
         _minimap.SetFlightMode(_vm.FlightMode);
-        if (!_vm.FlightMode) { _flightAudio.Stop(); _prevFlightPos = null; _airborne = false; return; }
+        if (!_vm.FlightMode) { _flightAudio.Stop(); _lastAlarms = FlightAlarms.None; _prevFlightPos = null; _airborne = false; return; }
         if (_lastPos is { } p)
         {
             var ground = _vm.MapTerrainGrid?.At(p.X, p.Y);
             _minimap.SetFlight(FlightDynamics.Invalid,
                 Sacc.Core.Altitude.AglMetres(p.Z, ground), Sacc.Core.Altitude.MslMetres(p.Z));
         }
+        // A sound toggle (master or per-alarm) routes here via MinimapChanged; re-sound the current alarms at once.
+        ApplyFlightAudio();
     }
 
     /// <summary>Feed the minimap the player's altitude at <paramref name="loc"/>: MSL from Z, AGL from the terrain grid.</summary>

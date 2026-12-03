@@ -264,10 +264,38 @@ public sealed partial class MainViewModel : ObservableObject
         set { Settings.FlightSinkRateWarnFpm = Math.Max(0, value); Raise(); Save(); }
     }
 
+    /// <summary>The landing-inhibit height in feet (aviation units), for the settings UI. Stored internally in metres
+    /// so the profile key never changes units; whole-foot display avoids a long converted decimal in the text box.</summary>
+    public double FlightLandingInhibitAglFt
+    {
+        get => Math.Round(Sacc.Core.Units.ToFeet(Settings.FlightLandingInhibitAglM));
+        set { Settings.FlightLandingInhibitAglM = Math.Max(0, Sacc.Core.Units.FeetToMetres(value)); Raise(); Raise(nameof(FlightLandingInhibitAglM)); Save(); }
+    }
+
+    public double FlightLandingInhibitAglM => Settings.FlightLandingInhibitAglM;
+
     public bool FlightAudioEnabled
     {
         get => Settings.FlightAudioEnabled;
         set { Settings.FlightAudioEnabled = value; Raise(); Save(); MinimapChanged?.Invoke(); }
+    }
+
+    public bool FlightTerrainAudio
+    {
+        get => Settings.FlightTerrainAudio;
+        set { Settings.FlightTerrainAudio = value; Raise(); Save(); MinimapChanged?.Invoke(); }
+    }
+
+    public bool FlightSinkRateAudio
+    {
+        get => Settings.FlightSinkRateAudio;
+        set { Settings.FlightSinkRateAudio = value; Raise(); Save(); MinimapChanged?.Invoke(); }
+    }
+
+    public bool FlightStallAudio
+    {
+        get => Settings.FlightStallAudio;
+        set { Settings.FlightStallAudio = value; Raise(); Save(); MinimapChanged?.Invoke(); }
     }
 
     // ---- minimap range rings

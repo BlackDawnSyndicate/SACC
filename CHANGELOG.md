@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.54
+
+Added individual on/off switches for each Flight mode callout (terrain, sink rate, stall), under the master "Play flight warning sounds" toggle — mute just the ones you don't want.
+Added a landing inhibit: when you slow to a stop or drop below a set height above ground (default 50 ft, configurable), all warnings go quiet — you're probably landing, not in trouble. Above that height they work as before.
+
 ## 0.8.53
 
 Changed Flight mode's terrain warning so it stays quiet while you're climbing: the "terrain / pull up" callout no longer sounds when you're gaining height, only when level or descending toward the ground. Sink-rate and stall warnings are unaffected.

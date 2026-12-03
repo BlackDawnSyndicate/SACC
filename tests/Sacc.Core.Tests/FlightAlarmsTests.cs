@@ -7,31 +7,34 @@ public class FlightAlarmsTests
 {
     // ~1000 ft/min as a positive metres/second descent threshold, used by the non-sink cases (level flight → no sink).
     private const double SinkWarnMs = 5.08;
+    // ~50 ft landing floor in metres; below it the landing inhibit silences everything.
+    private const double LandFloorM = 15;
+    // A cruising ground speed, comfortably above the "stopped" threshold, for cases that should stay airborne-warning.
+    private const double Cruise = 200;
 
     [Fact]
     public void OnGround_NothingFires_EvenWhenSlowAndLow()
     {
-        var a = FlightAlarms.Evaluate(aglM: 0, airspeedKmh: 0, verticalSpeedMs: -20, airborne: false,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
-        Assert.False(a.Terrain);
-        Assert.False(a.SinkRate);
-        Assert.False(a.Stall);
+        var a = FlightAlarms.Evaluate(aglM: 0, airspeedKmh: 0, groundSpeedKmh: 0, verticalSpeedMs: -20, airborne: false,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
+        Assert.False(a.Any);
     }
 
     [Fact]
     public void LowAgl_WhileAirborne_FiresTerrain()
     {
-        var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: 200, verticalSpeedMs: 0, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: 0, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.True(a.Terrain);
+        Assert.False(a.SinkRate);
         Assert.False(a.Stall);
     }
 
     [Fact]
     public void SlowAirspeed_WhileAirborneAndHigh_FiresStall()
     {
-        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: 50, verticalSpeedMs: 0, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: 50, groundSpeedKmh: 45, verticalSpeedMs: 0, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.False(a.Terrain);
         Assert.False(a.SinkRate);
         Assert.True(a.Stall);
@@ -40,8 +43,8 @@ public class FlightAlarmsTests
     [Fact]
     public void LowAndSlow_FiresTerrainAndStallTogether()
     {
-        var a = FlightAlarms.Evaluate(aglM: 20, airspeedKmh: 30, verticalSpeedMs: 0, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: 30, groundSpeedKmh: 25, verticalSpeedMs: 0, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.True(a.Terrain);
         Assert.True(a.Stall);
         Assert.False(a.SinkRate);
@@ -50,34 +53,24 @@ public class FlightAlarmsTests
     [Fact]
     public void UnknownAgl_DoesNotFireTerrain()
     {
-        var a = FlightAlarms.Evaluate(aglM: null, airspeedKmh: 200, verticalSpeedMs: 0, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: null, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: 0, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.False(a.Terrain);
-    }
-
-    [Fact]
-    public void NegativeAgl_BelowSampledTerrain_FiresTerrain()
-    {
-        var a = FlightAlarms.Evaluate(aglM: -5, airspeedKmh: 200, verticalSpeedMs: 0, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
-        Assert.True(a.Terrain);
     }
 
     [Fact]
     public void LowButClimbing_DoesNotFireTerrain()
     {
-        // Below the terrain floor but climbing at 5 m/s — the terrain "pull up" is inhibited.
-        var a = FlightAlarms.Evaluate(aglM: 20, airspeedKmh: 200, verticalSpeedMs: 5, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: 5, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.False(a.Terrain);
     }
 
     [Fact]
     public void LowAndClimbingButSlow_StillFiresStall_NotTerrain()
     {
-        // Stall is independent of climb state, so it still sounds; terrain stays inhibited while climbing.
-        var a = FlightAlarms.Evaluate(aglM: 20, airspeedKmh: 50, verticalSpeedMs: 5, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: 50, groundSpeedKmh: 45, verticalSpeedMs: 5, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.False(a.Terrain);
         Assert.True(a.Stall);
     }
@@ -85,18 +78,16 @@ public class FlightAlarmsTests
     [Fact]
     public void LowAndLevel_StillFiresTerrain()
     {
-        // A gentle climb under the inhibit threshold (here level) does not inhibit terrain.
-        var a = FlightAlarms.Evaluate(aglM: 20, airspeedKmh: 200, verticalSpeedMs: 0.2, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: 0.2, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.True(a.Terrain);
     }
 
     [Fact]
     public void FastDescent_WhileAirborne_FiresSinkRate()
     {
-        // Descending at 10 m/s (~1,969 ft/min), well past the ~1,000 ft/min threshold, with AGL safe and airspeed fine.
-        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: 200, verticalSpeedMs: -10, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: -10, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.False(a.Terrain);
         Assert.True(a.SinkRate);
         Assert.False(a.Stall);
@@ -105,25 +96,24 @@ public class FlightAlarmsTests
     [Fact]
     public void GentleDescent_WithinLimit_DoesNotFireSinkRate()
     {
-        // Descending at 3 m/s (~591 ft/min), inside the threshold.
-        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: 200, verticalSpeedMs: -3, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: -3, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.False(a.SinkRate);
     }
 
     [Fact]
     public void Climb_NeverFiresSinkRate()
     {
-        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: 200, verticalSpeedMs: +15, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: +15, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.False(a.SinkRate);
     }
 
     [Fact]
     public void LowAndDescendingFast_FiresTerrainAndSinkRateTogether()
     {
-        var a = FlightAlarms.Evaluate(aglM: 20, airspeedKmh: 200, verticalSpeedMs: -12, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: -12, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.True(a.Terrain);
         Assert.True(a.SinkRate);
     }
@@ -131,8 +121,8 @@ public class FlightAlarmsTests
     [Fact]
     public void SlowAndDescendingFast_FiresSinkRateAndStallTogether()
     {
-        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: 50, verticalSpeedMs: -12, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: 50, groundSpeedKmh: 45, verticalSpeedMs: -12, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.True(a.SinkRate);
         Assert.True(a.Stall);
         Assert.False(a.Terrain);
@@ -141,8 +131,8 @@ public class FlightAlarmsTests
     [Fact]
     public void LowSlowAndDescendingFast_FiresAllThree()
     {
-        var a = FlightAlarms.Evaluate(aglM: 20, airspeedKmh: 50, verticalSpeedMs: -12, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs);
+        var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: 50, groundSpeedKmh: 45, verticalSpeedMs: -12, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.True(a.Terrain);
         Assert.True(a.SinkRate);
         Assert.True(a.Stall);
@@ -151,8 +141,35 @@ public class FlightAlarmsTests
     [Fact]
     public void ZeroSinkThreshold_DisablesSinkRate()
     {
-        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: 200, verticalSpeedMs: -20, airborne: true,
-                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: 0);
+        var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: -20, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: 0, landingInhibitAglM: LandFloorM);
         Assert.False(a.SinkRate);
+    }
+
+    [Fact]
+    public void Stopped_SilencesEverything_ProbablyLanding()
+    {
+        // Hovering/parked (ground speed at the stopped threshold) low and descending: landing inhibit → silence.
+        var a = FlightAlarms.Evaluate(aglM: 100, airspeedKmh: 3, groundSpeedKmh: 3, verticalSpeedMs: -12, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
+        Assert.False(a.Any);
+    }
+
+    [Fact]
+    public void BelowLandingFloor_SilencesEverything_ProbablyLanding()
+    {
+        // Below the 50 ft floor, moving and slow and sinking: still silenced — you're touching down.
+        var a = FlightAlarms.Evaluate(aglM: 10, airspeedKmh: 30, groundSpeedKmh: Cruise, verticalSpeedMs: -12, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
+        Assert.False(a.Any);
+    }
+
+    [Fact]
+    public void AboveLandingFloor_StillWarns()
+    {
+        // Just above the floor, low and slow and sinking → all three still fire.
+        var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: 50, groundSpeedKmh: 45, verticalSpeedMs: -12, airborne: true,
+                                      terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
+        Assert.True(a.Any);
     }
 }
