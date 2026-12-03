@@ -576,6 +576,8 @@
                                     Visibility="{Binding MapHover, Converter={StaticResource NotEmptyToVisibility}}">
                                 <TextBlock Text="{Binding MapHover}" Foreground="White" FontFamily="Cascadia Mono, Consolas"/>
                             </Border>
+                            <!-- Transient departure notices ("X has stopped location sharing" / "closed the client" / "timed out"). -->
+                            <StackPanel x:Name="MapNotices" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,8,0,0" IsHitTestVisible="False"/>
                             <!-- Attribution: a condition of NOTIMEO's permission. Keep it visible whenever their layers show. -->
                             <Border HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="6" Padding="6,2" CornerRadius="3" Background="#D0FFFFFF">
                                 <TextBlock>

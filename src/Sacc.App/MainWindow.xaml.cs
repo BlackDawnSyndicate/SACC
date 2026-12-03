@@ -3,6 +3,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Animation;
 using Sacc.App.Game;
 using Sacc.App.Infrastructure;
 using Sacc.App.ViewModels;
@@ -329,6 +331,7 @@ public partial class MainWindow : Window
         _vm.FishSelectPush += f => MapCanvas.SelectedFish = f;
         MapCanvas.FishWaterClicked += _vm.FishWaterPicked;
         _vm.SharedLocationsChanged += SyncMap;   // redraw friends on the map (and minimap) as positions arrive
+        _vm.FriendDeparted += d => ShowMapNotice(d.Message);   // flash a fading notice when a friend stops sharing
         _vm.WaterEditPush += PushWaterEdit;
         _vm.WaterSelectPush += f => MapCanvas.SelectedWater = f;
         PushWaterEdit();
@@ -575,6 +578,29 @@ public partial class MainWindow : Window
         var (x, y) = _vm.MapPoint is { } p ? (p.X, p.Y) : MapCanvas.CenterWorld;
         var zoom = Math.Clamp((int)Math.Round(MapCanvas.Zoom), 0, 8);
         _vm.OpenScumMapCommand.Execute(FormattableString.Invariant($"{x:0.####},{y:0.####},{Math.Max(zoom, 4)}"));
+    }
+
+    // A fading banner on the Map for a friend's departure ("… has stopped location sharing" / "… closed the client" /
+    // "… timed out"). Stacks a few, holds briefly, then fades and removes itself. Called on the UI thread (share tick).
+    private void ShowMapNotice(string text)
+    {
+        var border = new Border
+        {
+            Background = new SolidColorBrush(Color.FromArgb(0xC8, 0, 0, 0)),
+            BorderBrush = new SolidColorBrush(Color.FromRgb(0x5F, 0xCB, 0x6B)),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(4),
+            Padding = new Thickness(10, 4, 10, 4),
+            Margin = new Thickness(0, 0, 0, 4),
+            IsHitTestVisible = false,
+            Child = new TextBlock { Text = text, Foreground = Brushes.White, FontWeight = FontWeights.SemiBold },
+        };
+        MapNotices.Children.Add(border);
+        while (MapNotices.Children.Count > 4) MapNotices.Children.RemoveAt(0);
+
+        var fade = new DoubleAnimation(1, 0, TimeSpan.FromSeconds(1)) { BeginTime = TimeSpan.FromSeconds(5) };
+        fade.Completed += (_, _) => MapNotices.Children.Remove(border);
+        border.BeginAnimation(UIElement.OpacityProperty, fade);
     }
 
     protected override void OnClosing(CancelEventArgs e)
