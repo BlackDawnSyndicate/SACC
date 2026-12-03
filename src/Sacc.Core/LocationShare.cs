@@ -3,6 +3,16 @@ using System.Text.Json.Serialization;
 
 namespace Sacc.Core;
 
+/// <summary>Why a sharer stopped broadcasting, carried in their final position message (their "last broadcast").
+/// <see cref="None"/> is an ordinary live position. A silent disappearance (no final message) is read by watchers
+/// as a timeout, which has no wire value since the departing client never sent it.</summary>
+public enum DepartReason
+{
+    None = 0,
+    Stopped = 1,   // the player turned location sharing / broadcasting off
+    Closed = 2,    // the player closed SACC
+}
+
 /// <summary>
 /// One player's shared position (PNUT location sharing). It travels as the content of a Discord channel message —
 /// each sharer keeps a single message they edit with their latest position, and everyone reads the channel to see
@@ -29,6 +39,8 @@ public sealed record SharedLocation
     public double Z { get; init; }
     /// <summary>When this position was last reported (UTC).</summary>
     public DateTimeOffset Updated { get; init; }
+    /// <summary>Set on a final "last broadcast" to say the player has stopped; <see cref="DepartReason.None"/> on a live fix.</summary>
+    public DepartReason Depart { get; init; } = DepartReason.None;
 
     /// <summary>Whether this fix is older than <paramref name="maxAge"/> as of <paramref name="now"/> (drop it off the map).</summary>
     public bool IsStale(DateTimeOffset now, TimeSpan maxAge) => now - Updated > maxAge;
@@ -61,6 +73,7 @@ public static class LocationShare
         public double Y { get; set; }
         public double Z { get; set; }
         public long T { get; set; }   // Updated, unix milliseconds
+        public byte? G { get; set; }  // depart reason (1=stopped, 2=closed), omitted on a live fix
     }
 
     private static readonly JsonSerializerOptions Options = new()
@@ -78,6 +91,7 @@ public static class LocationShare
             D = string.IsNullOrEmpty(loc.DiscordId) ? null : loc.DiscordId,
             Dn = string.IsNullOrEmpty(loc.DiscordName) ? null : loc.DiscordName,
             X = loc.X, Y = loc.Y, Z = loc.Z, T = loc.Updated.ToUnixTimeMilliseconds(),
+            G = loc.Depart == DepartReason.None ? null : (byte)loc.Depart,
         };
         return Prefix + JsonSerializer.Serialize(dto, Options);
     }
@@ -101,6 +115,7 @@ public static class LocationShare
                 Y = dto.Y,
                 Z = dto.Z,
                 Updated = DateTimeOffset.FromUnixTimeMilliseconds(dto.T),
+                Depart = dto.G is 1 ? DepartReason.Stopped : dto.G is 2 ? DepartReason.Closed : DepartReason.None,
             };
         }
         catch (JsonException)

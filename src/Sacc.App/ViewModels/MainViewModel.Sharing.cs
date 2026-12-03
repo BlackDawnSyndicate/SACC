@@ -16,6 +16,7 @@ public sealed partial class MainViewModel
 {
     private readonly DiscordLocationClient _share = new();
     private readonly IdentityLedger _ledger = new();
+    private readonly DepartureTracker _departures = new();
     private DispatcherTimer? _shareTimer;
     private bool _shareBusy;
     private SteamUser? _steam;
@@ -76,16 +77,32 @@ public sealed partial class MainViewModel
     /// <summary>Raised when <see cref="SharedLocations"/> changes, so the window can push them onto the map.</summary>
     public event Action? SharedLocationsChanged;
 
+    /// <summary>Raised once per friend who stops broadcasting: a final "stopped"/"closed" broadcast, or an inferred timeout.</summary>
+    public event Action<Departure>? FriendDeparted;
+
     public bool ShareEnabled
     {
         get => Settings.ShareEnabled;
-        set { if (Settings.ShareEnabled == value) return; Settings.ShareEnabled = value; Raise(); Save(); ApplySharing(); }
+        set
+        {
+            if (Settings.ShareEnabled == value) return;
+            var wasBroadcasting = Settings.ShareEnabled && Settings.ShareBroadcast;
+            Settings.ShareEnabled = value; Raise(); Save();
+            if (!value && wasBroadcasting) _ = BroadcastDepartureAsync(DepartReason.Stopped);
+            ApplySharing();
+        }
     }
 
     public bool ShareBroadcast
     {
         get => Settings.ShareBroadcast;
-        set { if (Settings.ShareBroadcast == value) return; Settings.ShareBroadcast = value; Raise(); Save(); }
+        set
+        {
+            if (Settings.ShareBroadcast == value) return;
+            var wasBroadcasting = Settings.ShareEnabled && Settings.ShareBroadcast;
+            Settings.ShareBroadcast = value; Raise(); Save();
+            if (!value && wasBroadcasting) _ = BroadcastDepartureAsync(DepartReason.Stopped);
+        }
     }
 
     /// <summary>Whether a built-in generic SACC bot is baked into this build (so the built-in-bot option can be offered).</summary>
@@ -283,6 +300,37 @@ public sealed partial class MainViewModel
         return string.IsNullOrWhiteSpace(p?.Nickname) ? null : p.Nickname;
     }
 
+    /// <summary>
+    /// Post a final "last broadcast" carrying why we're leaving (<see cref="DepartReason.Stopped"/> when sharing is
+    /// turned off, <see cref="DepartReason.Closed"/> on app exit). Edits our single webhook message, so watchers read
+    /// the reason and announce it; best-effort — a failure to reach Discord on the way out is swallowed.
+    /// </summary>
+    private async Task BroadcastDepartureAsync(DepartReason reason, CancellationToken ct = default)
+    {
+        if (!_share.CanPost) return;
+        var p = CurrentPosition ?? default;
+        var bye = new SharedLocation
+        {
+            Id = ResolveShareId(),
+            Name = string.IsNullOrWhiteSpace(Settings.ShareName) ? "Player" : Settings.ShareName,
+            SteamId = ShareSteamId,
+            DiscordId = Settings.ShareDiscordId,
+            DiscordName = Settings.ShareDiscordName,
+            X = p.X, Y = p.Y, Z = p.Z,
+            Updated = DateTimeOffset.UtcNow,
+            Depart = reason,
+        };
+        try { await _share.UpsertAsync(bye, ct); } catch { /* best effort on the way out */ }
+    }
+
+    /// <summary>Called on app exit: if we were broadcasting, post a final "closed the client" broadcast (blocking, briefly).</summary>
+    public void BroadcastClosedOnExit()
+    {
+        if (!(Settings.ShareEnabled && Settings.ShareBroadcast && _share.CanPost)) return;
+        try { BroadcastDepartureAsync(DepartReason.Closed).Wait(TimeSpan.FromMilliseconds(1500)); }
+        catch { /* best effort on the way out */ }
+    }
+
     private async Task ShareTickAsync()
     {
         if (_shareBusy || !_share.IsConfigured) return;
@@ -308,6 +356,11 @@ public sealed partial class MainViewModel
             var now = DateTimeOffset.UtcNow;
             var mine = ResolveShareId();
 
+            // Departures: announce once when a friend's broadcast ends — their final "stopped"/"closed" reason, or a
+            // timeout inferred from a stale/absent fix. Fed the friends-only view (self excluded), expired kept in.
+            var departed = _departures.Update(all.Where(l => l.Id != mine).ToList(), now);
+            foreach (var d in departed) FriendDeparted?.Invoke(d);
+
             // Ledger: record every identity combo we see (ours included), keep the newest, flag collisions.
             var changed = false;
             foreach (var l in all)
@@ -327,9 +380,13 @@ public sealed partial class MainViewModel
             SharedLocationsChanged?.Invoke();
             RecordSharedPings(SharedLocations);   // anyone whose broadcast we can see is a passive sighting
             var flagged = SharedMarkers.Count(m => m.Suspect);
-            ShareStatus = $"Sharing: {SharedLocations.Count} friend(s) on the map"
+            var summary = $"Sharing: {SharedLocations.Count} friend(s) on the map"
                 + (flagged > 0 ? $" ({flagged} flagged)" : "")
                 + $" • {(Settings.ShareBroadcast ? "broadcasting" : "watching only")}.";
+            // Surface this tick's departures ahead of the summary so they're visible in the sharing panel.
+            ShareStatus = departed.Count > 0
+                ? string.Join(" • ", departed.Select(d => d.Message)) + " • " + summary
+                : summary;
         }
         catch (Exception ex)
         {

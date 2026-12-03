@@ -32,6 +32,19 @@ public class LocationShareTests
     }
 
     [Fact]
+    public void DepartReasonRoundTripsAndIsOmittedWhenLive()
+    {
+        var live = Sample();
+        Assert.Equal(DepartReason.None, live.Depart);
+        Assert.DoesNotContain("\"g\"", LocationShare.Encode(live));
+        Assert.Equal(DepartReason.None, LocationShare.TryParse(LocationShare.Encode(live))!.Depart);
+
+        var bye = live with { Depart = DepartReason.Closed };
+        var back = LocationShare.TryParse(LocationShare.Encode(bye));
+        Assert.Equal(DepartReason.Closed, back!.Depart);
+    }
+
+    [Fact]
     public void OmitsIdentityFieldsWhenAbsentAndStillParses()
     {
         var loc = new SharedLocation { Id = "i:guid", Name = "Anon", X = 1, Y = 2, Z = 3, Updated = DateTimeOffset.UtcNow };

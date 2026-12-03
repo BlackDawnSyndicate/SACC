@@ -588,6 +588,7 @@ public partial class MainWindow : Window
             _vm.Settings.MinimapSize = _minimap.Width;
         }
         _vm.Save();
+        _vm.BroadcastClosedOnExit();   // tell watchers we've closed, if we were broadcasting (best-effort, brief)
         _autoCopy?.Stop();
         _clipboard?.Dispose();
         _minimap?.Close();

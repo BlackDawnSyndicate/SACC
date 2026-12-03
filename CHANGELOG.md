@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.55
+
+Added a final "last broadcast" to location sharing: when you stop sharing you post one last update so your friends see why your marker went away — "X has stopped location sharing" when you turn it off, or "X has closed the client" when you quit SACC. If someone just drops off with no final update, watchers now show "X has timed out" instead of leaving a stale marker guessing. The notice shows in the sharing panel's status line.
+
 ## 0.8.54
 
 Added individual on/off switches for each Flight mode callout (terrain, sink rate, stall), under the master "Play flight warning sounds" toggle — mute just the ones you don't want.
