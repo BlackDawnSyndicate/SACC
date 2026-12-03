@@ -92,6 +92,13 @@ public partial class MainWindow : Window
     private Vec3? _lastPos;
     private System.Windows.Threading.DispatcherTimer? _autoCopy;
 
+    // Flight mode: derive speeds/pitch from successive timestamped fixes and sound GPWS/stall warnings.
+    private readonly FlightAudio _flightAudio = new();
+    private readonly System.Diagnostics.Stopwatch _flightClock = System.Diagnostics.Stopwatch.StartNew();
+    private Vec3? _prevFlightPos;
+    private double _prevFlightT;
+    private bool _airborne;
+
     private void WireMinimap()
     {
         _clipboard = new ClipboardMonitor();
@@ -134,6 +141,7 @@ public partial class MainWindow : Window
         _lastPos = loc;
         _minimap.MoveTo(loc, _vm.MinimapZoom, _vm.MinimapRotate);
         PushAltitude(loc);
+        UpdateFlight(loc);
         if (_vm.MinimapMode == MinimapMode.Always) _minimap.ShowSteady();
         else _minimap.Pulse(_vm.MinimapFadeSeconds);
     }
@@ -141,7 +149,7 @@ public partial class MainWindow : Window
     private async void ApplyMinimapSetting()
     {
         ApplyAutoCopy();
-        if (!_vm.MinimapEnabled) { _minimap?.HideNow(); return; }
+        if (!_vm.MinimapEnabled) { _flightAudio.Stop(); _minimap?.HideNow(); return; }
         EnsureMinimap();
         await EnsureMinimapMapAsync();
         if (_minimap!.HasMap)
@@ -150,8 +158,66 @@ public partial class MainWindow : Window
             if (_lastPos is { } p) { _minimap.MoveTo(p, _vm.MinimapZoom, _vm.MinimapRotate); PushAltitude(p); }  // re-apply zoom/rotate on setting change
         }
         ApplyMinimapRangeRings();
+        RefreshFlightMode();
         if (_vm.MinimapMode == MinimapMode.Always) _minimap.ShowSteady();
         else _minimap.HideNow();                                  // On-copy: stay hidden until a Ctrl+C arrives
+    }
+
+    /// <summary>Process a new position fix for flight mode: derive instruments, evaluate warnings, drive audio.</summary>
+    private void UpdateFlight(Vec3 loc)
+    {
+        if (_minimap == null) return;
+        _minimap.SetFlightMode(_vm.FlightMode);
+        if (!_vm.FlightMode) { _flightAudio.Stop(); _prevFlightPos = null; _airborne = false; return; }
+
+        var now = _flightClock.Elapsed.TotalSeconds;
+        var dyn = _prevFlightPos is { } prev
+            ? FlightDynamics.From(prev, _prevFlightT, loc, now)
+            : FlightDynamics.Invalid;
+        _prevFlightPos = loc;
+        _prevFlightT = now;
+
+        var ground = _vm.MapTerrainGrid?.At(loc.X, loc.Y);
+        var aglM = Sacc.Core.Altitude.AglMetres(loc.Z, ground);
+        var mslM = Sacc.Core.Altitude.MslMetres(loc.Z);
+        _minimap.SetFlight(dyn, aglM, mslM, _vm.Settings.HeightUnit);
+
+        _airborne = ComputeAirborne(aglM, dyn);
+        // Unknown airspeed (no valid fix pair yet) must never trip the stall warning, so pass +inf.
+        var airspeed = dyn.Valid ? dyn.AirspeedKmh : double.PositiveInfinity;
+        var alarms = FlightAlarms.Evaluate(aglM, airspeed, _airborne, _vm.FlightTerrainWarnAglM, _vm.FlightStallSpeedKmh);
+        _flightAudio.Apply(alarms, _vm.FlightAudioEnabled);
+    }
+
+    // Airborne latch with hysteresis so neither warning fires while on the ground. With a terrain grid, "airborne"
+    // means clearly above the ground; without one, infer it from airspeed (fast = flying, near-stationary = landed).
+    private bool ComputeAirborne(double? aglM, FlightDynamics d)
+    {
+        if (aglM is { } agl)
+        {
+            if (agl > 15) _airborne = true;
+            else if (agl < 8) _airborne = false;
+        }
+        else if (d.Valid)
+        {
+            if (d.AirspeedKmh > 90) _airborne = true;
+            else if (d.AirspeedKmh < 5) _airborne = false;
+        }
+        return _airborne;
+    }
+
+    /// <summary>Apply a flight-mode setting change without a new fix: toggle the HUD, refresh from the last fix, mute audio when off.</summary>
+    private void RefreshFlightMode()
+    {
+        if (_minimap == null) return;
+        _minimap.SetFlightMode(_vm.FlightMode);
+        if (!_vm.FlightMode) { _flightAudio.Stop(); _prevFlightPos = null; _airborne = false; return; }
+        if (_lastPos is { } p)
+        {
+            var ground = _vm.MapTerrainGrid?.At(p.X, p.Y);
+            _minimap.SetFlight(FlightDynamics.Invalid,
+                Sacc.Core.Altitude.AglMetres(p.Z, ground), Sacc.Core.Altitude.MslMetres(p.Z), _vm.Settings.HeightUnit);
+        }
     }
 
     /// <summary>Feed the minimap the player's altitude at <paramref name="loc"/>: MSL from Z, AGL from the terrain grid.</summary>

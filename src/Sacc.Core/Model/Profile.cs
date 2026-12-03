@@ -204,6 +204,16 @@ public sealed class Settings
     public double MinimapRangeOuterM { get; set; } = 500;
     /// <summary>Number of rings (used when <see cref="MinimapRangeByCount"/> is true).</summary>
     public int MinimapRangeCount { get; set; } = 5;
+
+    /// <summary>Turn the minimap into a flight HUD: altitude dials, airspeed/ground speed (km/h), a flight-path
+    /// attitude indicator, and GPWS/stall audio warnings. Works best with Auto Ctrl+C on (needs regular fixes).</summary>
+    public bool FlightMode { get; set; }
+    /// <summary>Terrain warning height (AGL, meters): "woop woop / terrain / pull up" sounds below this while airborne.</summary>
+    public double FlightTerrainWarnAglM { get; set; } = 60;
+    /// <summary>Stall warning speed (km/h): the stall callout sounds below this airspeed while airborne.</summary>
+    public double FlightStallSpeedKmh { get; set; } = 65;
+    /// <summary>Play the flight warning sounds. Off = instruments only, no audio.</summary>
+    public bool FlightAudioEnabled { get; set; } = true;
 }
 
 public sealed class PlayerRecord

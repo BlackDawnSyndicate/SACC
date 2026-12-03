@@ -231,6 +231,30 @@ public sealed partial class MainViewModel : ObservableObject
         set { Settings.MinimapAutoCopySeconds = Math.Max(1, value); Raise(); Save(); MinimapChanged?.Invoke(); }
     }
 
+    public bool FlightMode
+    {
+        get => Settings.FlightMode;
+        set { Settings.FlightMode = value; Raise(); Save(); MinimapChanged?.Invoke(); }
+    }
+
+    public double FlightTerrainWarnAglM
+    {
+        get => Settings.FlightTerrainWarnAglM;
+        set { Settings.FlightTerrainWarnAglM = Math.Max(0, value); Raise(); Save(); }
+    }
+
+    public double FlightStallSpeedKmh
+    {
+        get => Settings.FlightStallSpeedKmh;
+        set { Settings.FlightStallSpeedKmh = Math.Max(0, value); Raise(); Save(); }
+    }
+
+    public bool FlightAudioEnabled
+    {
+        get => Settings.FlightAudioEnabled;
+        set { Settings.FlightAudioEnabled = value; Raise(); Save(); MinimapChanged?.Invoke(); }
+    }
+
     // ---- minimap range rings
 
     public bool MinimapRangeRings

@@ -36,4 +36,8 @@ public static class Units
             ? $"{metres.ToString("#,##0", CultureInfo.InvariantCulture)} m"
             : $"{(metres / 1000.0).ToString("0.0", CultureInfo.InvariantCulture)} km";
     }
+
+    /// <summary>A flight speed in km/h, e.g. "128 km/h" (whole units). Used by the minimap flight instruments.</summary>
+    public static string FormatSpeedKmh(double kmh) =>
+        $"{kmh.ToString("#,##0", CultureInfo.InvariantCulture)} km/h";
 }

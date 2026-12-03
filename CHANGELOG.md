@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.49
+
+Added a Flight mode to the position minimap (Settings → Position minimap). It turns the minimap into a flight HUD: MSL and AGL altitude dials, airspeed and ground speed in km/h (derived from your position as it updates — works best with Auto Ctrl+C on), and a flight-path attitude indicator showing climb/dive and heading. Note the attitude indicator keeps its wings level: SCUM's position copy carries no roll/bank, so this reads out your flight path, not a true gyro horizon.
+Added terrain and stall audio warnings in Flight mode: a "woop woop / terrain / pull up" callout when you drop below a set height above ground, and a stall callout below a set airspeed (defaults: 60 m, 65 km/h — both configurable). Warnings stay silent while you're on the ground. Drop your own warble.wav / terrain.wav / pullup.wav / stall.wav into SACC's "flight" folder to replace the built-in callouts, or turn the sounds off entirely.
+
 ## 0.8.48
 
 The command palette (Ctrl+K) now jumps straight to a panel inside a view, not just the view. Type "fishing" to land on the Map's Fishing tab, "players" for the online-players bar, "containers" for the Spawner's Containers tab, and so on — it switches to the right view, reveals the panel if it was collapsed, and selects the tab for you.

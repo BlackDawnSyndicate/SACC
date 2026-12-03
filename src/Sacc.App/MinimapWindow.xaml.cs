@@ -85,7 +85,44 @@ public partial class MinimapWindow : Window
     {
         MslText.Text = $"MSL {Units.FormatHeight(mslMetres, unit)}";
         AglText.Text = aglMetres is { } agl ? $"AGL {Units.FormatHeight(agl, unit)}" : "AGL —";
-        AltitudePanel.Visibility = Visibility.Visible;
+        // In flight mode the HUD's own dials show altitude; keep the plain readout hidden so they don't overlap.
+        AltitudePanel.Visibility = _flightMode ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private bool _flightMode;
+
+    /// <summary>Turn the flight HUD on/off: instrument overlays replace the plain MSL/AGL readout.</summary>
+    public void SetFlightMode(bool on)
+    {
+        _flightMode = on;
+        FlightPanel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (on) AltitudePanel.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// Update the flight instruments. Altitudes always show; speeds and the attitude pitch show only when the fix
+    /// pair is <see cref="FlightDynamics.Valid"/> (regular fixes), else "—". Heading reuses the compass heading so
+    /// the two always agree. The attitude card pitches 2 px per degree, clamped to ±40°; wings stay level.
+    /// </summary>
+    public void SetFlight(FlightDynamics d, double? aglMetres, double mslMetres, HeightUnit unit)
+    {
+        FltMslValue.Text = Units.FormatHeight(mslMetres, unit);
+        FltAglValue.Text = aglMetres is { } agl ? Units.FormatHeight(agl, unit) : "—";
+        if (d.Valid)
+        {
+            FltAirValue.Text = ((int)Math.Round(d.AirspeedKmh)).ToString();
+            FltGsValue.Text = ((int)Math.Round(d.GroundSpeedKmh)).ToString();
+            var pitch = Math.Max(-40.0, Math.Min(40.0, d.FlightPathAngleDeg));
+            AttPitch.Y = pitch * 2.0;
+        }
+        else
+        {
+            FltAirValue.Text = "—";
+            FltGsValue.Text = "—";
+            AttPitch.Y = 0;
+        }
+        var hdg = ((int)Math.Round(_heading) % 360 + 360) % 360;
+        HdgValue.Text = hdg.ToString("000");
     }
 
     /// <summary>Always-on mode: show and stay (no fade).</summary>

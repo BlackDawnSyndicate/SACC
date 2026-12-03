@@ -79,6 +79,16 @@ public static class AppPaths
     /// <summary>The fish data SACC actually uses: your own if present, else the bundled one. The returned path may not exist.</summary>
     public static string ActiveFishData => File.Exists(UserFishData) ? UserFishData : BundledFishData;
 
+    /// <summary>Flight-mode callout sounds. Your own WAVs in %LocalAppData%\SACC\flight\ override the bundled set in data\flight\.</summary>
+    public static string UserFlightDir => Path.Combine(Root, "flight");
+    public static string BundledFlightDir => Path.Combine(AppContext.BaseDirectory, "data", "flight");
+    /// <summary>The path for a named flight clip (e.g. "warble.wav"): your copy if present, else the bundled one. May not exist.</summary>
+    public static string FlightClip(string file)
+    {
+        var user = Path.Combine(UserFlightDir, file);
+        return File.Exists(user) ? user : Path.Combine(BundledFlightDir, file);
+    }
+
     /// <summary>SCUM's client log, where #ListItems output ends up.</summary>
     public static string ScumClientLog =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SCUM", "Saved", "Logs", "SCUM.log");
