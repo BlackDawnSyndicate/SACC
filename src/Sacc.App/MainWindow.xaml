@@ -11,6 +11,17 @@
         <KeyBinding Modifiers="Control" Key="K" Command="{Binding OpenPaletteCommand}"/>
     </Window.InputBindings>
     <Window.Resources>
+        <x:Array x:Key="AnnotationColours" Type="sys:String">
+            <sys:String></sys:String>
+            <sys:String>Red</sys:String>
+            <sys:String>Orange</sys:String>
+            <sys:String>Yellow</sys:String>
+            <sys:String>Lime</sys:String>
+            <sys:String>Cyan</sys:String>
+            <sys:String>DeepSkyBlue</sys:String>
+            <sys:String>Magenta</sys:String>
+            <sys:String>White</sys:String>
+        </x:Array>
         <DataTemplate x:Key="TextField">
             <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Hint}"/>
         </DataTemplate>
@@ -425,6 +436,50 @@
                                                         <CheckBox DockPanel.Dock="Right" IsChecked="{Binding IsSalt}" Content="salt" VerticalAlignment="Center" Margin="4,0,0,0"
                                                                   ToolTip="Salt water (sea) vs fresh (lake/river): sets which fish live here"/>
                                                         <TextBlock Text="{Binding Label}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+                            <TabItem Header="Annotate">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,6,0,0">
+                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                                   Text="Draw your own areas and paths on the map, then label and colour them. Saved with your profile."/>
+                                        <CheckBox Content="Edit annotations" IsChecked="{Binding MapAnnotateMode}" FontWeight="Bold" Margin="0,0,0,4"
+                                                  ToolTip="Show editing handles on the selected shape and let the map's left button reshape your markup instead of panning. Forces the annotations layer visible."/>
+                                        <WrapPanel Margin="0,0,0,4">
+                                            <ToggleButton Content="New area" IsChecked="{Binding IsDrawingAnnotationArea, Mode=OneWay}" Command="{Binding NewAnnotationAreaCommand}"
+                                                          Margin="0,0,4,0" ToolTip="Trace a new filled area by clicking the map"/>
+                                            <ToggleButton Content="New path" IsChecked="{Binding IsDrawingAnnotationPath, Mode=OneWay}" Command="{Binding NewAnnotationPathCommand}"
+                                                          ToolTip="Trace a new path or route by clicking the map"/>
+                                        </WrapPanel>
+                                        <WrapPanel Margin="0,0,0,4">
+                                            <Button Content="↶ Undo" Command="{Binding UndoAnnotationCommand}" Margin="0,0,4,0" Padding="6,0" MinWidth="0"
+                                                    ToolTip="Undo the last annotation edit (Ctrl+Z)"/>
+                                            <Button Content="↷ Redo" Command="{Binding RedoAnnotationCommand}" Padding="6,0" MinWidth="0"
+                                                    ToolTip="Redo (Ctrl+Y or Ctrl+Shift+Z)"/>
+                                        </WrapPanel>
+                                        <TextBlock Text="{Binding AnnotationEditHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <TextBlock Text="{Binding AnnotationsLabel}" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
+                                        <ListBox ItemsSource="{Binding Annotations}" SelectedItem="{Binding SelectedAnnotation}" MaxHeight="420"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                 ToolTip="Click a row to select that shape on the map; type a label and pick a colour.">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel>
+                                                        <Button DockPanel.Dock="Right" Content="✕" MinWidth="0" Padding="5,0" Margin="4,0,0,0"
+                                                                Command="{Binding DataContext.DeleteAnnotationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}" ToolTip="Delete this shape"/>
+                                                        <ComboBox DockPanel.Dock="Right" Width="96" Margin="4,0,0,0" VerticalAlignment="Center"
+                                                                  ItemsSource="{StaticResource AnnotationColours}" SelectedItem="{Binding Color}"
+                                                                  ToolTip="Line/fill colour (blank = default)"/>
+                                                        <TextBox Width="110" Text="{Binding Label, UpdateSourceTrigger=LostFocus}" VerticalAlignment="Center"
+                                                                 ToolTip="A label drawn on the map at this shape"/>
+                                                        <TextBlock Text="{Binding Summary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="6,0,0,0"
+                                                                   Style="{StaticResource Muted}"/>
                                                     </DockPanel>
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>

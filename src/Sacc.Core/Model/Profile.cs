@@ -137,6 +137,9 @@ public sealed class Settings
     public bool MapShowLocations { get; set; }
     /// <summary>Map tab: draw the island's water bodies — rivers, lakes, the ocean (from the bundled map-features), off by default.</summary>
     public bool MapShowWater { get; set; }
+    /// <summary>Map tab: draw your own hand-drawn annotations (areas and paths); on by default so a shape you draw shows
+    /// at once. Additive — never renames an existing setting (S-018).</summary>
+    public bool MapShowAnnotations { get; set; } = true;
     /// <summary>Map tab: draw the altitude-based average-temperature heatmap (needs the terrain grid), off by default.</summary>
     public bool MapShowTemperature { get; set; }
     /// <summary>Map tab: the base-map layer stack (tile types + temperature), top-to-bottom, with per-layer

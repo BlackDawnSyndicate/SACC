@@ -53,6 +53,10 @@ public static class AppPaths
     /// <summary>The water overlay SACC actually uses: your edited copy if present, else the bundled seed. The returned path may not exist.</summary>
     public static string ActiveWaterOverlay => File.Exists(UserWaterOverlay) ? UserWaterOverlay : BundledWaterOverlay;
 
+    /// <summary>Your own hand-drawn map annotations (annotations.geojson), saved per edition by the Map tab's Annotate
+    /// tool. There is no bundled seed — the layer starts empty and is yours to draw.</summary>
+    public static string UserAnnotations => Path.Combine(Root, "annotations.geojson");
+
     /// <summary>The user's editable catalog, created on demand from the bundled one.</summary>
     public static string UserCatalog => Path.Combine(Root, "commands.json");
     public static string BundledCatalog => Path.Combine(AppContext.BaseDirectory, "data", "commands.json");

@@ -73,6 +73,8 @@ public sealed partial class MainViewModel
         }
         Add("Saved locations", () => MapShowBookmarks, v => MapShowBookmarks = v, nameof(MapShowBookmarks), "bookmarks",
             "Your own saved map locations (bookmarks). Give each a colour in the Bookmarks tab to use it as an annotation marker.");
+        Add("Annotations", () => MapShowAnnotations, v => MapShowAnnotations = v, nameof(MapShowAnnotations), "annotations",
+            "Shapes you draw yourself — areas and paths. Draw and label them in the Annotate tab.");
 
         // The five area overlays (polygon fills). They're reorderable among themselves, so build them by id and add
         // them in the saved order, top-first (index 0 = drawn on top), with ▲▼ in the UI to reshuffle.

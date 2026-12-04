@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.67
+
+Added a new Annotate tab on the Map that lets you draw your own areas and paths on the map and mark them up. Trace a filled area or a path by clicking, give each one a label and a colour, and drag its vertices to reshape it (drag a midpoint dot to add a point, right-click a vertex to delete it, drag the shape to move it whole) — the same handles the water editor uses. Undo/redo with the buttons or Ctrl+Z/Ctrl+Y. Your annotations save with your profile and show in every edition.
+Added an Annotations overlay to the Overlays list, with its own show/hide toggle and opacity slider.
+
 ## 0.8.66
 
 You can now reorder your saved containers by dragging them up or down the list on Spawner → Container. The new order is saved. Clicking to load, double-clicking to spawn and the ✕ remove button all still work.

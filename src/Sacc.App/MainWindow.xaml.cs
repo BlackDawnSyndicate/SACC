@@ -401,6 +401,16 @@ public partial class MainWindow : Window
         _vm.WaterSelectPush += f => MapCanvas.SelectedWater = f;
         PushWaterEdit();
 
+        // Hand-drawn annotations: same contract as the water editor (VM pushes edit/draw/layer; canvas reports back).
+        MapCanvas.AnnotationEdited += _vm.AnnotationEdited;
+        MapCanvas.AnnotationSelectionChanged += _vm.AnnotationSelectedFromMap;
+        MapCanvas.AnnotationDrawEnded += _vm.OnAnnotationDrawEnded;
+        MapCanvas.AnnotationUndoRequested += _vm.UndoAnnotation;
+        MapCanvas.AnnotationRedoRequested += _vm.RedoAnnotation;
+        _vm.AnnotationEditPush += PushAnnotationEdit;
+        _vm.AnnotationSelectPush += a => MapCanvas.SelectedAnnotation = a;
+        PushAnnotationEdit();
+
         MissionCanvas.Data = _vm.MapDataService;
         MissionCanvas.Players = _vm.Players;
         MissionCanvas.Clicked += (world, _) => _vm.MissionMapClicked(world, MissionCanvas.PixelDistance);
@@ -462,6 +472,9 @@ public partial class MainWindow : Window
         v.BookmarksOpacity = _vm.OverlayOpacity("bookmarks");
         v.SetAreaOverlayOrder(_vm.AreaOverlayOrderBottomFirst);   // the order the area fills stack in
         v.WaterOverlay = _vm.WaterLayer;   // the editable overlay supersedes the mined water when present
+        v.Annotations = _vm.AnnotationsLayer;   // your hand-drawn areas and paths
+        v.ShowAnnotations = _vm.MapShowAnnotations;
+        v.AnnotationsOpacity = _vm.OverlayOpacity("annotations");
         v.ShowFishing = _vm.MapShowFishing;
         v.FishSet = _vm.MapFishSpecies;
         v.FishTint = _vm.FishTint;
@@ -484,6 +497,14 @@ public partial class MainWindow : Window
         MapCanvas.WaterOverlay = _vm.WaterLayer;
         MapCanvas.WaterEditMode = _vm.MapWaterEditMode;
         MapCanvas.DrawMode = _vm.MapWaterDrawMode;
+    }
+
+    /// <summary>Push the annotation editor's state (layer, edit mode, draw mode) onto the main map canvas.</summary>
+    private void PushAnnotationEdit()
+    {
+        MapCanvas.Annotations = _vm.AnnotationsLayer;
+        MapCanvas.AnnotationEditMode = _vm.MapAnnotateMode;
+        MapCanvas.AnnotationDraw = _vm.MapAnnotationDrawMode;
     }
 
     // ---- player pop-outs: a single reused details window and the full-table database window.

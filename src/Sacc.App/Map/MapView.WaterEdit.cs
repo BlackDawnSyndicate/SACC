@@ -243,6 +243,10 @@ public sealed partial class MapView
 
     protected override void OnKeyDown(KeyEventArgs e)
     {
+        // The annotations editor shares this single key override (WPF allows only one). It gets first refusal when it's
+        // the active editor; water handling below is unchanged.
+        if (AnnotationActive && AnnotationKeyDown(e)) { e.Handled = true; return; }
+
         // Undo/redo works whether or not a shape is selected, in edit or draw mode.
         if ((_waterEditMode || _drawMode != WaterDrawMode.None) && (Keyboard.Modifiers & ModifierKeys.Control) != 0)
         {
@@ -276,7 +280,7 @@ public sealed partial class MapView
 
     protected override void OnContextMenuOpening(ContextMenuEventArgs e)
     {
-        if (_waterEditMode) { e.Handled = true; return; }   // no teleport menu while editing; right-click deletes a vertex
+        if (_waterEditMode || _annEditMode) { e.Handled = true; return; }   // no teleport menu while editing; right-click deletes a vertex
         base.OnContextMenuOpening(e);
     }
 
