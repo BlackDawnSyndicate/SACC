@@ -1097,6 +1097,75 @@ public partial class MainWindow : Window
         NewItemBox.CaretIndex = NewItemBox.Text.Length;
     }
 
+    // ---- Container builder autocomplete: the code box and the contents box both suggest from the item list.
+
+    private static void FocusFirstSuggestion(ListBox list)
+    {
+        list.SelectedIndex = 0;
+        list.UpdateLayout();
+        (list.ItemContainerGenerator.ContainerFromIndex(0) as ListBoxItem)?.Focus();
+    }
+
+    private void ContainerCodeBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Down when _vm.ContainerCodePopupOpen && ContainerCodeSuggestions.Items.Count > 0:
+                FocusFirstSuggestion(ContainerCodeSuggestions); e.Handled = true; break;
+            case Key.Escape when _vm.ContainerCodePopupOpen:
+                _vm.ContainerCodePopupOpen = false; e.Handled = true; break;
+            case Key.Enter when _vm.ContainerCodePopupOpen && _vm.ContainerCodeMatches.Count > 0:
+                _vm.PickContainerCode(_vm.ContainerCodeMatches[0]); e.Handled = true; break;
+        }
+    }
+
+    private void ContainerCodeSuggestions_Click(object sender, MouseButtonEventArgs e) => PickContainerCodeSuggestion();
+
+    private void ContainerCodeSuggestions_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) { PickContainerCodeSuggestion(); e.Handled = true; }
+        else if (e.Key == Key.Escape) { _vm.ContainerCodePopupOpen = false; ContainerCodeBox.Focus(); e.Handled = true; }
+    }
+
+    private void PickContainerCodeSuggestion()
+    {
+        if (ContainerCodeSuggestions.SelectedItem is not string code) return;
+        _vm.PickContainerCode(code);
+        ContainerCodeBox.Focus();
+        ContainerCodeBox.CaretIndex = ContainerCodeBox.Text.Length;
+    }
+
+    private void ContainerItemBox_PreviewKeyDown(object sender, KeyEventArgs e)
+    {
+        switch (e.Key)
+        {
+            case Key.Down when _vm.ContainerItemPopupOpen && ContainerItemSuggestions.Items.Count > 0:
+                FocusFirstSuggestion(ContainerItemSuggestions); e.Handled = true; break;
+            case Key.Escape when _vm.ContainerItemPopupOpen:
+                _vm.ContainerItemPopupOpen = false; e.Handled = true; break;
+            case Key.Enter:
+                if (_vm.ContainerItemPopupOpen && _vm.ContainerItemMatches.Count > 0) _vm.PickContainerItem(_vm.ContainerItemMatches[0]);
+                else if (_vm.AddContainerItemCommand.CanExecute(null)) _vm.AddContainerItemCommand.Execute(null);
+                e.Handled = true; break;
+        }
+    }
+
+    private void ContainerItemSuggestions_Click(object sender, MouseButtonEventArgs e) => PickContainerItemSuggestion();
+
+    private void ContainerItemSuggestions_KeyDown(object sender, KeyEventArgs e)
+    {
+        if (e.Key == Key.Enter) { PickContainerItemSuggestion(); e.Handled = true; }
+        else if (e.Key == Key.Escape) { _vm.ContainerItemPopupOpen = false; ContainerItemBox.Focus(); e.Handled = true; }
+    }
+
+    private void PickContainerItemSuggestion()
+    {
+        if (ContainerItemSuggestions.SelectedItem is not string code) return;
+        _vm.PickContainerItem(code);
+        ContainerItemBox.Focus();
+        ContainerItemBox.CaretIndex = ContainerItemBox.Text.Length;
+    }
+
     private void ContainerPresets_DoubleClick(object sender, MouseButtonEventArgs e)
     {
         if (sender is ListBox { SelectedItem: Sacc.Core.Model.ContainerPreset p }) _vm.SpawnContainerPresetCommand.Execute(p);

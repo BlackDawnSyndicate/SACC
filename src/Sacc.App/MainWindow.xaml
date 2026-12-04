@@ -1023,7 +1023,8 @@
                                       ToolTip="Magazines spawn full unless you enter a StackCount. Which codes count as magazines is set in Settings."/>
                         </StackPanel>
                         <WrapPanel DockPanel.Dock="Top">
-                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnItemCommand}" Content="Spawn"/>
+                            <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnItemCommand}" CommandParameter="{Binding SelectedItemMatch}" Content="Spawn"
+                                    ToolTip="Spawns the highlighted item in the list below; if none is highlighted, spawns the code typed above."/>
                             <Button Command="{Binding ListItemsCommand}" Content="Search in game" ToolTip="Sends #ListItems with the text as a filter"/>
                             <Button Command="{Binding RefreshGameItemsCommand}" Content="Refresh list from game" ToolTip="{Binding GameItemsTip}"/>
                             <Button Command="{Binding AddFavoriteItemCommand}" Content="{Binding FavoriteItemLabel}"
@@ -1126,19 +1127,39 @@
                         <DockPanel DockPanel.Dock="Top" Margin="0,6,0,6">
                             <Button DockPanel.Dock="Right" Content="← picked item" Margin="6,0,0,0" Command="{Binding ContainerFromPickedCommand}"
                                     ToolTip="Use the item in the Items box as the container"/>
-                            <TextBox Text="{Binding ContainerCode, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
-                                     ToolTip="The container to spawn, e.g. Hiking_Backpack_01_02. Find it in Items, then press ← picked item."/>
+                            <Grid>
+                                <TextBox x:Name="ContainerCodeBox" Text="{Binding ContainerCode, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
+                                         PreviewKeyDown="ContainerCodeBox_PreviewKeyDown"
+                                         ToolTip="The container to spawn, e.g. Hiking_Backpack_01_02. Type any part of a code; Down picks a suggestion, or press ← picked item to use the Items selection."/>
+                                <Popup x:Name="ContainerCodePopup" PlacementTarget="{Binding ElementName=ContainerCodeBox}" Placement="Bottom"
+                                       IsOpen="{Binding ContainerCodePopupOpen}" StaysOpen="False" AllowsTransparency="True"
+                                       Width="{Binding ActualWidth, ElementName=ContainerCodeBox}">
+                                    <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                        <ListBox x:Name="ContainerCodeSuggestions" ItemsSource="{Binding ContainerCodeMatches}" MaxHeight="320"
+                                                 ItemTemplate="{StaticResource CodeWithIcon}" BorderThickness="0"
+                                                 PreviewMouseLeftButtonUp="ContainerCodeSuggestions_Click" KeyDown="ContainerCodeSuggestions_KeyDown"/>
+                                    </Border>
+                                </Popup>
+                            </Grid>
                         </DockPanel>
                         <TextBlock DockPanel.Dock="Top" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,4"
                                    Text="Filled to its space and weight limit with stacks of:"/>
                         <DockPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                             <Button DockPanel.Dock="Right" Content="Add" Margin="6,0,0,0" Command="{Binding AddContainerItemCommand}"/>
-                            <TextBox Text="{Binding ContainerNewItem, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
-                                     ToolTip="Item codes to add, separated by spaces or commas; Enter adds them">
-                                <TextBox.InputBindings>
-                                    <KeyBinding Key="Enter" Command="{Binding AddContainerItemCommand}"/>
-                                </TextBox.InputBindings>
-                            </TextBox>
+                            <Grid>
+                                <TextBox x:Name="ContainerItemBox" Text="{Binding ContainerNewItem, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
+                                         PreviewKeyDown="ContainerItemBox_PreviewKeyDown"
+                                         ToolTip="Item codes to add, separated by spaces or commas. Type any part of a code; Down picks a suggestion, Enter adds."/>
+                                <Popup x:Name="ContainerItemPopup" PlacementTarget="{Binding ElementName=ContainerItemBox}" Placement="Bottom"
+                                       IsOpen="{Binding ContainerItemPopupOpen}" StaysOpen="False" AllowsTransparency="True"
+                                       Width="{Binding ActualWidth, ElementName=ContainerItemBox}">
+                                    <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                                        <ListBox x:Name="ContainerItemSuggestions" ItemsSource="{Binding ContainerItemMatches}" MaxHeight="320"
+                                                 ItemTemplate="{StaticResource CodeWithIcon}" BorderThickness="0"
+                                                 PreviewMouseLeftButtonUp="ContainerItemSuggestions_Click" KeyDown="ContainerItemSuggestions_KeyDown"/>
+                                    </Border>
+                                </Popup>
+                            </Grid>
                         </DockPanel>
                         <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,6">
                             <Button Content="+ picked item" Command="{Binding AddPickedToContainerCommand}" ToolTip="Add the item in the Items box"/>

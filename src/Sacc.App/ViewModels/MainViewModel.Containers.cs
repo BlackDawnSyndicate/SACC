@@ -23,13 +23,69 @@ public sealed partial class MainViewModel
     }
 
     private string _containerCode = "";
-    public string ContainerCode { get => _containerCode; set { if (Set(ref _containerCode, value)) Raise(nameof(ContainerPreview)); } }
+    public string ContainerCode { get => _containerCode; set { if (Set(ref _containerCode, value)) { Raise(nameof(ContainerPreview)); UpdateContainerCodeMatches(value); } } }
 
     private string _containerOption = "0";
     public string ContainerOption { get => _containerOption; set { if (Set(ref _containerOption, value)) Raise(nameof(ContainerPreview)); } }
 
     private string _containerNewItem = "";
-    public string ContainerNewItem { get => _containerNewItem; set => Set(ref _containerNewItem, value); }
+    public string ContainerNewItem { get => _containerNewItem; set { if (Set(ref _containerNewItem, value)) UpdateContainerItemMatches(value); } }
+
+    // ---- autocomplete for the container code and the contents box, fed from the same item list as the Items tab.
+
+    private static readonly char[] CodeSeparators = { ' ', ',', ';', '\t', '\n', '\r' };
+    private static string LastCodeToken(string text)
+    {
+        var i = text.LastIndexOfAny(CodeSeparators);
+        return i < 0 ? text : text[(i + 1)..];
+    }
+    private static string ReplaceLastCodeToken(string text, string code)
+    {
+        var i = text.LastIndexOfAny(CodeSeparators);
+        return (i < 0 ? "" : text[..(i + 1)]) + code;
+    }
+
+    private IReadOnlyList<string> _containerCodeMatches = Array.Empty<string>();
+    public IReadOnlyList<string> ContainerCodeMatches { get => _containerCodeMatches; private set => Set(ref _containerCodeMatches, value); }
+    private bool _containerCodePopupOpen;
+    public bool ContainerCodePopupOpen { get => _containerCodePopupOpen; set => Set(ref _containerCodePopupOpen, value); }
+
+    private void UpdateContainerCodeMatches(string value)
+    {
+        ContainerCodeMatches = string.IsNullOrWhiteSpace(value) ? Array.Empty<string>() : ItemCatalog.Filter(_itemCatalog.Items, value, 60);
+        // Hide the suggestions once the box already holds exactly one known code.
+        ContainerCodePopupOpen = ContainerCodeMatches.Count > 0
+            && !(ContainerCodeMatches.Count == 1 && string.Equals(ContainerCodeMatches[0], value.Trim(), StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Put a suggestion into the container-code box.</summary>
+    public void PickContainerCode(string code)
+    {
+        ContainerCode = code;
+        ContainerCodePopupOpen = false;
+    }
+
+    private IReadOnlyList<string> _containerItemMatches = Array.Empty<string>();
+    public IReadOnlyList<string> ContainerItemMatches { get => _containerItemMatches; private set => Set(ref _containerItemMatches, value); }
+    private bool _containerItemPopupOpen;
+    public bool ContainerItemPopupOpen { get => _containerItemPopupOpen; set => Set(ref _containerItemPopupOpen, value); }
+
+    private void UpdateContainerItemMatches(string value)
+    {
+        // The contents box can hold several codes; suggest against the last one being typed.
+        var token = LastCodeToken(value);
+        ContainerItemMatches = string.IsNullOrWhiteSpace(token) ? Array.Empty<string>() : ItemCatalog.Filter(_itemCatalog.Items, token, 60);
+        ContainerItemPopupOpen = ContainerItemMatches.Count > 0
+            && !(ContainerItemMatches.Count == 1 && string.Equals(ContainerItemMatches[0], token.Trim(), StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Replace the last typed code in the contents box with a suggestion, leaving a trailing space to type the next.</summary>
+    public void PickContainerItem(string code)
+    {
+        _containerNewItem = ReplaceLastCodeToken(_containerNewItem, code) + " ";
+        Raise(nameof(ContainerNewItem));
+        ContainerItemPopupOpen = false;
+    }
 
     private ContainerPreset? _selectedContainerPreset;
     /// <summary>Picking a saved container loads it into the builder.</summary>

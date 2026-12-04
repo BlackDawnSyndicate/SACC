@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.64
+
+The Spawn button on the Items tab now spawns the item you've highlighted in the list — no need to add it to the spawn list and Spawn all just to get one item. (With nothing highlighted it still spawns whatever code you've typed in the box; the list's double-click / Enter still build the spawn list for batches.)
+The Container builder's two boxes — the container code and the "filled with" contents — now autocomplete from the item list as you type, the same as the Items search: type any part of a code, press Down to pick a suggestion. The contents box suggests on the code you're currently typing, so you can add several in a row.
+
 ## 0.8.63
 
 Added a colour to saved locations, so a bookmark can double as an annotation marker on the map. Pick a colour (red, cyan, yellow and more) in the Colour column on the Bookmarks tab, or leave it blank for the usual orange pin — the map pin takes that colour.
