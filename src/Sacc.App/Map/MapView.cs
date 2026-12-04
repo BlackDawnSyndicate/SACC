@@ -140,6 +140,8 @@ public sealed partial class MapView : FrameworkElement
     private double _locationsOpacity = 1.0;
     public double WaterOpacity { get => _waterOpacity; set { _waterOpacity = value; InvalidateVisual(); } }
     private double _waterOpacity = 1.0;
+    public double BookmarksOpacity { get => _bookmarksOpacity; set { _bookmarksOpacity = value; InvalidateVisual(); } }
+    private double _bookmarksOpacity = 1.0;
 
     // The order the five area overlays draw in, bottom-first (so DrawFeatures iterates it forward: the first entry
     // is painted first / underneath, the last on top). The unified Overlays list persists the order top-first and
@@ -425,6 +427,9 @@ public sealed partial class MapView : FrameworkElement
         }
 
         if (_showBookmarks && _bookmarks != null)
+        {
+            var bookmarksPushed = _bookmarksOpacity < 1.0;
+            if (bookmarksPushed) dc.PushOpacity(_bookmarksOpacity);
             foreach (var b in _bookmarks)
             {
                 var (mx, my) = _projection.ToMap(b.X, b.Y);
@@ -436,9 +441,14 @@ public sealed partial class MapView : FrameworkElement
                     ctx.PolyLineTo(new[] { new Point(p.X + 6, p.Y), new Point(p.X, p.Y + 8), new Point(p.X - 6, p.Y) }, true, true);
                 }
                 g.Freeze();
-                dc.DrawGeometry(BookmarkFill, MarkerOutline, g);
+                // A per-bookmark colour turns a saved location into an annotation marker; BrushFor caches the brush
+                // (no per-render allocation, S-001). Blank keeps the default orange pin.
+                var fill = string.IsNullOrWhiteSpace(b.Color) ? BookmarkFill : BrushFor(b.Color);
+                dc.DrawGeometry(fill, MarkerOutline, g);
                 Label(dc, b.Name, p, 8);
             }
+            if (bookmarksPushed) dc.Pop();
+        }
 
         if (_showFlags && _flags != null)
             foreach (var f in _flags)

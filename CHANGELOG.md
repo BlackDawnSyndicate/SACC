@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.63
+
+Added a colour to saved locations, so a bookmark can double as an annotation marker on the map. Pick a colour (red, cyan, yellow and more) in the Colour column on the Bookmarks tab, or leave it blank for the usual orange pin — the map pin takes that colour.
+Added an opacity slider to the Saved locations overlay in the Overlays list, so you can fade your pins back like the other overlays.
+
 ## 0.8.62
 
 Added ▲▼ buttons to the Overlays list so you can change which area overlay draws on top. Reorder water, threat zones, hunting areas, patrol paths and island place names freely — put water under the threat zones, or the place names above everything — and the order is remembered. The marker overlays (flags, vehicles, tracks, saved locations) stay above the area overlays as before.

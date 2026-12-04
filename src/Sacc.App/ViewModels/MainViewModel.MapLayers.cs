@@ -71,8 +71,8 @@ public sealed partial class MainViewModel
             Add("Player tracks", () => MapShowTracks, v => MapShowTracks = v, nameof(MapShowTracks), "tracks",
                 "Where tracked players went: a ring where a run starts, a dot where it ends. Set up tracking below.");
         }
-        Add("Saved locations", () => MapShowBookmarks, v => MapShowBookmarks = v, nameof(MapShowBookmarks),
-            tip: "Your own saved map locations (bookmarks).");
+        Add("Saved locations", () => MapShowBookmarks, v => MapShowBookmarks = v, nameof(MapShowBookmarks), "bookmarks",
+            "Your own saved map locations (bookmarks). Give each a colour in the Bookmarks tab to use it as an annotation marker.");
 
         // The five area overlays (polygon fills). They're reorderable among themselves, so build them by id and add
         // them in the saved order, top-first (index 0 = drawn on top), with ▲▼ in the UI to reshuffle.

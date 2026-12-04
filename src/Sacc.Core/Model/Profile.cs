@@ -356,6 +356,9 @@ public sealed class Bookmark
     public double Y { get; set; }
     public double Z { get; set; }
     public string Notes { get; set; } = "";
+    /// <summary>Pin colour for the map, as a hex (#RRGGBB) or a named colour. Empty keeps the default orange pin.
+    /// Lets a saved location double as a coloured annotation marker. Additive — never renames a key (S-018).</summary>
+    public string Color { get; set; } = "";
 }
 
 public sealed class Macro

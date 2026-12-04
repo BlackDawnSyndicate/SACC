@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:infra="clr-namespace:Sacc.App.Infrastructure"
         xmlns:map="clr-namespace:Sacc.App.Map"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
         Title="{Binding AppTitle}" Height="760" Width="1120" MinHeight="520" MinWidth="820"
         Topmost="{Binding AlwaysOnTop}" Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}">
     <Window.InputBindings>
@@ -512,6 +513,21 @@
                                             <DataGridTextColumn Header="X" Binding="{Binding X}" Width="90"/>
                                             <DataGridTextColumn Header="Y" Binding="{Binding Y}" Width="90"/>
                                             <DataGridTextColumn Header="Z" Binding="{Binding Z}" Width="90"/>
+                                            <DataGridComboBoxColumn Header="Colour" SelectedItemBinding="{Binding Color}" Width="90">
+                                                <DataGridComboBoxColumn.ItemsSource>
+                                                    <x:Array Type="sys:String">
+                                                        <sys:String></sys:String>
+                                                        <sys:String>Red</sys:String>
+                                                        <sys:String>Orange</sys:String>
+                                                        <sys:String>Yellow</sys:String>
+                                                        <sys:String>Lime</sys:String>
+                                                        <sys:String>Cyan</sys:String>
+                                                        <sys:String>DeepSkyBlue</sys:String>
+                                                        <sys:String>Magenta</sys:String>
+                                                        <sys:String>White</sys:String>
+                                                    </x:Array>
+                                                </DataGridComboBoxColumn.ItemsSource>
+                                            </DataGridComboBoxColumn>
                                             <DataGridTextColumn Header="Notes" Binding="{Binding Notes}" Width="200"/>
                                         </DataGrid.Columns>
                                     </DataGrid>
