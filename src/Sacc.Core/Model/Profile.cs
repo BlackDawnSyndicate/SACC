@@ -553,6 +553,8 @@ public sealed class Profile
 /// <summary>A container the game fills with stacks of <see cref="Items"/>: "#SpawnInventoryFullOf Container Option Items…".</summary>
 public sealed class ContainerPreset
 {
+    /// <summary>Optional friendly name for the saved container; blank falls back to the item summary.</summary>
+    public string Name { get; set; } = "";
     public string Container { get; set; } = "";
     /// <summary>The number after the container. What it does is unknown; 0 works.</summary>
     public string Option { get; set; } = "0";
@@ -560,4 +562,8 @@ public sealed class ContainerPreset
 
     [JsonIgnore]
     public string Summary => Items.Count == 0 ? Container : $"{Container}: {string.Join(", ", Items)}";
+
+    /// <summary>What the saved-container list shows: the name when set, otherwise the item summary.</summary>
+    [JsonIgnore]
+    public string DisplayName => string.IsNullOrWhiteSpace(Name) ? Summary : Name.Trim();
 }

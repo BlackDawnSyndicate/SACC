@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.65
+
+You can now name a saved container. There's a Name box next to ☆ Save on Spawner → Container; the saved list shows the name (or the item list, as before, when you leave it blank). To rename or edit a saved container, click it to load it, change the name or items, and press Save — with one selected, Save updates it in place instead of adding a copy.
+
 ## 0.8.64
 
 The Spawn button on the Items tab now spawns the item you've highlighted in the list — no need to add it to the spawn list and Spawn all just to get one item. (With nothing highlighted it still spawns whatever code you've typed in the box; the list's double-click / Enter still build the spawn list for batches.)

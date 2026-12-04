@@ -22,6 +22,10 @@ public sealed partial class MainViewModel
         ContainerItems.CollectionChanged += (_, _) => Raise(nameof(ContainerPreview));
     }
 
+    private string _containerName = "";
+    /// <summary>Optional name for the saved container; blank saves under the item summary.</summary>
+    public string ContainerName { get => _containerName; set => Set(ref _containerName, value); }
+
     private string _containerCode = "";
     public string ContainerCode { get => _containerCode; set { if (Set(ref _containerCode, value)) { Raise(nameof(ContainerPreview)); UpdateContainerCodeMatches(value); } } }
 
@@ -97,6 +101,7 @@ public sealed partial class MainViewModel
 
     private ContainerPreset CurrentContainer() => new()
     {
+        Name = ContainerName.Trim(),
         Container = ContainerCode.Trim(),
         Option = string.IsNullOrWhiteSpace(ContainerOption) ? "0" : ContainerOption.Trim(),
         Items = ContainerItems.ToList(),
@@ -115,6 +120,7 @@ public sealed partial class MainViewModel
 
     private void LoadContainer(ContainerPreset p)
     {
+        ContainerName = p.Name;
         ContainerCode = p.Container;
         ContainerOption = p.Option;
         ContainerItems.Clear();
@@ -141,7 +147,7 @@ public sealed partial class MainViewModel
 
     public ICommand RemoveContainerItemCommand => _removeContainerItem ??= new RelayCommand(o => { if (o is string s) ContainerItems.Remove(s); });
 
-    public ICommand ClearContainerCommand => _clearContainer ??= new RelayCommand(() => { ContainerCode = ""; ContainerOption = "0"; ContainerItems.Clear(); SelectedContainerPreset = null; });
+    public ICommand ClearContainerCommand => _clearContainer ??= new RelayCommand(() => { ContainerName = ""; ContainerCode = ""; ContainerOption = "0"; ContainerItems.Clear(); SelectedContainerPreset = null; });
 
     public ICommand SpawnContainerCommand => _spawnContainer ??= new AsyncCommand(() => SpawnContainerAsync(CurrentContainer()));
 
@@ -219,12 +225,23 @@ public sealed partial class MainViewModel
     {
         var p = CurrentContainer();
         if (p.Container.Length == 0 || p.Items.Count == 0) { Status = "A saved container needs a container code and at least one item."; return; }
-        // The same container with the same items replaces the older preset.
-        var same = ContainerPresets.FirstOrDefault(c => string.Equals(c.Summary, p.Summary, StringComparison.OrdinalIgnoreCase));
-        if (same != null) ContainerPresets.Remove(same);
-        ContainerPresets.Insert(0, p);
+        // With a saved container loaded from the list, Save updates it in place — that's how you rename or edit one.
+        var idx = _selectedContainerPreset is { } sel ? ContainerPresets.IndexOf(sel) : -1;
+        if (idx >= 0) ContainerPresets[idx] = p;
+        else
+        {
+            // A fresh save: replace an identical unnamed preset, otherwise add a new one on top.
+            var same = ContainerPresets.FirstOrDefault(c =>
+                string.IsNullOrWhiteSpace(c.Name) && string.IsNullOrWhiteSpace(p.Name) &&
+                string.Equals(c.Summary, p.Summary, StringComparison.OrdinalIgnoreCase));
+            if (same != null) ContainerPresets.Remove(same);
+            ContainerPresets.Insert(0, p);
+        }
+        // Keep the saved preset selected (without re-loading) so a further Save keeps updating it.
+        _selectedContainerPreset = p;
+        Raise(nameof(SelectedContainerPreset));
         Save();
-        Status = $"Saved container {p.Summary}.";
+        Status = $"Saved container {p.DisplayName}.";
     });
 
     public ICommand RemoveContainerPresetCommand => _removeContainerPreset ??= new RelayCommand(o =>

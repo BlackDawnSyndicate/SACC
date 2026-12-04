@@ -924,7 +924,7 @@
                                 <TextBlock Text="Container" VerticalAlignment="Center" Margin="0,0,6,0"/>
                                 <Button DockPanel.Dock="Right" Command="{Binding AddContainerToKitCommand}" Content="Add container" Margin="6,0,0,0" MinWidth="0"
                                         ToolTip="Add the picked container, as many as Amount above. Each one is a #SpawnInventoryFullOf line."/>
-                                <ComboBox ItemsSource="{Binding ContainerPresets}" SelectedItem="{Binding KitContainerChoice}" DisplayMemberPath="Summary"
+                                <ComboBox ItemsSource="{Binding ContainerPresets}" SelectedItem="{Binding KitContainerChoice}" DisplayMemberPath="DisplayName"
                                           FontFamily="Cascadia Mono, Consolas"
                                           ToolTip="Saved containers (build and ☆ Save them on Spawner → Container)"/>
                             </DockPanel>
@@ -1174,16 +1174,20 @@
                                     <DockPanel>
                                         <Button DockPanel.Dock="Right" Content="✕" MinWidth="0" Padding="4,0" Margin="8,0,0,0" AutomationProperties.Name="Remove"
                                                 Command="{Binding DataContext.RemoveContainerPresetCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding}"/>
-                                        <TextBlock Text="{Binding Summary}" FontFamily="Cascadia Mono, Consolas" TextTrimming="CharacterEllipsis"/>
+                                        <TextBlock Text="{Binding DisplayName}" ToolTip="{Binding Summary}" FontFamily="Cascadia Mono, Consolas" TextTrimming="CharacterEllipsis"/>
                                     </DockPanel>
                                 </DataTemplate>
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Margin="0,8,0,4"
-                                   Text="Saved containers: click to load, double-click to spawn."/>
+                                   Text="Saved containers: click to load (then edit and Save to update/rename), double-click to spawn."/>
                         <WrapPanel DockPanel.Dock="Bottom">
                             <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnContainerCommand}" Content="Spawn"/>
-                            <Button Command="{Binding SaveContainerCommand}" Content="☆ Save"/>
+                            <TextBlock Text="Name" VerticalAlignment="Center" Margin="10,0,6,0"/>
+                            <TextBox Width="150" VerticalAlignment="Center" Text="{Binding ContainerName, UpdateSourceTrigger=PropertyChanged}"
+                                     ToolTip="Optional name for the saved container; blank shows the item list in the saved list below."/>
+                            <Button Command="{Binding SaveContainerCommand}" Content="☆ Save" Margin="6,0,0,0"
+                                    ToolTip="Save the builder as a container. With one selected in the list below, Save updates it — so you can rename or edit a saved container."/>
                             <Button Command="{Binding ContainerToKitCommand}" Content="{Binding ContainerToKitLabel}"
                                     ToolTip="Add this container to the kit selected on the Kits tab (once; change Amount there)"/>
                             <TextBlock Text="Number" VerticalAlignment="Center" Margin="10,0,6,0"/>
