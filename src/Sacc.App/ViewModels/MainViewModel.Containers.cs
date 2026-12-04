@@ -249,6 +249,17 @@ public sealed partial class MainViewModel
         if (o is ContainerPreset p) { ContainerPresets.Remove(p); Save(); }
     });
 
+    /// <summary>Drag-reorder: move <paramref name="dragged"/> to where <paramref name="target"/> sits (or to the end when dropped past the rows).</summary>
+    public void MoveContainerPreset(ContainerPreset dragged, ContainerPreset? target)
+    {
+        var from = ContainerPresets.IndexOf(dragged);
+        if (from < 0) return;
+        var to = target != null ? ContainerPresets.IndexOf(target) : ContainerPresets.Count - 1;
+        if (to < 0 || to == from) return;
+        ContainerPresets.Move(from, to);
+        Save();   // Save() syncs ContainerPresets back into the profile, so the new order persists
+    }
+
     public ICommand PasteContainerCommand => _pasteContainer ??= new RelayCommand(() =>
     {
         var text = GameLink.TryGetClipboardText();

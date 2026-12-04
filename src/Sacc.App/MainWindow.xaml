@@ -1167,8 +1167,11 @@
                             <Button Content="Clear" Command="{Binding ClearContainerCommand}"/>
                         </WrapPanel>
                         <!-- Bottom-docked parts, in order from the bottom: saved containers, then preview and buttons. -->
-                        <ListBox DockPanel.Dock="Bottom" Height="140" ItemsSource="{Binding ContainerPresets}" SelectedItem="{Binding SelectedContainerPreset}"
-                                 MouseDoubleClick="ContainerPresets_DoubleClick" ToolTip="Click to load into the builder, double-click to spawn">
+                        <ListBox x:Name="ContainerPresetsList" DockPanel.Dock="Bottom" Height="140" ItemsSource="{Binding ContainerPresets}" SelectedItem="{Binding SelectedContainerPreset}"
+                                 MouseDoubleClick="ContainerPresets_DoubleClick" AllowDrop="True"
+                                 PreviewMouseLeftButtonDown="ContainerPresets_PreviewMouseLeftButtonDown" MouseMove="ContainerPresets_MouseMove"
+                                 DragOver="ContainerPresets_DragOver" Drop="ContainerPresets_Drop"
+                                 ToolTip="Click to load into the builder, double-click to spawn, drag to reorder">
                             <ListBox.ItemTemplate>
                                 <DataTemplate>
                                     <DockPanel>
@@ -1180,7 +1183,7 @@
                             </ListBox.ItemTemplate>
                         </ListBox>
                         <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Muted}" Margin="0,8,0,4"
-                                   Text="Saved containers: click to load (then edit and Save to update/rename), double-click to spawn."/>
+                                   Text="Saved containers: click to load (then edit and Save to update/rename), double-click to spawn, drag to reorder."/>
                         <WrapPanel DockPanel.Dock="Bottom">
                             <Button Style="{StaticResource PrimaryButton}" Command="{Binding SpawnContainerCommand}" Content="Spawn"/>
                             <TextBlock Text="Name" VerticalAlignment="Center" Margin="10,0,6,0"/>

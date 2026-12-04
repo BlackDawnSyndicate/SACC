@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.66
+
+You can now reorder your saved containers by dragging them up or down the list on Spawner → Container. The new order is saved. Clicking to load, double-clicking to spawn and the ✕ remove button all still work.
+
 ## 0.8.65
 
 You can now name a saved container. There's a Name box next to ☆ Save on Spawner → Container; the saved list shows the name (or the item list, as before, when you leave it blank). To rename or edit a saved container, click it to load it, change the name or items, and press Save — with one selected, Save updates it in place instead of adding a copy.

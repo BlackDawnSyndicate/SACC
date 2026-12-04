@@ -1171,6 +1171,55 @@ public partial class MainWindow : Window
         if (sender is ListBox { SelectedItem: Sacc.Core.Model.ContainerPreset p }) _vm.SpawnContainerPresetCommand.Execute(p);
     }
 
+    // ---- drag to reorder the saved-containers list
+
+    private Point _presetDragStart;
+    private Sacc.Core.Model.ContainerPreset? _presetDragItem;
+
+    private void ContainerPresets_PreviewMouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        _presetDragStart = e.GetPosition(null);
+        // A press on the ✕ remove button must not arm a drag.
+        _presetDragItem = IsWithinButton(e.OriginalSource as DependencyObject) ? null : PresetUnder(e.OriginalSource as DependencyObject);
+    }
+
+    private void ContainerPresets_MouseMove(object sender, MouseEventArgs e)
+    {
+        if (e.LeftButton != MouseButtonState.Pressed || _presetDragItem is not { } item) return;
+        var p = e.GetPosition(null);
+        if (Math.Abs(p.X - _presetDragStart.X) < SystemParameters.MinimumHorizontalDragDistance
+            && Math.Abs(p.Y - _presetDragStart.Y) < SystemParameters.MinimumVerticalDragDistance) return;
+        var dragged = item;
+        _presetDragItem = null;
+        DragDrop.DoDragDrop(ContainerPresetsList, new DataObject(typeof(Sacc.Core.Model.ContainerPreset), dragged), DragDropEffects.Move);
+    }
+
+    private void ContainerPresets_DragOver(object sender, DragEventArgs e)
+    {
+        e.Effects = e.Data.GetDataPresent(typeof(Sacc.Core.Model.ContainerPreset)) ? DragDropEffects.Move : DragDropEffects.None;
+        e.Handled = true;
+    }
+
+    private void ContainerPresets_Drop(object sender, DragEventArgs e)
+    {
+        if (e.Data.GetData(typeof(Sacc.Core.Model.ContainerPreset)) is not Sacc.Core.Model.ContainerPreset dragged) return;
+        _vm.MoveContainerPreset(dragged, PresetUnder(e.OriginalSource as DependencyObject));
+    }
+
+    private static Sacc.Core.Model.ContainerPreset? PresetUnder(DependencyObject? node)
+    {
+        for (var n = node; n != null; n = System.Windows.Media.VisualTreeHelper.GetParent(n))
+            if (n is ListBoxItem item) return item.DataContext as Sacc.Core.Model.ContainerPreset;
+        return null;
+    }
+
+    private static bool IsWithinButton(DependencyObject? node)
+    {
+        for (var n = node; n != null; n = System.Windows.Media.VisualTreeHelper.GetParent(n))
+            if (n is System.Windows.Controls.Primitives.ButtonBase) return true;
+        return false;
+    }
+
     private void Bookmarks_CellEditEnding(object sender, DataGridCellEditEndingEventArgs e) =>
         Dispatcher.BeginInvoke(new Action(_vm.Save));
 
