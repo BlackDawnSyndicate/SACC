@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.70
+
+The minimap's range rings are now colour-coded by distance: green for the ring closest to you, fading through amber to red for the outer rings, so you can read your distance bands at a glance.
+
 ## 0.8.69
 
 Fixed a crash on startup ("No matching constructor found on type 'System.String'") introduced with the colour pickers — the app now opens normally. The blank "default colour" entry in the Annotate and Bookmarks colour lists works again.

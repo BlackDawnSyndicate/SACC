@@ -53,7 +53,9 @@ public sealed partial class MapView : FrameworkElement
     private static readonly Pen SelectedRing = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0xFF, 0xD7, 0x00)), 2.5));
     private static readonly Brush SelfFill = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0x30, 0x30)));
     private static readonly Pen SelfCross = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0xF0, 0xFF, 0x30, 0x30)), 1.5));
-    private static readonly Pen RangeRingPen = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0xC0, 0x6C, 0xE0, 0xFF)), 1));
+    // Range-ring gradient: green at the innermost (closest) ring through amber to red at the outermost. Prebuilt and
+    // frozen so OnRender allocates nothing (S-001); each ring picks the pen nearest its distance fraction.
+    private static readonly Pen[] RangeRingPens = BuildRangeRingPens();
     private static readonly Typeface LabelFace = new("Segoe UI");
     private readonly Dictionary<string, Brush> _brushes = new();
 
@@ -538,15 +540,46 @@ public sealed partial class MapView : FrameworkElement
     {
         if (_projection == null || _self is not { } loc || _rangeRingRadiiCm.Count == 0) return;
         var c = WorldToScreen(loc);
-        foreach (var cm in _rangeRingRadiiCm)
+        var n = _rangeRingRadiiCm.Count;
+        for (var i = 0; i < n; i++)
         {
+            var cm = _rangeRingRadiiCm[i];
             var r = WorldToPixels(loc, cm);
             if (r < 2) continue;                              // too small to read at this zoom
             if (c.X + r < 0 || c.X - r > ActualWidth || c.Y + r < 0 || c.Y - r > ActualHeight) continue; // fully off-screen
-            dc.DrawEllipse(null, RangeRingPen, c, r, r);
+            // Green (closest) to red (furthest): map this ring's position to the prebuilt gradient.
+            var pen = RangeRingPens[n <= 1 ? 0 : (int)Math.Round((double)i / (n - 1) * (RangeRingPens.Length - 1))];
+            dc.DrawEllipse(null, pen, c, r, r);
             // Label the distance (meters) at the top of the ring once it's big enough not to pile up at the center.
             if (r >= 22) Label(dc, $"{cm / 100:0.#} m", new Point(c.X, c.Y - r), 2);
         }
+    }
+
+    // A smooth green -> amber -> red ramp of frozen pens for the range rings (built once; see RangeRingPens).
+    private static Pen[] BuildRangeRingPens()
+    {
+        const int steps = 32;
+        var pens = new Pen[steps];
+        for (var i = 0; i < steps; i++)
+        {
+            var t = (double)i / (steps - 1);
+            var pen = new Pen(new SolidColorBrush(RangeRingColor(t)), 1.3);
+            pen.Freeze();
+            pens[i] = pen;
+        }
+        return pens;
+    }
+
+    /// <summary>Range-ring colour at fraction <paramref name="t"/> (0 = closest/green, 1 = furthest/red), via amber.</summary>
+    private static Color RangeRingColor(double t)
+    {
+        // Two-stop lerp: green (0) -> amber (0.5) -> red (1), at a steady alpha.
+        (int R, int G, int B) lo, hi;
+        double u;
+        if (t < 0.5) { lo = (0x3C, 0xE0, 0x50); hi = (0xF0, 0xD0, 0x30); u = t / 0.5; }
+        else { lo = (0xF0, 0xD0, 0x30); hi = (0xE0, 0x3C, 0x3C); u = (t - 0.5) / 0.5; }
+        byte L(int a, int b) => (byte)Math.Round(a + (b - a) * u);
+        return Color.FromArgb(0xD0, L(lo.R, hi.R), L(lo.G, hi.G), L(lo.B, hi.B));
     }
 
     /// <summary>The "you are here" crosshair + dot, on top of everything.</summary>
