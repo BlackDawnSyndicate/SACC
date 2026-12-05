@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.69
+
+Fixed a crash on startup ("No matching constructor found on type 'System.String'") introduced with the colour pickers — the app now opens normally. The blank "default colour" entry in the Annotate and Bookmarks colour lists works again.
+
 ## 0.8.68
 
 The water editor and the new annotations tool now share one map-editing engine under the hood — drawing, dragging vertices, moving and undo/redo behave identically in both, and the water overlay is now the same kind of shape layer as your annotations. No change to how either tool is used; your saved water overlay and annotations load as before. (Groundwork for treating water as just another kind of annotation.)

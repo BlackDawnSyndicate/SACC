@@ -12,7 +12,7 @@
     </Window.InputBindings>
     <Window.Resources>
         <x:Array x:Key="AnnotationColours" Type="sys:String">
-            <sys:String></sys:String>
+            <x:Static Member="sys:String.Empty"/>
             <sys:String>Red</sys:String>
             <sys:String>Orange</sys:String>
             <sys:String>Yellow</sys:String>
@@ -571,7 +571,7 @@
                                             <DataGridComboBoxColumn Header="Colour" SelectedItemBinding="{Binding Color}" Width="90">
                                                 <DataGridComboBoxColumn.ItemsSource>
                                                     <x:Array Type="sys:String">
-                                                        <sys:String></sys:String>
+                                                        <x:Static Member="sys:String.Empty"/>
                                                         <sys:String>Red</sys:String>
                                                         <sys:String>Orange</sys:String>
                                                         <sys:String>Yellow</sys:String>
