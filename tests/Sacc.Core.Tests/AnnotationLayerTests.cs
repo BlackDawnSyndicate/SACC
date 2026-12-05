@@ -131,6 +131,95 @@ public class AnnotationLayerTests
     }
 
     [Fact]
+    public void ReadsWaterKindSaltAndWidth()
+    {
+        // The water overlay folded into this model: a shape can carry kind/water/width, and the legacy "name" key is
+        // read as a label fallback (the bundled water seed used "name").
+        const string json = """
+            {"type":"FeatureCollection","features":[
+              {"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[0,0],[100,0],[100,100],[0,100],[0,0]]]},
+               "properties":{"id":"sea-1","kind":"sea","water":"salt","name":"The Sea"}},
+              {"type":"Feature","geometry":{"type":"LineString","coordinates":[[0,0],[500,500],[900,200]]},
+               "properties":{"id":"river-1","kind":"river","water":"fresh","width":730}}
+            ]}
+            """;
+        var layer = ReadJson(json);
+
+        var sea = layer.Shapes[0];
+        Assert.True(sea.IsSalt);
+        Assert.Equal("sea", sea.Kind);
+        Assert.Equal("The Sea", sea.Label);   // read from the legacy "name" key
+
+        var river = layer.Shapes[1];
+        Assert.False(river.IsSalt);
+        Assert.Equal(730, river.Width);
+    }
+
+    [Fact]
+    public void RoundTripsWaterFields()
+    {
+        var layer = new AnnotationLayer(new List<Annotation>
+        {
+            new("sea-1", "", "", AnnotationGeometry.Area,
+                new List<(double, double)> { (0, 0), (10, 0), (10, 10), (0, 10) }, kind: "sea", water: "salt"),
+            new("creek-1", "Creek", "", AnnotationGeometry.Path,
+                new List<(double, double)> { (1, 1), (2, 2), (3, 1) }, kind: "stream", water: "fresh", width: 300),
+        });
+
+        var reloaded = ReadJson(WriteJson(layer));
+
+        var sea = reloaded.Shapes[0];
+        Assert.True(sea.IsSalt);
+        Assert.Equal("sea", sea.Kind);
+
+        var creek = reloaded.Shapes[1];
+        Assert.Equal(AnnotationGeometry.Path, creek.Geometry);
+        Assert.Equal("fresh", creek.Water);
+        Assert.Equal(300, creek.Width);
+        Assert.Equal("Creek", creek.Label);
+    }
+
+    [Fact]
+    public void PlainAnnotationOmitsWaterFields()
+    {
+        var layer = new AnnotationLayer(new List<Annotation>
+        {
+            new("a", "Zone", "Red", AnnotationGeometry.Area,
+                new List<(double, double)> { (0, 0), (10, 0), (10, 10) }),
+        });
+        var json = WriteJson(layer);
+
+        // A plain annotation leaves kind/water/width out of the file (null-omitted / 0 for an area).
+        Assert.DoesNotContain("\"kind\"", json);
+        Assert.DoesNotContain("\"water\"", json);
+        var shape = Assert.Single(ReadJson(json).Shapes);
+        Assert.Equal("", shape.Kind);
+        Assert.False(shape.IsSalt);
+    }
+
+    [Fact]
+    public void SeedsFromMinedWaterBodies()
+    {
+        var bodies = new List<WaterBody>
+        {
+            new("ocean", "The Sea", new List<(double, double, double)> { (0, 0, 0), (100, 0, 0), (100, 100, 0), (0, 100, 0) }),
+            new("lake", "Pond", new List<(double, double, double)> { (10, 10, 0), (20, 10, 0), (15, 20, 0) }),
+            new("river", "Brook", new List<(double, double, double)> { (0, 0, 0), (50, 50, 0) }, Width: 500),
+            new("island", "Islet", new List<(double, double, double)> { (1, 1, 0), (2, 1, 0), (2, 2, 0) }),
+        };
+
+        var layer = AnnotationLayer.FromWaterBodies(bodies);
+
+        // The island (a cut-out, not water) is dropped; sea + lake become areas, the river a path.
+        Assert.Equal(3, layer.Shapes.Count);
+        Assert.True(layer.Shapes[0].IsSalt);
+        Assert.Equal(AnnotationGeometry.Area, layer.Shapes[1].Geometry);
+        var river = layer.Shapes[2];
+        Assert.Equal(AnnotationGeometry.Path, river.Geometry);
+        Assert.Equal(500, river.Width);
+    }
+
+    [Fact]
     public void CloneIsIndependent()
     {
         var original = new Annotation("a", "L", "Red", AnnotationGeometry.Path,

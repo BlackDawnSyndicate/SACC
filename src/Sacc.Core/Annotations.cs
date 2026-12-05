@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 
 namespace Sacc.Core;
 
-/// <summary>The geometry of a hand-drawn annotation: a filled area (a closed polygon) or a path (an open polyline).</summary>
+/// <summary>The geometry of a map shape: a filled area (a closed polygon) or a path (an open polyline).</summary>
 public enum AnnotationGeometry
 {
     /// <summary>A closed, filled polygon (GeoJSON <c>Polygon</c>, outer ring only).</summary>
@@ -14,29 +14,36 @@ public enum AnnotationGeometry
 }
 
 /// <summary>
-/// One hand-drawn annotation shape: a polygon or a path in UE world centimetres (the same X/Y the map uses), with a
-/// label and a colour so a user can mark up the map — an area of interest, a route, a no-go zone. Mutable on purpose —
-/// the Map tab's editor drags its vertices, inserts and removes them, moves it whole, and relabels/recolours it in
-/// place. The generalised sibling of <see cref="WaterFeature"/>; water keeps its own model until it folds in (B3c).
+/// One editable map shape in world centimetres (the same X/Y the map uses): a polygon or a path you can trace, drag,
+/// relabel and recolour. This is the single model behind both overlays that let you reshape geometry by hand — your own
+/// <see cref="AnnotationLayer">annotations</see> (styled by <see cref="Color"/>) and the dev-only water overlay (styled by
+/// <see cref="Water"/> salt/fresh, path width in <see cref="Width"/> world cm). Water shapes simply carry the extra
+/// <see cref="Kind"/>/<see cref="Water"/>/<see cref="Width"/> fields; a plain annotation leaves them blank. Mutable on
+/// purpose — the editor mutates points and fields in place.
 /// </summary>
 public sealed class Annotation
 {
-    public Annotation(string id, string label, string color, AnnotationGeometry geometry, List<(double X, double Y)> points)
+    public Annotation(string id, string label, string color, AnnotationGeometry geometry,
+        List<(double X, double Y)> points, string kind = "", string water = "", double width = 0)
     {
-        Id = string.IsNullOrWhiteSpace(id) ? NewId() : id;
+        Id = string.IsNullOrWhiteSpace(id) ? NewId(kind) : id;
         Label = label ?? "";
         Color = color ?? "";
         Geometry = geometry;
         Points = points;
+        Kind = kind ?? "";
+        Water = water ?? "";
+        Width = width;
     }
 
     /// <summary>A stable id, so an edit keeps pointing at the same shape across a redraw or reload.</summary>
     public string Id { get; }
 
-    /// <summary>An optional label drawn at the shape; blank for an unnamed shape.</summary>
+    /// <summary>An optional label drawn at the shape (an annotation caption, or a lake's name); blank for an unnamed shape.</summary>
     public string Label { get; set; }
 
-    /// <summary>Line/fill colour as a hex (#RRGGBB) or a named colour; blank keeps the default annotation colour.</summary>
+    /// <summary>Line/fill colour as a hex (#RRGGBB) or a named colour; blank keeps the default colour. Used by the
+    /// annotation display; the water display tints off <see cref="Water"/> instead.</summary>
     public string Color { get; set; }
 
     public AnnotationGeometry Geometry { get; set; }
@@ -45,18 +52,37 @@ public sealed class Annotation
     /// last vertex joins the first); a <see cref="AnnotationGeometry.Path"/> is open.</summary>
     public List<(double X, double Y)> Points { get; }
 
+    /// <summary>How a water shape reads: "sea", "lake", "river", "pond", "stream" or "custom". Blank for a plain
+    /// annotation. Free-form; the water renderer styles salt vs fresh off <see cref="Water"/>, not this.</summary>
+    public string Kind { get; set; }
+
+    /// <summary>"salt" or "fresh" for a water shape — which fish live here and which blue the water renderer tints it;
+    /// blank for a plain annotation.</summary>
+    public string Water { get; set; }
+
+    /// <summary>Stroke width in world cm for a water <see cref="AnnotationGeometry.Path"/> (a river); 0 = default.
+    /// Ignored for an area and for annotation paths (which stroke at a fixed screen width).</summary>
+    public double Width { get; set; }
+
     public bool IsArea => Geometry == AnnotationGeometry.Area;
 
-    /// <summary>A short, unique-enough id for a new annotation.</summary>
-    public static string NewId() => $"ann-{Guid.NewGuid().ToString("N")[..8]}";
+    public bool IsSalt => Water.Equals("salt", StringComparison.OrdinalIgnoreCase);
 
-    public Annotation Clone() => new(Id, Label, Color, Geometry, new List<(double, double)>(Points));
+    /// <summary>A short, unique-enough id for a new shape: its kind (or "ann") plus 8 random hex.</summary>
+    public static string NewId(string? kind = null)
+    {
+        var prefix = string.IsNullOrWhiteSpace(kind) ? "ann" : kind.Trim().ToLowerInvariant();
+        return $"{prefix}-{Guid.NewGuid().ToString("N")[..8]}";
+    }
+
+    public Annotation Clone() => new(Id, Label, Color, Geometry, new List<(double, double)>(Points), Kind, Water, Width);
 }
 
 /// <summary>
-/// Your own hand-drawn map annotations, as a GeoJSON <c>FeatureCollection</c> in UE world centimetres: areas and paths
-/// you trace, drag and label. Saved per edition alongside the profile so your markup survives a restart. GeoJSON (the
-/// same shape the water overlay uses) so the layer is portable.
+/// A layer of editable map shapes, as a GeoJSON <c>FeatureCollection</c> in UE world centimetres. Backs two overlays that
+/// share one model and one editor: your own hand-drawn annotations (saved per edition), and the dev-only water overlay
+/// (areas and paths traced from the base-game map, which supersedes the mined water once loaded). GeoJSON so the layers
+/// are portable.
 /// </summary>
 public sealed class AnnotationLayer
 {
@@ -74,31 +100,32 @@ public sealed class AnnotationLayer
     {
         WriteIndented = true,
         PropertyNamingPolicy = JsonNamingPolicy.CamelCase,   // standard GeoJSON keys: type, features, geometry, coordinates…
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull,   // omit the water-only props on a plain annotation
         NumberHandling = JsonNumberHandling.AllowNamedFloatingPointLiterals,
     };
 
-    /// <summary>Reads an annotations GeoJSON file.</summary>
+    /// <summary>Reads a shapes GeoJSON file (annotations or water overlay).</summary>
     /// <exception cref="IOException">The file could not be read.</exception>
-    /// <exception cref="InvalidDataException">The content is not valid annotations GeoJSON.</exception>
+    /// <exception cref="InvalidDataException">The content is not valid shapes GeoJSON.</exception>
     public static AnnotationLayer Load(string path)
     {
         using var stream = File.OpenRead(path);
         return Read(stream);
     }
 
-    /// <summary>Reads annotations GeoJSON from a stream.</summary>
-    /// <exception cref="InvalidDataException">The content is not valid annotations GeoJSON.</exception>
+    /// <summary>Reads shapes GeoJSON from a stream.</summary>
+    /// <exception cref="InvalidDataException">The content is not valid shapes GeoJSON.</exception>
     public static AnnotationLayer Read(Stream stream)
     {
         FeatureCollectionDto file;
         try
         {
             file = JsonSerializer.Deserialize<FeatureCollectionDto>(stream, ReadOptions)
-                   ?? throw new InvalidDataException("Empty annotations file.");
+                   ?? throw new InvalidDataException("Empty shapes file.");
         }
         catch (JsonException ex)
         {
-            throw new InvalidDataException("Not valid annotations GeoJSON: " + ex.Message, ex);
+            throw new InvalidDataException("Not valid shapes GeoJSON: " + ex.Message, ex);
         }
 
         var shapes = new List<Annotation>();
@@ -114,9 +141,13 @@ public sealed class AnnotationLayer
             if (pts.Count < (isArea ? 3 : 2)) continue;
 
             var p = f.Properties ?? new PropertiesDto();
+            // "label" is the current key; "name" is read as a fallback so the bundled water-overlay seed (which used
+            // "name") still loads after the water model folded into this one.
+            var label = !string.IsNullOrEmpty(p.Label) ? p.Label : (p.Name ?? "");
             shapes.Add(new Annotation(
-                p.Id ?? "", p.Label ?? "", p.Color ?? "",
-                isArea ? AnnotationGeometry.Area : AnnotationGeometry.Path, pts));
+                p.Id ?? "", label, p.Color ?? "",
+                isArea ? AnnotationGeometry.Area : AnnotationGeometry.Path, pts,
+                p.Kind ?? "", NormalizeWater(p.Water), p.Width));
         }
 
         return new AnnotationLayer(shapes);
@@ -139,7 +170,7 @@ public sealed class AnnotationLayer
         {
             Type = "FeatureCollection",
             Crs = Crs,
-            Generator = "SACC annotations",
+            Generator = "SACC shapes",
             Features = Shapes.Select(ToDto).ToList(),
         };
         JsonSerializer.Serialize(stream, dto, WriteOptions);
@@ -158,12 +189,45 @@ public sealed class AnnotationLayer
                 Type = a.Geometry == AnnotationGeometry.Area ? "Polygon" : "LineString",
                 Coordinates = JsonSerializer.SerializeToElement(coords),
             },
-            Properties = new PropertiesDto { Id = a.Id, Label = a.Label, Color = a.Color },
+            Properties = new PropertiesDto
+            {
+                Id = a.Id, Label = a.Label, Color = a.Color,
+                Kind = string.IsNullOrEmpty(a.Kind) ? null : a.Kind,
+                Water = string.IsNullOrEmpty(a.Water) ? null : a.Water,
+                Width = a.Geometry == AnnotationGeometry.Path ? a.Width : 0,
+            },
         };
     }
 
     private static double[][] Ring(IReadOnlyList<(double X, double Y)> pts) =>
         pts.Select(p => new[] { p.X, p.Y }).ToArray();
+
+    /// <summary>Seeds a water overlay from the mined water bodies, so the editor always has something to start from even
+    /// before a traced GeoJSON seed is dropped in. Rivers mined as a centreline become a path; everything else an area.</summary>
+    public static AnnotationLayer FromWaterBodies(IEnumerable<WaterBody> bodies)
+    {
+        var shapes = new List<Annotation>();
+        foreach (var w in bodies)
+        {
+            if (w.IsLand) continue;   // islands are cut-outs, not water to edit
+            var pts = w.Points.Select(p => (p.X, p.Y)).ToList();
+            var water = w.IsSaltwater ? "salt" : "fresh";
+            if (!w.IsClosed && !w.Filled)
+            {
+                if (pts.Count < 2) continue;
+                shapes.Add(new Annotation(Annotation.NewId(w.Kind), w.Name, "", AnnotationGeometry.Path, pts,
+                    w.Kind, water, w.Width > 0 ? w.Width : 730));
+            }
+            else
+            {
+                if (pts.Count < 3) continue;
+                shapes.Add(new Annotation(Annotation.NewId(w.Kind), w.Name, "", AnnotationGeometry.Area, Unclose(pts),
+                    w.Kind, water));
+            }
+        }
+
+        return new AnnotationLayer(shapes);
+    }
 
     // ---- coordinate helpers
 
@@ -206,6 +270,11 @@ public sealed class AnnotationLayer
     private static bool Same((double X, double Y) a, (double X, double Y) b) =>
         Math.Abs(a.X - b.X) < 1e-6 && Math.Abs(a.Y - b.Y) < 1e-6;
 
+    private static string NormalizeWater(string? water) =>
+        string.Equals(water, "salt", StringComparison.OrdinalIgnoreCase) ? "salt"
+        : string.Equals(water, "fresh", StringComparison.OrdinalIgnoreCase) ? "fresh"
+        : "";
+
     // ---- the on-disk GeoJSON shape
 
     private sealed class FeatureCollectionDto
@@ -233,6 +302,10 @@ public sealed class AnnotationLayer
     {
         public string? Id { get; set; }
         public string? Label { get; set; }
+        public string? Name { get; set; }    // legacy water-overlay key, read as a label fallback
         public string? Color { get; set; }
+        public string? Kind { get; set; }
+        public string? Water { get; set; }
+        public double Width { get; set; }
     }
 }

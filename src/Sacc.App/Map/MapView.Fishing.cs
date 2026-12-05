@@ -41,8 +41,8 @@ public sealed partial class MapView
     private bool? FishWaterAt(Point screen, Vec3 world)
     {
         if (_waterOverlay is { } ov)
-            foreach (var f in ov.Features)
-                if (!f.IsSalt && f.Geometry == WaterGeometry.Area && f.Points.Count >= 3 && PointInPolygon(f, screen))
+            foreach (var f in ov.Shapes)
+                if (!f.IsSalt && f.IsArea && f.Points.Count >= 3 && PointInPolygon(f.Points, screen))
                     return false;
         if (_terrain is { } grid)
         {
@@ -72,10 +72,10 @@ public sealed partial class MapView
         if (!_showFishing || _projection == null || _fishSpecies is not { Count: > 0 } species) return;
         var hour = FishHourInt;
 
-        var fresh = new List<WaterFeature>();
+        var fresh = new List<Annotation>();
         if (_waterOverlay is { } ov)
-            foreach (var f in ov.Features)
-                if (!f.IsSalt && f.Geometry == WaterGeometry.Area && f.Points.Count >= 3)
+            foreach (var f in ov.Shapes)
+                if (!f.IsSalt && f.IsArea && f.Points.Count >= 3)
                     fresh.Add(f);
 
         // Fresh-water tint (the salt sea already reads blue from the terrain detection).
@@ -105,7 +105,7 @@ public sealed partial class MapView
     }
 
     /// <summary>One icon per fresh body, at its centroid, cycling through the active fresh species for variety.</summary>
-    private void ScatterFresh(DrawingContext dc, List<WaterFeature> bodies, List<FishSpecies> pool)
+    private void ScatterFresh(DrawingContext dc, List<Annotation> bodies, List<FishSpecies> pool)
     {
         if (pool.Count == 0) return;
         var idx = 0;

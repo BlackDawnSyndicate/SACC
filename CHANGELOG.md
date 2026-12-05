@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.68
+
+The water editor and the new annotations tool now share one map-editing engine under the hood — drawing, dragging vertices, moving and undo/redo behave identically in both, and the water overlay is now the same kind of shape layer as your annotations. No change to how either tool is used; your saved water overlay and annotations load as before. (Groundwork for treating water as just another kind of annotation.)
+
 ## 0.8.67
 
 Added a new Annotate tab on the Map that lets you draw your own areas and paths on the map and mark them up. Trace a filled area or a path by clicking, give each one a label and a colour, and drag its vertices to reshape it (drag a midpoint dot to add a point, right-click a vertex to delete it, drag the shape to move it whole) — the same handles the water editor uses. Undo/redo with the buttons or Ctrl+Z/Ctrl+Y. Your annotations save with your profile and show in every edition.

@@ -66,16 +66,16 @@ public sealed partial class MainViewModel
         set
         {
             if (!Set(ref _annEditMode, value)) return;
-            if (value) { EnsureAnnotations(); MapShowAnnotations = true; }
-            else MapAnnotationDrawMode = MapView.AnnotationDrawMode.None;
+            if (value) { EnsureAnnotations(); MapShowAnnotations = true; MapWaterEditMode = false; }
+            else MapAnnotationDrawMode = MapView.ShapeDrawMode.None;
             Raise(nameof(AnnotationEditHint));
             AnnotationEditPush?.Invoke();
         }
     }
 
-    private MapView.AnnotationDrawMode _annDrawMode;
+    private MapView.ShapeDrawMode _annDrawMode;
     /// <summary>Which new shape (if any) is being traced by clicking the map.</summary>
-    public MapView.AnnotationDrawMode MapAnnotationDrawMode
+    public MapView.ShapeDrawMode MapAnnotationDrawMode
     {
         get => _annDrawMode;
         set
@@ -88,14 +88,14 @@ public sealed partial class MainViewModel
         }
     }
 
-    public bool IsDrawingAnnotationArea => _annDrawMode == MapView.AnnotationDrawMode.Area;
-    public bool IsDrawingAnnotationPath => _annDrawMode == MapView.AnnotationDrawMode.Path;
+    public bool IsDrawingAnnotationArea => _annDrawMode == MapView.ShapeDrawMode.Area;
+    public bool IsDrawingAnnotationPath => _annDrawMode == MapView.ShapeDrawMode.Path;
 
     /// <summary>What the editor can do right now, shown under the controls.</summary>
     public string AnnotationEditHint => _annDrawMode switch
     {
-        MapView.AnnotationDrawMode.Area => "Click to place the outline; double-click or Enter to close it, Esc to cancel, Backspace to undo a point.",
-        MapView.AnnotationDrawMode.Path => "Click to lay the path; double-click or Enter to finish, Esc to cancel, Backspace to undo a point.",
+        MapView.ShapeDrawMode.Area => "Click to place the outline; double-click or Enter to close it, Esc to cancel, Backspace to undo a point.",
+        MapView.ShapeDrawMode.Path => "Click to lay the path; double-click or Enter to finish, Esc to cancel, Backspace to undo a point.",
         _ when _annEditMode => "Click a shape to select it. Drag a vertex to move it, a midpoint dot to add one, right-click a vertex to delete it. Drag the shape to move it whole; Delete removes it. Ctrl+Z undoes.",
         _ => "Turn on Edit annotations to reshape your markup by hand.",
     };
@@ -122,13 +122,13 @@ public sealed partial class MainViewModel
     public ICommand NewAnnotationAreaCommand => _newAnnArea ??= new RelayCommand(() =>
     {
         MapAnnotateMode = true;
-        MapAnnotationDrawMode = IsDrawingAnnotationArea ? MapView.AnnotationDrawMode.None : MapView.AnnotationDrawMode.Area;
+        MapAnnotationDrawMode = IsDrawingAnnotationArea ? MapView.ShapeDrawMode.None : MapView.ShapeDrawMode.Area;
     });
 
     public ICommand NewAnnotationPathCommand => _newAnnPath ??= new RelayCommand(() =>
     {
         MapAnnotateMode = true;
-        MapAnnotationDrawMode = IsDrawingAnnotationPath ? MapView.AnnotationDrawMode.None : MapView.AnnotationDrawMode.Path;
+        MapAnnotationDrawMode = IsDrawingAnnotationPath ? MapView.ShapeDrawMode.None : MapView.ShapeDrawMode.Path;
     });
 
     public ICommand DeleteAnnotationCommand => _deleteAnn ??= new RelayCommand(p =>
@@ -213,7 +213,7 @@ public sealed partial class MainViewModel
     /// <summary>Called by the map when a draw finishes or is canceled: reflect it in the toggles.</summary>
     public void OnAnnotationDrawEnded()
     {
-        if (Set(ref _annDrawMode, MapView.AnnotationDrawMode.None))
+        if (Set(ref _annDrawMode, MapView.ShapeDrawMode.None))
         {
             Raise(nameof(MapAnnotationDrawMode));
             Raise(nameof(IsDrawingAnnotationArea));

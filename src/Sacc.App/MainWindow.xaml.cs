@@ -385,12 +385,13 @@ public partial class MainWindow : Window
         };
         _vm.CenterOnVehicleRequested += v => MapCanvas.CenterOn(v.Location.X, v.Location.Y);
 
-        // Editable water: the VM pushes edit/draw/overlay state onto the canvas; the canvas reports edits back.
-        MapCanvas.WaterEdited += _vm.WaterEdited;
-        MapCanvas.WaterSelectionChanged += _vm.WaterSelectedFromMap;
-        MapCanvas.DrawModeEnded += _vm.OnWaterDrawEnded;
-        MapCanvas.UndoRequested += _vm.UndoWater;
-        MapCanvas.RedoRequested += _vm.RedoWater;
+        // One shared map editor drives both the water overlay (dev) and the annotations layer. The canvas reports edits
+        // back through generic Shape* events; we route each to whichever editor is active (they're mutually exclusive).
+        MapCanvas.ShapeEdited += () => { if (_vm.MapWaterEditMode) _vm.WaterEdited(); else if (_vm.MapAnnotateMode) _vm.AnnotationEdited(); };
+        MapCanvas.ShapeSelectionChanged += a => { if (_vm.MapWaterEditMode) _vm.WaterSelectedFromMap(a); else if (_vm.MapAnnotateMode) _vm.AnnotationSelectedFromMap(a); };
+        MapCanvas.ShapeDrawEnded += () => { if (_vm.MapWaterEditMode) _vm.OnWaterDrawEnded(); else if (_vm.MapAnnotateMode) _vm.OnAnnotationDrawEnded(); };
+        MapCanvas.ShapeUndoRequested += () => { if (_vm.MapWaterEditMode) _vm.UndoWater(); else if (_vm.MapAnnotateMode) _vm.UndoAnnotation(); };
+        MapCanvas.ShapeRedoRequested += () => { if (_vm.MapWaterEditMode) _vm.RedoWater(); else if (_vm.MapAnnotateMode) _vm.RedoAnnotation(); };
         // Fishing map (read-only): legend selection highlights on the map; a water click says what's biting there.
         _vm.FishSelectPush += f => MapCanvas.SelectedFish = f;
         MapCanvas.FishWaterClicked += _vm.FishWaterPicked;
@@ -398,17 +399,10 @@ public partial class MainWindow : Window
         _vm.FriendDeparted += d => ShowMapNotice(d.Message);   // flash a fading notice when a friend stops sharing
         _vm.ShareAlerted += PlayShareAlert;                    // gentle chime on online/offline/imposter/distress events
         _vm.WaterEditPush += PushWaterEdit;
-        _vm.WaterSelectPush += f => MapCanvas.SelectedWater = f;
-        PushWaterEdit();
-
-        // Hand-drawn annotations: same contract as the water editor (VM pushes edit/draw/layer; canvas reports back).
-        MapCanvas.AnnotationEdited += _vm.AnnotationEdited;
-        MapCanvas.AnnotationSelectionChanged += _vm.AnnotationSelectedFromMap;
-        MapCanvas.AnnotationDrawEnded += _vm.OnAnnotationDrawEnded;
-        MapCanvas.AnnotationUndoRequested += _vm.UndoAnnotation;
-        MapCanvas.AnnotationRedoRequested += _vm.RedoAnnotation;
+        _vm.WaterSelectPush += f => MapCanvas.SelectedShape = f;
         _vm.AnnotationEditPush += PushAnnotationEdit;
-        _vm.AnnotationSelectPush += a => MapCanvas.SelectedAnnotation = a;
+        _vm.AnnotationSelectPush += a => MapCanvas.SelectedShape = a;
+        PushWaterEdit();
         PushAnnotationEdit();
 
         MissionCanvas.Data = _vm.MapDataService;
@@ -491,20 +485,42 @@ public partial class MainWindow : Window
         v.ShowMessageFlags = _vm.ShareShowMessageFlags;
     }
 
-    /// <summary>Push the water editor's state (overlay, edit mode, draw mode) onto the main map canvas.</summary>
+    /// <summary>Push the water editor's state onto the shared map editor: the water layer is the display layer and, while
+    /// water editing is on, the edit target (new shapes come out as water). Water editing wins when its mode is on.</summary>
     private void PushWaterEdit()
     {
         MapCanvas.WaterOverlay = _vm.WaterLayer;
-        MapCanvas.WaterEditMode = _vm.MapWaterEditMode;
-        MapCanvas.DrawMode = _vm.MapWaterDrawMode;
+        if (_vm.MapWaterEditMode)
+        {
+            MapCanvas.EditTarget = _vm.WaterLayer;
+            MapCanvas.NewShapeIsWater = true;
+            MapCanvas.ShapeEditMode = true;
+            MapCanvas.ShapeDraw = _vm.MapWaterDrawMode;
+        }
+        else if (!_vm.MapAnnotateMode)
+        {
+            MapCanvas.ShapeEditMode = false;
+            MapCanvas.ShapeDraw = Map.MapView.ShapeDrawMode.None;
+        }
     }
 
-    /// <summary>Push the annotation editor's state (layer, edit mode, draw mode) onto the main map canvas.</summary>
+    /// <summary>Push the annotation editor's state onto the shared map editor: the annotations layer is the display layer
+    /// and, while annotation editing is on, the edit target (new shapes come out as plain annotations).</summary>
     private void PushAnnotationEdit()
     {
         MapCanvas.Annotations = _vm.AnnotationsLayer;
-        MapCanvas.AnnotationEditMode = _vm.MapAnnotateMode;
-        MapCanvas.AnnotationDraw = _vm.MapAnnotationDrawMode;
+        if (_vm.MapAnnotateMode)
+        {
+            MapCanvas.EditTarget = _vm.AnnotationsLayer;
+            MapCanvas.NewShapeIsWater = false;
+            MapCanvas.ShapeEditMode = true;
+            MapCanvas.ShapeDraw = _vm.MapAnnotationDrawMode;
+        }
+        else if (!_vm.MapWaterEditMode)
+        {
+            MapCanvas.ShapeEditMode = false;
+            MapCanvas.ShapeDraw = Map.MapView.ShapeDrawMode.None;
+        }
     }
 
     // ---- player pop-outs: a single reused details window and the full-table database window.

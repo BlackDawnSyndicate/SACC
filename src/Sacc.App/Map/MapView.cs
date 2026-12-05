@@ -518,8 +518,7 @@ public sealed partial class MapView : FrameworkElement
         if (_showRangeRings) DrawRangeRings(dc);
         DrawSelf(dc);
         DrawHoverLabel(dc);
-        if (_waterEditMode || _drawMode != WaterDrawMode.None) DrawWaterEditing(dc);
-        if (AnnotationActive) DrawAnnotationEditing(dc);
+        if (ShapeActive) DrawShapeEditing(dc);
     }
 
     /// <summary>Label the hovered marker with its toggle-category, so the anonymous dots say what they are when the
@@ -1174,10 +1173,9 @@ public sealed partial class MapView : FrameworkElement
     {
         Focus();
         var pos = e.GetPosition(this);
-        // In an editor (annotations or water) the editor owns the left button: drag vertices, move or draw shapes, pan
-        // on empty. Only one editor is ever active; annotations is checked first.
-        if (AnnotationActive && AnnotationDown(pos, e.ClickCount)) { e.Handled = true; return; }
-        if ((_waterEditMode || _drawMode != WaterDrawMode.None) && WaterEditDown(pos, e.ClickCount)) { e.Handled = true; return; }
+        // In an editor (annotations or water — one shared engine) the editor owns the left button: drag vertices, move
+        // or draw shapes, pan on empty.
+        if (ShapeActive && ShapeDown(pos, e.ClickCount)) { e.Handled = true; return; }
         _pressPlayer = PlayerNear(pos);
         // A player dot under the cursor wins; otherwise a vehicle icon may be the press target.
         _pressVehicle = _pressPlayer == null ? VehicleNear(pos) : null;
@@ -1201,8 +1199,7 @@ public sealed partial class MapView : FrameworkElement
     protected override void OnMouseMove(MouseEventArgs e)
     {
         var p = e.GetPosition(this);
-        if (AnnotationActive && AnnotationMove(p)) { e.Handled = true; return; }
-        if ((_waterEditMode || _drawMode != WaterDrawMode.None) && WaterEditMove(p)) { e.Handled = true; return; }
+        if (ShapeActive && ShapeMove(p)) { e.Handled = true; return; }
         if (_dragStart is { } start && e.LeftButton == MouseButtonState.Pressed)
         {
             var d = p - start;
@@ -1220,8 +1217,7 @@ public sealed partial class MapView : FrameworkElement
     {
         ReleaseMouseCapture();
         var p = e.GetPosition(this);
-        if (AnnotationActive && AnnotationUp(p)) { e.Handled = true; return; }
-        if ((_waterEditMode || _drawMode != WaterDrawMode.None) && WaterEditUp(p)) { e.Handled = true; return; }
+        if (ShapeActive && ShapeUp(p)) { e.Handled = true; return; }
         if (_dragStart != null && !_dragged)
         {
             // A click that landed on a player dot selects it, then a vehicle icon; otherwise it picks the map spot.
@@ -1240,8 +1236,7 @@ public sealed partial class MapView : FrameworkElement
     {
         var p = e.GetPosition(this);
         // While editing, a right-click on a vertex deletes it (the context menu is suppressed in edit mode).
-        if (_annEditMode && AnnotationRightDown(p)) { e.Handled = true; return; }
-        if (_waterEditMode && WaterEditRightDown(p)) { e.Handled = true; return; }
+        if (_shapeEditMode && ShapeRightDown(p)) { e.Handled = true; return; }
         if (WorldAt(p) is { } w) ContextRequested?.Invoke(w, MarkerNear(p));
     }
 

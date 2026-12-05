@@ -8,21 +8,22 @@ using Sacc.Core;
 namespace Sacc.App.ViewModels;
 
 /// <summary>
-/// The Map tab's hand-editable water layer: load the traced overlay (<see cref="AppPaths.ActiveWaterOverlay"/>), let the
-/// user drag/add/delete vertices and draw new shapes on the map (<see cref="MapView"/>), and save their edits to their
-/// own <see cref="AppPaths.UserWaterOverlay"/> copy so the bundled seed stays pristine. The overlay supersedes the mined
-/// water once loaded. Edits land as GeoJSON — the format a future "draw your own paths and polygons" add-on will share.
+/// The Map tab's hand-editable water layer (dev tool): load the traced overlay (<see cref="AppPaths.ActiveWaterOverlay"/>),
+/// let the user drag/add/delete vertices and draw new shapes on the map, and save their edits to their own
+/// <see cref="AppPaths.UserWaterOverlay"/> copy so the bundled seed stays pristine. Since B3c the water overlay is an
+/// <see cref="AnnotationLayer"/> of water-flavoured shapes edited by the shared map editor — the same engine the
+/// annotations layer uses; this partial just owns the water layer, its list and its undo history.
 /// </summary>
 public sealed partial class MainViewModel
 {
-    private WaterOverlay? _waterLayer;
+    private AnnotationLayer? _waterLayer;
     private bool _waterLayerTried;
 
     // Undo history: a snapshot of the overlay is banked after every committed edit, so Ctrl+Z (or the Undo
     // button) can roll the whole overlay back a step. _waterBaseline mirrors the last committed state.
-    private readonly Stack<WaterOverlay> _waterUndo = new();
-    private readonly Stack<WaterOverlay> _waterRedo = new();
-    private WaterOverlay? _waterBaseline;
+    private readonly Stack<AnnotationLayer> _waterUndo = new();
+    private readonly Stack<AnnotationLayer> _waterRedo = new();
+    private AnnotationLayer? _waterBaseline;
     private const int WaterUndoCap = 40;
 
     /// <summary>Dev-only: whether the hand-editable Water tab shows. Players get the finalized water read-only;
@@ -30,12 +31,12 @@ public sealed partial class MainViewModel
     public bool IsDevMode => AppPaths.DevMode;
 
     /// <summary>The editable water overlay (lazy: the bundled seed, or the user's edited copy if present).</summary>
-    public WaterOverlay? WaterLayer
+    public AnnotationLayer? WaterLayer
     {
         get { EnsureWaterLayer(); return _waterLayer; }
     }
 
-    /// <summary>The overlay's features, wrapped for the editor list (type, name, delete). Rebuilt on add/remove.</summary>
+    /// <summary>The overlay's shapes, wrapped for the editor list (type, name, delete). Rebuilt on add/remove.</summary>
     public ObservableCollection<WaterFeatureVM> WaterFeatures { get; } = new();
 
     private void EnsureWaterLayer()
@@ -44,36 +45,37 @@ public sealed partial class MainViewModel
         _waterLayerTried = true;
         try
         {
-            if (File.Exists(AppPaths.ActiveWaterOverlay)) _waterLayer = WaterOverlay.Load(AppPaths.ActiveWaterOverlay);
+            if (File.Exists(AppPaths.ActiveWaterOverlay)) _waterLayer = AnnotationLayer.Load(AppPaths.ActiveWaterOverlay);
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException)
         {
             FileLog.Write("WARN", $"Water overlay unreadable: {ex.Message}");
         }
 
-        _waterLayer ??= WaterOverlay.Empty();
+        _waterLayer ??= AnnotationLayer.Empty();
         RebuildWaterList();
         _waterBaseline = CloneOverlay(_waterLayer);
     }
 
     private bool _waterEditMode;
-    /// <summary>Turns the map's water-editing handles on; also forces the water layer visible.</summary>
+    /// <summary>Turns the map's water-editing handles on; also forces the water layer visible. Mutually exclusive with
+    /// annotation editing (one shared map editor).</summary>
     public bool MapWaterEditMode
     {
         get => _waterEditMode;
         set
         {
             if (!Set(ref _waterEditMode, value)) return;
-            if (value) { EnsureWaterLayer(); MapShowWater = true; }
-            else MapWaterDrawMode = MapView.WaterDrawMode.None;
+            if (value) { EnsureWaterLayer(); MapShowWater = true; MapAnnotateMode = false; }
+            else MapWaterDrawMode = MapView.ShapeDrawMode.None;
             Raise(nameof(WaterEditHint));
             WaterEditPush?.Invoke();
         }
     }
 
-    private MapView.WaterDrawMode _drawMode;
+    private MapView.ShapeDrawMode _drawMode;
     /// <summary>Which new shape (if any) is being traced by clicking the map.</summary>
-    public MapView.WaterDrawMode MapWaterDrawMode
+    public MapView.ShapeDrawMode MapWaterDrawMode
     {
         get => _drawMode;
         set
@@ -86,14 +88,14 @@ public sealed partial class MainViewModel
         }
     }
 
-    public bool IsDrawingArea => _drawMode == MapView.WaterDrawMode.Area;
-    public bool IsDrawingPath => _drawMode == MapView.WaterDrawMode.Path;
+    public bool IsDrawingArea => _drawMode == MapView.ShapeDrawMode.Area;
+    public bool IsDrawingPath => _drawMode == MapView.ShapeDrawMode.Path;
 
     /// <summary>What the editor can do right now, shown under the controls.</summary>
     public string WaterEditHint => _drawMode switch
     {
-        MapView.WaterDrawMode.Area => "Click to place the outline; double-click or Enter to close it, Esc to cancel, Backspace to undo a point.",
-        MapView.WaterDrawMode.Path => "Click to lay the path; double-click or Enter to finish, Esc to cancel, Backspace to undo a point.",
+        MapView.ShapeDrawMode.Area => "Click to place the outline; double-click or Enter to close it, Esc to cancel, Backspace to undo a point.",
+        MapView.ShapeDrawMode.Path => "Click to lay the path; double-click or Enter to finish, Esc to cancel, Backspace to undo a point.",
         _ when _waterEditMode => "Click a shape to select it. Drag a vertex to move it, a midpoint dot to add one, right-click a vertex to delete it. Drag the shape to move it whole; Delete removes it. Ctrl+Z undoes.",
         _ => "Turn on Edit water to reshape the water by hand.",
     };
@@ -103,7 +105,7 @@ public sealed partial class MainViewModel
     /// <summary>Push edit-mode / draw-mode / overlay onto the map canvas (set up in MainWindow).</summary>
     public event Action? WaterEditPush;
     /// <summary>Push the selected feature onto the map canvas (list → map).</summary>
-    public event Action<WaterFeature?>? WaterSelectPush;
+    public event Action<Annotation?>? WaterSelectPush;
 
     private WaterFeatureVM? _selectedWaterFeature;
     public WaterFeatureVM? SelectedWaterFeature
@@ -120,20 +122,20 @@ public sealed partial class MainViewModel
     public ICommand NewWaterAreaCommand => _newArea ??= new RelayCommand(() =>
     {
         MapWaterEditMode = true;
-        MapWaterDrawMode = IsDrawingArea ? MapView.WaterDrawMode.None : MapView.WaterDrawMode.Area;
+        MapWaterDrawMode = IsDrawingArea ? MapView.ShapeDrawMode.None : MapView.ShapeDrawMode.Area;
     });
 
     public ICommand NewWaterPathCommand => _newPath ??= new RelayCommand(() =>
     {
         MapWaterEditMode = true;
-        MapWaterDrawMode = IsDrawingPath ? MapView.WaterDrawMode.None : MapView.WaterDrawMode.Path;
+        MapWaterDrawMode = IsDrawingPath ? MapView.ShapeDrawMode.None : MapView.ShapeDrawMode.Path;
     });
 
     public ICommand DeleteWaterFeatureCommand => _deleteWater ??= new RelayCommand(p =>
     {
         var vm = (p as WaterFeatureVM) ?? _selectedWaterFeature;
         if (vm == null || _waterLayer == null) return;
-        _waterLayer.Features.Remove(vm.Model);
+        _waterLayer.Shapes.Remove(vm.Model);
         SelectedWaterFeature = null;
         WaterSelectPush?.Invoke(null);
         CommitWater();
@@ -145,7 +147,7 @@ public sealed partial class MainViewModel
         try
         {
             if (File.Exists(AppPaths.UserWaterOverlay)) File.Delete(AppPaths.UserWaterOverlay);
-            _waterLayer = File.Exists(AppPaths.BundledWaterOverlay) ? WaterOverlay.Load(AppPaths.BundledWaterOverlay) : WaterOverlay.Empty();
+            _waterLayer = File.Exists(AppPaths.BundledWaterOverlay) ? AnnotationLayer.Load(AppPaths.BundledWaterOverlay) : AnnotationLayer.Empty();
         }
         catch (Exception ex) when (ex is IOException or InvalidDataException)
         {
@@ -188,7 +190,7 @@ public sealed partial class MainViewModel
         _waterRedo.Clear();
         _waterBaseline = CloneOverlay(_waterLayer);
 
-        if (_waterLayer.Features.Count != WaterFeatures.Count) RebuildWaterList();
+        if (_waterLayer.Shapes.Count != WaterFeatures.Count) RebuildWaterList();
         SaveWaterOverlay();
         CommandManager.InvalidateRequerySuggested();
     }
@@ -213,7 +215,7 @@ public sealed partial class MainViewModel
 
     /// <summary>Make <paramref name="overlay"/> the live layer: the selection's feature identities changed, so clear it,
     /// rebuild the list, hand the canvas the restored instance, and save.</summary>
-    private void RestoreWater(WaterOverlay overlay)
+    private void RestoreWater(AnnotationLayer overlay)
     {
         _waterLayer = overlay;
         _waterBaseline = CloneOverlay(overlay);
@@ -226,10 +228,10 @@ public sealed partial class MainViewModel
         CommandManager.InvalidateRequerySuggested();
     }
 
-    private static WaterOverlay CloneOverlay(WaterOverlay o) => new(o.Features.Select(f => f.Clone()).ToList());
+    private static AnnotationLayer CloneOverlay(AnnotationLayer o) => new(o.Shapes.Select(f => f.Clone()).ToList());
 
     /// <summary>Called by the map when a click selects (or clears) a feature; mirror it in the list without re-pushing.</summary>
-    public void WaterSelectedFromMap(WaterFeature? f)
+    public void WaterSelectedFromMap(Annotation? f)
     {
         var vm = f == null ? null : WaterFeatures.FirstOrDefault(w => ReferenceEquals(w.Model, f));
         if (ReferenceEquals(_selectedWaterFeature, vm)) return;
@@ -240,7 +242,7 @@ public sealed partial class MainViewModel
     /// <summary>Called by the map when a draw finishes or is canceled: reflect it in the toggles.</summary>
     public void OnWaterDrawEnded()
     {
-        if (Set(ref _drawMode, MapView.WaterDrawMode.None))
+        if (Set(ref _drawMode, MapView.ShapeDrawMode.None))
         {
             Raise(nameof(MapWaterDrawMode));
             Raise(nameof(IsDrawingArea));
@@ -254,7 +256,7 @@ public sealed partial class MainViewModel
         var keepId = _selectedWaterFeature?.Model.Id;
         WaterFeatures.Clear();
         if (_waterLayer != null)
-            foreach (var f in _waterLayer.Features)
+            foreach (var f in _waterLayer.Shapes)
                 WaterFeatures.Add(new WaterFeatureVM(f, OnWaterFeatureRetyped));
         _selectedWaterFeature = keepId == null ? null : WaterFeatures.FirstOrDefault(w => w.Model.Id == keepId);
         Raise(nameof(SelectedWaterFeature));
@@ -277,15 +279,15 @@ public sealed partial class MainViewModel
     }
 }
 
-/// <summary>Binds one editable water feature for the editor list: its kind, fresh/salt and name write through to the
+/// <summary>Binds one editable water shape for the editor list: its kind, fresh/salt and name write through to the
 /// model and persist; <see cref="Label"/> describes it.</summary>
 public sealed class WaterFeatureVM : ObservableObject
 {
     private readonly Action _changed;
 
-    public WaterFeatureVM(WaterFeature model, Action changed) { Model = model; _changed = changed; }
+    public WaterFeatureVM(Annotation model, Action changed) { Model = model; _changed = changed; }
 
-    public WaterFeature Model { get; }
+    public Annotation Model { get; }
 
     public string Kind
     {
@@ -301,12 +303,12 @@ public sealed class WaterFeatureVM : ObservableObject
 
     public string Name
     {
-        get => Model.Name;
-        set { if (Model.Name == value) return; Model.Name = value ?? ""; Raise(); Raise(nameof(Label)); _changed(); }
+        get => Model.Label;
+        set { if (Model.Label == value) return; Model.Label = value ?? ""; Raise(); Raise(nameof(Label)); _changed(); }
     }
 
-    public bool IsPath => Model.Geometry == WaterGeometry.Path;
+    public bool IsPath => Model.Geometry == AnnotationGeometry.Path;
 
     public string Label =>
-        $"{(string.IsNullOrWhiteSpace(Model.Name) ? Model.Kind : Model.Name)} · {(Model.IsSalt ? "salt" : "fresh")} · {Model.Points.Count} pts{(IsPath ? " · path" : "")}";
+        $"{(string.IsNullOrWhiteSpace(Model.Label) ? Model.Kind : Model.Label)} · {(Model.IsSalt ? "salt" : "fresh")} · {Model.Points.Count} pts{(IsPath ? " · path" : "")}";
 }
