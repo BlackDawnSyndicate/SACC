@@ -444,6 +444,7 @@ public partial class MainWindow : Window
         v.PlayersListedAt = _vm.PlayersListedAt;
         v.ShowOnline = _vm.MapShowOnline;
         v.ShowPlayers = _vm.MapShowPlayers;
+        v.MarkerAgeFade = _vm.MarkerAgeFade;   // dim stale player/friend markers by age (null = off)
         v.ShowFlags = _vm.MapShowFlags;
         v.Vehicles = _vm.MapVehicles;
         v.ShowVehicles = _vm.MapShowVehicles;

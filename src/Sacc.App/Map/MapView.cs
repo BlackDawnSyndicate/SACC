@@ -85,6 +85,11 @@ public sealed partial class MapView : FrameworkElement
     public DateTime? PlayersListedAt { get => _listedAt; set { _listedAt = value; InvalidateVisual(); } }
     private DateTime? _listedAt;
 
+    /// <summary>When set, player and friend markers are dimmed by how long ago they were last seen (the
+    /// temporal fresh-vs-historic cue). Null leaves every marker at full opacity. The profile supplies "now".</summary>
+    public Sacc.Core.Intel.AgeFade? MarkerAgeFade { get => _markerAgeFade; set { _markerAgeFade = value; InvalidateVisual(); } }
+    private Sacc.Core.Intel.AgeFade? _markerAgeFade;
+
     public bool ShowOnline { get => _showOnline; set { _showOnline = value; InvalidateVisual(); } }
     private bool _showOnline = true;
     /// <summary>Players not in the last list, at their last known position.</summary>
@@ -502,6 +507,8 @@ public sealed partial class MapView : FrameworkElement
         DrawMission(dc);
 
         if ((_showPlayers || _showOnline) && _players != null)
+        {
+            var nowAge = DateTime.Now;   // one clock read per frame; LastSeen is local time (S-001: no alloc)
             foreach (var pl in _players)
             {
                 if (pl.Location is not { } loc) continue;
@@ -509,10 +516,15 @@ public sealed partial class MapView : FrameworkElement
                 if (online ? !_showOnline : !_showPlayers) continue;
                 var (mx, my) = _projection.ToMap(loc.X, loc.Y);
                 var p = ToScreen(mx, my);
+                var op = _markerAgeFade is { } fade ? fade.OpacityAt(pl.LastSeen, nowAge) : 1.0;
+                var pushed = op < 1.0;
+                if (pushed) dc.PushOpacity(op);
                 dc.DrawEllipse(online ? PlayerFill : OfflineFill, MarkerOutline, p, 6, 6);
                 if (_selectedPlayer != null && pl.SteamId == _selectedPlayer.SteamId) dc.DrawEllipse(null, SelectedRing, p, 9, 9);
                 Label(dc, string.IsNullOrWhiteSpace(pl.Nickname) ? pl.SteamId : pl.Nickname, p, 6);
+                if (pushed) dc.Pop();
             }
+        }
 
         DrawSharedPlayers(dc);
 

@@ -44,10 +44,14 @@ public sealed partial class MapView
     private void DrawSharedPlayers(DrawingContext dc)
     {
         if (_projection == null || _sharedPlayers is not { Count: > 0 } friends) return;
+        var nowAge = DateTimeOffset.Now;   // friend fixes carry a DateTimeOffset; one read per frame (S-001: no alloc)
         foreach (var f in friends)
         {
             var p = WorldToScreen(new Vec3(f.Loc.X, f.Loc.Y, 0));
             if (Offscreen(p, 14)) continue;
+            var op = _markerAgeFade is { } fade ? fade.OpacityFor(nowAge - f.Loc.Updated) : 1.0;
+            var pushed = op < 1.0;
+            if (pushed) dc.PushOpacity(op);
             var tag = f.Loc.Tag;
             // Fill precedence: a suspected imposter stays red; otherwise a distress tag recolours the marker.
             var fill = f.Suspect ? SuspectFill
@@ -69,6 +73,7 @@ public sealed partial class MapView
                 DrawStatusFlag(dc, ShortStatus(ShareStatusPresets.For(tag).Message), p, full: false);   // tag always shows
             else if (_showMessageFlags && !string.IsNullOrWhiteSpace(status))
                 DrawStatusFlag(dc, ShortStatus(status), p, full: false);       // flags on → 12-char preview
+            if (pushed) dc.Pop();
         }
     }
 

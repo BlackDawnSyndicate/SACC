@@ -179,6 +179,17 @@ public sealed partial class MainViewModel
     /// <summary>Everyone else, at their last known position.</summary>
     public bool MapShowPlayers { get => _mapShowPlayers; set { if (Set(ref _mapShowPlayers, value)) MapChanged?.Invoke(); } }
 
+    /// <summary>Dim player and friend markers by how long ago they were last seen — the temporal fresh-vs-historic
+    /// cue. Persisted; when off, every marker draws at full opacity.</summary>
+    public bool MapFadeByAge
+    {
+        get => Settings.MapFadeByAge;
+        set { if (value == Settings.MapFadeByAge) return; Settings.MapFadeByAge = value; Raise(); Save(); MapChanged?.Invoke(); }
+    }
+
+    /// <summary>The age-fade profile the map applies to markers, or null while fade-by-age is off.</summary>
+    public Sacc.Core.Intel.AgeFade? MarkerAgeFade => MapFadeByAge ? Sacc.Core.Intel.AgeFade.Default : null;
+
     private bool _mapShowFlags;
     public bool MapShowFlags { get => _mapShowFlags; set { if (Set(ref _mapShowFlags, value)) MapChanged?.Invoke(); } }
 

@@ -140,6 +140,10 @@ public sealed class Settings
     /// <summary>Map tab: draw your own hand-drawn annotations (areas and paths); on by default so a shape you draw shows
     /// at once. Additive — never renames an existing setting (S-018).</summary>
     public bool MapShowAnnotations { get; set; } = true;
+    /// <summary>Map tab: dim player and friend markers by how long ago they were last seen (the temporal model's
+    /// fresh-vs-historic cue), on by default. Recent reads stay bright; stale positions fade toward a floor.
+    /// Additive — never renames an existing setting (S-018).</summary>
+    public bool MapFadeByAge { get; set; } = true;
     /// <summary>Map tab: draw the altitude-based average-temperature heatmap (needs the terrain grid), off by default.</summary>
     public bool MapShowTemperature { get; set; }
     /// <summary>Map tab: the base-map layer stack (tile types + temperature), top-to-bottom, with per-layer

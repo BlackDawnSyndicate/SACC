@@ -696,8 +696,10 @@
                             <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,4">
                                 <CheckBox Content="{Binding MapOnlineLabel}" IsChecked="{Binding MapShowOnline}" VerticalAlignment="Center" Margin="0,0,10,0"
                                           ToolTip="{Binding MapOnlineTip}"/>
-                                <CheckBox Content="Offline dots" IsChecked="{Binding MapShowPlayers}" VerticalAlignment="Center"
+                                <CheckBox Content="Offline dots" IsChecked="{Binding MapShowPlayers}" VerticalAlignment="Center" Margin="0,0,10,0"
                                           ToolTip="Everyone else, where they were last seen (gray)"/>
+                                <CheckBox Content="Fade stale" IsChecked="{Binding MapFadeByAge}" VerticalAlignment="Center"
+                                          ToolTip="Dim player and friend markers by how long ago they were last seen: bright for the first 5 min, fading to 25% by an hour old"/>
                             </WrapPanel>
                             <Border DockPanel.Dock="Bottom" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,6" Margin="0,6,0,0">
                                 <StackPanel>
