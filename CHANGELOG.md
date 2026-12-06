@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.73
+
+Added an "Admin self (cheats)" settings card with three self-targeting toggles — God mode (#SetGodMode), Invincible (#SetImmortality, full damage immunity), and Infinite ammo (#SetInfiniteAmmo) — each as an on/off box that sends true/false to the game, plus a bindable global hotkey (unbound by default) so you can flip each one from inside SCUM. Note: most servers need elevated/dev access for these, so they may report "Not authorized" on a plain-admin account.
+
 ## 0.8.72
 
 Player and friend markers on the map now fade as their positions go stale — bright for the first few minutes after a read, dimming to a quarter-strength by an hour old, so a fresh sighting stands out from an old one at a glance. A new "Fade stale" checkbox next to the player toggles on the Map tab turns it off. (First piece of the map's new sense of time.)

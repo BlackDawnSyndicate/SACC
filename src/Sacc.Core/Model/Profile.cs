@@ -278,6 +278,17 @@ public sealed class Settings
     /// <summary>Global hotkey that zooms the minimap out one level. Stored as a <see cref="Sacc.Core.Hotkey"/> string;
     /// empty = unbound. Default the "-" key.</summary>
     public string HotkeyZoomOut { get; set; } = "Minus";
+
+    /// <summary>Global hotkey that toggles the admin God-mode cheat (#SetGodMode true/false). Stored as a
+    /// <see cref="Sacc.Core.Hotkey"/> string; empty = unbound. No default — these cheat keys are opt-in so they don't
+    /// capture a game key unasked.</summary>
+    public string HotkeyGodMode { get; set; } = "";
+    /// <summary>Global hotkey that toggles the admin Invincible/immortality cheat (#SetImmortality true/false). Stored
+    /// as a <see cref="Sacc.Core.Hotkey"/> string; empty = unbound (no default).</summary>
+    public string HotkeyImmortality { get; set; } = "";
+    /// <summary>Global hotkey that toggles the admin Infinite-ammo cheat (#SetInfiniteAmmo true/false). Stored as a
+    /// <see cref="Sacc.Core.Hotkey"/> string; empty = unbound (no default).</summary>
+    public string HotkeyInfiniteAmmo { get; set; } = "";
 }
 
 public sealed class PlayerRecord

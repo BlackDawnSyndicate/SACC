@@ -1785,6 +1785,51 @@
                                 <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Foreground="#E8A33A" TextWrapping="Wrap" Text="{Binding HotkeyStatus}"/>
                             </StackPanel></Border>
 
+                            <!-- Admin self (cheats) -->
+                            <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
+                                <TextBlock Text="Admin self (cheats)" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" TextWrapping="Wrap"
+                                           Text="Self-targeting toggles sent to the game as true/false. Most servers need elevated/dev access for these, so they may report 'Not authorized' on a plain-admin account. SACC can't read the game, so a box shows only the last value it sent — the game clears these when you relog, so re-toggle after reconnecting."/>
+                                <WrapPanel>
+                                    <CheckBox IsChecked="{Binding GodMode}" Content="God mode"
+                                              ToolTip="#SetGodMode true/false — instant building / no resource cost. Not the same as full invulnerability."/>
+                                    <CheckBox IsChecked="{Binding Immortality}" Content="Invincible" Margin="16,0,0,0"
+                                              ToolTip="#SetImmortality true/false — full damage immunity. ('Invincible' is the game's #SetImmortality command.)"/>
+                                    <CheckBox IsChecked="{Binding InfiniteAmmo}" Content="Infinite ammo" Margin="16,0,0,0"
+                                              ToolTip="#SetInfiniteAmmo true/false — unlimited ammunition."/>
+                                </WrapPanel>
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,10,0,10"/>
+                                <TextBlock Text="Hotkeys" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" TextWrapping="Wrap"
+                                           Text="Global shortcuts that flip each cheat even while SCUM is focused. Unbound by default — click a box and press a combo (Esc or Clear to unbind). Pick keys the game doesn't use; a bound hotkey is captured system-wide."/>
+                                <DockPanel Style="{StaticResource Field}">
+                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle god mode"/>
+                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearGodModeHotkey_Click"
+                                            AutomationProperties.Name="Clear god mode hotkey"/>
+                                    <infra:HotkeyBox Hotkey="{Binding HotkeyGodMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="God mode hotkey"
+                                                     ToolTip="Click, then press a key combo to toggle #SetGodMode on/off from anywhere. Esc / Backspace / Clear unbinds."/>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Field}">
+                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle invincible"/>
+                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearImmortalityHotkey_Click"
+                                            AutomationProperties.Name="Clear invincible hotkey"/>
+                                    <infra:HotkeyBox Hotkey="{Binding HotkeyImmortality, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="Invincible hotkey"
+                                                     ToolTip="Click, then press a key combo to toggle #SetImmortality (full invulnerability) on/off from anywhere. Esc / Backspace / Clear unbinds."/>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Field}">
+                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle infinite ammo"/>
+                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearInfiniteAmmoHotkey_Click"
+                                            AutomationProperties.Name="Clear infinite ammo hotkey"/>
+                                    <infra:HotkeyBox Hotkey="{Binding HotkeyInfiniteAmmo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="Infinite ammo hotkey"
+                                                     ToolTip="Click, then press a key combo to toggle #SetInfiniteAmmo on/off from anywhere. Esc / Backspace / Clear unbinds."/>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Foreground="#E8A33A" TextWrapping="Wrap" Text="{Binding HotkeyStatus}"/>
+                            </StackPanel></Border>
+
                             <!-- Range rings -->
                             <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
                                 <TextBlock Text="Range rings" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>

@@ -341,6 +341,21 @@ public class CatalogTests
         return Path.Combine(dir!.FullName, "data", "commands.json");
     }
 
+    [Theory]
+    [InlineData("god-mode", true, "#SetGodMode true")]
+    [InlineData("god-mode", false, "#SetGodMode false")]
+    [InlineData("immortality", true, "#SetImmortality true")]
+    [InlineData("immortality", false, "#SetImmortality false")]
+    [InlineData("infinite-ammo", true, "#SetInfiniteAmmo true")]
+    [InlineData("infinite-ammo", false, "#SetInfiniteAmmo false")]
+    public void AdminSelfTogglesRenderTrueFalse(string id, bool on, string expected)
+    {
+        var def = JsonStore.LoadCatalog(CatalogPath()).Find(id)!;
+        var r = TemplateRenderer.Render(def, new Dictionary<string, string?> { ["enabled"] = on ? "true" : "false" });
+        Assert.True(r.Ok);
+        Assert.Equal(expected, r.Text);
+    }
+
     [Fact]
     public void LocationCopyNeedsAPlayer()
     {

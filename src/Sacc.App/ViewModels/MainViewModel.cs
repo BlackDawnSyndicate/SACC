@@ -269,6 +269,45 @@ public sealed partial class MainViewModel : ObservableObject
         set { Settings.HotkeyZoomOut = value ?? ""; Raise(); Save(); HotkeysChanged?.Invoke(); }
     }
 
+    /// <summary>Global hotkey that toggles the God-mode cheat (empty = unbound).</summary>
+    public string HotkeyGodMode
+    {
+        get => Settings.HotkeyGodMode;
+        set { Settings.HotkeyGodMode = value ?? ""; Raise(); Save(); HotkeysChanged?.Invoke(); }
+    }
+
+    /// <summary>Global hotkey that toggles the Invincible (immortality) cheat (empty = unbound).</summary>
+    public string HotkeyImmortality
+    {
+        get => Settings.HotkeyImmortality;
+        set { Settings.HotkeyImmortality = value ?? ""; Raise(); Save(); HotkeysChanged?.Invoke(); }
+    }
+
+    /// <summary>Global hotkey that toggles the Infinite-ammo cheat (empty = unbound).</summary>
+    public string HotkeyInfiniteAmmo
+    {
+        get => Settings.HotkeyInfiniteAmmo;
+        set { Settings.HotkeyInfiniteAmmo = value ?? ""; Raise(); Save(); HotkeysChanged?.Invoke(); }
+    }
+
+    // Admin self-cheat toggles. SACC can't read the game's actual state, so these track only the last value we sent;
+    // the game resets them on relog, so they start off each launch (not persisted) and the user re-toggles as needed.
+    private bool _godMode;
+    /// <summary>God-mode cheat on/off. Setting it sends #SetGodMode true/false to the game.</summary>
+    public bool GodMode { get => _godMode; set { if (Set(ref _godMode, value)) _ = SendAdminToggleAsync("god-mode", value); } }
+
+    private bool _immortality;
+    /// <summary>Invincible/immortality cheat on/off. Setting it sends #SetImmortality true/false.</summary>
+    public bool Immortality { get => _immortality; set { if (Set(ref _immortality, value)) _ = SendAdminToggleAsync("immortality", value); } }
+
+    private bool _infiniteAmmo;
+    /// <summary>Infinite-ammo cheat on/off. Setting it sends #SetInfiniteAmmo true/false.</summary>
+    public bool InfiniteAmmo { get => _infiniteAmmo; set { if (Set(ref _infiniteAmmo, value)) _ = SendAdminToggleAsync("infinite-ammo", value); } }
+
+    // Fire a self-targeting admin toggle. 'enabled' is the Bool param shared by god-mode / immortality / infinite-ammo.
+    private Task SendAdminToggleAsync(string id, bool on) =>
+        RunCatalogAsync(id, new() { ["enabled"] = on ? "true" : "false" });
+
     private string _hotkeyStatus = "";
     /// <summary>A note about hotkey registration (e.g. a combo another app already owns); empty when all bindings took.</summary>
     public string HotkeyStatus

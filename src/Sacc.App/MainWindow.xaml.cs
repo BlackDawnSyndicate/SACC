@@ -139,6 +139,9 @@ public partial class MainWindow : Window
         Register(_vm.HotkeyAutoCopy, "auto Ctrl+C", ToggleAutoCopyHotkey);
         Register(_vm.HotkeyZoomIn, "zoom in", () => NudgeZoomHotkey(+1));
         Register(_vm.HotkeyZoomOut, "zoom out", () => NudgeZoomHotkey(-1));
+        Register(_vm.HotkeyGodMode, "god mode", () => _vm.GodMode = !_vm.GodMode);
+        Register(_vm.HotkeyImmortality, "invincible", () => _vm.Immortality = !_vm.Immortality);
+        Register(_vm.HotkeyInfiniteAmmo, "infinite ammo", () => _vm.InfiniteAmmo = !_vm.InfiniteAmmo);
 
         _vm.HotkeyStatus = failed.Count == 0 ? "" : "In use by another app: " + string.Join("; ", failed);
 
@@ -175,6 +178,9 @@ public partial class MainWindow : Window
     private void ClearAutoCopyHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyAutoCopy = "";
     private void ClearZoomInHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyZoomIn = "";
     private void ClearZoomOutHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyZoomOut = "";
+    private void ClearGodModeHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyGodMode = "";
+    private void ClearImmortalityHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyImmortality = "";
+    private void ClearInfiniteAmmoHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyInfiniteAmmo = "";
 
     // Start/stop the auto Ctrl+C timer to match the current settings.
     private void ApplyAutoCopy()
