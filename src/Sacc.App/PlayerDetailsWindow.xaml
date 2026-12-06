@@ -78,6 +78,12 @@
                 <Button Command="{Binding PlayerActionCommand}" CommandParameter="unmute" Content="Unmute"/>
                 <Button Style="{StaticResource DangerButton}" Command="{Binding PlayerActionCommand}" CommandParameter="kick" Content="Kick"/>
                 <Button Style="{StaticResource DangerButton}" Command="{Binding PlayerActionCommand}" CommandParameter="ban" Content="Ban"/>
+                <TextBox Width="48" Margin="0,0,6,6" VerticalAlignment="Center"
+                         Text="{Binding KnockoutSeconds, UpdateSourceTrigger=PropertyChanged}"
+                         ToolTip="Knockout duration in seconds"/>
+                <Button Style="{StaticResource DangerButton}" Command="{Binding PlayerActionCommand}" CommandParameter="knockout"
+                        Content="Knock out"
+                        ToolTip="Knock this player unconscious for the seconds in the box (#Knockout seconds player)"/>
             </WrapPanel>
         </StackPanel>
     </ScrollViewer>

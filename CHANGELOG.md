@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.71
+
+Added a Knock out button to the player Moderation panel — knocks the selected player unconscious for the number of seconds in the box next to it (30 by default), using the game's #Knockout command.
+
 ## 0.8.70
 
 The minimap's range rings are now colour-coded by distance: green for the ring closest to you, fading through amber to red for the outer rings, so you can read your distance bands at a glance.

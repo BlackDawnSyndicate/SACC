@@ -520,6 +520,9 @@ public sealed partial class MainViewModel : ObservableObject
     public string PlayerCurrency { get => _playerCurrency; set => Set(ref _playerCurrency, value); }
     public string[] Currencies { get; } = { "Normal", "Gold" };
 
+    private string _knockoutSeconds = "30";
+    public string KnockoutSeconds { get => _knockoutSeconds; set => Set(ref _knockoutSeconds, value); }
+
     private Bookmark? _selectedBookmark;
     public Bookmark? SelectedBookmark { get => _selectedBookmark; set { if (Set(ref _selectedBookmark, value)) CommandManager.InvalidateRequerySuggested(); } }
 
@@ -847,6 +850,7 @@ public sealed partial class MainViewModel : ObservableObject
             ["player"] = SelectedPlayer.SteamId,
             ["amount"] = PlayerAmount,
             ["currency"] = PlayerCurrency,
+            ["seconds"] = KnockoutSeconds,
         });
     }
 
