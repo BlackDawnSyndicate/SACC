@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.76
+
+Added watchboxes: arm one of your drawn areas on the new Watch tab and SACC alerts you when an online player enters or leaves it — a banner flashes on the map and a chime plays (toggleable). Pick enter, leave, or both per area, enable/disable each one, and they save with your profile. Arming an area doesn't fire for players already standing in it. (Updates on each player refresh.)
+
 ## 0.8.75
 
 Your drawn areas now count the players inside them: each area in the Annotate list shows an "N in" badge for how many online players are standing in it right now, and selecting an area rings those players on the map so you can see at a glance who's in a zone. Updates as players refresh. (First piece of area targeting.)

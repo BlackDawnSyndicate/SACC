@@ -111,7 +111,7 @@ public sealed partial class MainViewModel
     public AnnotationVM? SelectedAnnotation
     {
         get => _selectedAnnotation;
-        set { if (Set(ref _selectedAnnotation, value)) { AnnotationSelectPush?.Invoke(value?.Model); RecomputeAreaTargeting(); } }
+        set { if (Set(ref _selectedAnnotation, value)) { AnnotationSelectPush?.Invoke(value?.Model); RecomputeAreaTargeting(); Raise(nameof(CanAddWatchbox)); } }
     }
 
     private ICommand? _newAnnArea, _newAnnPath, _deleteAnn, _undoAnn, _redoAnn;

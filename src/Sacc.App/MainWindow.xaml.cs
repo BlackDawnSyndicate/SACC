@@ -9,6 +9,7 @@ using Sacc.App.Game;
 using Sacc.App.Infrastructure;
 using Sacc.App.ViewModels;
 using Sacc.Core;
+using Sacc.Core.Intel;
 using Sacc.Core.Model;
 
 namespace Sacc.App;
@@ -404,6 +405,7 @@ public partial class MainWindow : Window
         _vm.SharedLocationsChanged += SyncMap;   // redraw friends on the map (and minimap) as positions arrive
         _vm.FriendDeparted += d => ShowMapNotice(d.Message);   // flash a fading notice when a friend stops sharing
         _vm.ShareAlerted += PlayShareAlert;                    // gentle chime on online/offline/imposter/distress events
+        _vm.WatchboxAlerted += OnWatchboxAlerted;              // Phase D: a player crossed a watched area's edge
         _vm.WaterEditPush += PushWaterEdit;
         _vm.WaterSelectPush += f => MapCanvas.SelectedShape = f;
         _vm.AnnotationEditPush += PushAnnotationEdit;
@@ -746,6 +748,15 @@ public partial class MainWindow : Window
             _ => null,
         };
         if (file != null) _eventAudio.Play(file);
+    }
+
+    // A watchbox fired: flash the crossing on the map and, unless muted, chime (reusing the online/offline clips —
+    // user-overridable in data\events\). Entering uses the arrival tone, leaving the departure tone.
+    private void OnWatchboxAlerted(WatchboxAlert alert)
+    {
+        ShowMapNotice(alert.Message);
+        if (_vm.Settings.WatchboxChime)
+            _eventAudio.Play(alert.Direction == WatchboxTrigger.Leave ? "offline.wav" : "online.wav");
     }
 
     protected override void OnClosing(CancelEventArgs e)

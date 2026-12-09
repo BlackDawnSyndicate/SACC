@@ -1,5 +1,6 @@
 using System.Text.Json.Serialization;
 using Sacc.Core;
+using Sacc.Core.Intel;
 
 namespace Sacc.Core.Model;
 
@@ -157,6 +158,11 @@ public sealed class Settings
     /// unified Overlays list, top-to-bottom (index 0 draws on top). Reconciled against the known overlays on load,
     /// so a stale or partial save still yields all five. Empty = the default order. Additive (S-018).</summary>
     public List<string> MapOverlayOrder { get; set; } = new();
+    /// <summary>Map tab: your watchboxes — if-then rules that alert when a player enters/leaves one of your drawn
+    /// areas (Phase D). Each references an annotation area by id. Additive (S-018).</summary>
+    public List<Watchbox> Watchboxes { get; set; } = new();
+    /// <summary>Map tab: play a chime when a watchbox fires (in addition to the on-map notice), on by default. Additive (S-018).</summary>
+    public bool WatchboxChime { get; set; } = true;
     /// <summary>The app's color scheme (see ThemeManager): changes the header and accent colors. "Default" keeps the original look.</summary>
     public string Theme { get; set; } = "Default";
     /// <summary>Player edition (PNUT-SACC): hide every admin tool and run as a navigation-only app. Toggled from the header.</summary>

@@ -493,6 +493,43 @@
                                     </StackPanel>
                                 </ScrollViewer>
                             </TabItem>
+                            <TabItem Header="Watch">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,6,0,0">
+                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                                   Text="Arm one of your drawn areas and SACC alerts you when an online player enters or leaves it. Alerts flash on the map and chime; rules save with your profile."/>
+                                        <Button Content="Watch this area" Command="{Binding AddWatchboxCommand}" IsEnabled="{Binding CanAddWatchbox}"
+                                                HorizontalAlignment="Left" Padding="10,2" Margin="0,0,0,2"
+                                                ToolTip="Create a watchbox for the area selected on the Annotate tab"/>
+                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                                   Text="Select an area on the Annotate tab first." Visibility="{Binding CanAddWatchbox, Converter={StaticResource InverseBoolToVisibility}}"/>
+                                        <CheckBox Content="Chime on alert" IsChecked="{Binding WatchboxChimeEnabled}" Margin="0,0,0,8"
+                                                  ToolTip="Play a sound when a watchbox fires, on top of the on-map notice"/>
+                                        <TextBlock Text="{Binding WatchboxesLabel}" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
+                                        <ListBox ItemsSource="{Binding Watchboxes}" MaxHeight="420"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Margin="0,1">
+                                                        <CheckBox DockPanel.Dock="Left" IsChecked="{Binding Enabled}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                                                  ToolTip="Arm or disarm this watchbox"/>
+                                                        <Button DockPanel.Dock="Right" Content="✕" MinWidth="0" Padding="5,0" Margin="4,0,0,0" AutomationProperties.Name="Remove"
+                                                                Command="{Binding DataContext.RemoveWatchboxCommand, RelativeSource={RelativeSource AncestorType=Window}}"
+                                                                CommandParameter="{Binding}" ToolTip="Delete this watchbox"/>
+                                                        <ComboBox DockPanel.Dock="Right" Width="76" VerticalAlignment="Center" Margin="4,0,0,0"
+                                                                  ItemsSource="{Binding TriggerChoices}" SelectedItem="{Binding TriggerText}"
+                                                                  ToolTip="Fire on players entering, leaving, or both"/>
+                                                        <StackPanel VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis"/>
+                                                            <TextBlock Text="{Binding Summary}" Style="{StaticResource Muted}" TextTrimming="CharacterEllipsis"/>
+                                                        </StackPanel>
+                                                    </DockPanel>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                        </ListBox>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
                             <TabItem Header="Fishing">
                                 <DockPanel Margin="0,6,0,0" LastChildFill="True">
                                     <StackPanel DockPanel.Dock="Top">
