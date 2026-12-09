@@ -451,6 +451,12 @@ public partial class MainWindow : Window
         v.ShowOnline = _vm.MapShowOnline;
         v.ShowPlayers = _vm.MapShowPlayers;
         v.MarkerAgeFade = _vm.MarkerAgeFade;   // dim stale player/friend markers by age (null = off)
+        v.HistoricMode = _vm.MapHistoricMode;  // time-slider replay: hide live markers, draw the as-of snapshot
+        if (_vm.MapHistoricMode)
+        {
+            v.HistoricAsOf = _vm.MapAsOf;
+            v.HistoricSnapshot = _vm.MapHistoricSnapshot;
+        }
         v.ShowFlags = _vm.MapShowFlags;
         v.Vehicles = _vm.MapVehicles;
         v.ShowVehicles = _vm.MapShowVehicles;
@@ -491,6 +497,9 @@ public partial class MainWindow : Window
         v.SharedPlayers = _vm.SharedMarkers;
         v.ShowMessageFlags = _vm.ShareShowMessageFlags;
     }
+
+    /// <summary>Play/pause the time-slider replay sweep (the VM owns the timer and advances the as-of time).</summary>
+    private void ReplayToggle_Click(object sender, RoutedEventArgs e) => _vm.ToggleReplay();
 
     /// <summary>Push the water editor's state onto the shared map editor: the water layer is the display layer and, while
     /// water editing is on, the edit target (new shapes come out as water). Water editing wins when its mode is on.</summary>

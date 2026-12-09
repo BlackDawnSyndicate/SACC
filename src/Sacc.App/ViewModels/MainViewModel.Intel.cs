@@ -53,6 +53,8 @@ public sealed partial class MainViewModel
                 : FeedStatus.Unconfigured("Location sharing is off"));
         _feeds.Add(_gameFeed);
         _feeds.Add(_shareFeed);
+
+        InitTimeline();   // the time-slider span tracks the historian from here on
     }
 
     private void PersistObservations(IReadOnlyList<Observation> batch)

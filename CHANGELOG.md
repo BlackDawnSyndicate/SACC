@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.74
+
+Added a time scrubber under the map: flip it to History and a slider lets you scrub back through everything SACC has recorded, watching players, vehicles, flags and shared pings jump to where they were at any past moment. A play button sweeps the whole span as a replay, and older positions fade the further back they are from the point you're looking at. Flip it back to Live for the latest reads as before. (Builds on the stale-fade from 0.8.72; the slider is disabled until there's enough recorded history to scrub.)
+
 ## 0.8.73
 
 Added an "Admin self (cheats)" settings card with three self-targeting toggles — God mode (#SetGodMode), Invincible (#SetImmortality, full damage immunity), and Infinite ammo (#SetInfiniteAmmo) — each as an on/off box that sends true/false to the game, plus a bindable global hotkey (unbound by default) so you can flip each one from inside SCUM. Note: most servers need elevated/dev access for these, so they may report "Not authorized" on a plain-admin account.

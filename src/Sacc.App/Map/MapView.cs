@@ -5,6 +5,7 @@ using System.Windows.Input;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using Sacc.Core;
+using Sacc.Core.Intel;
 using Sacc.Core.Model;
 
 namespace Sacc.App.Map;
@@ -87,8 +88,21 @@ public sealed partial class MapView : FrameworkElement
 
     /// <summary>When set, player and friend markers are dimmed by how long ago they were last seen (the
     /// temporal fresh-vs-historic cue). Null leaves every marker at full opacity. The profile supplies "now".</summary>
-    public Sacc.Core.Intel.AgeFade? MarkerAgeFade { get => _markerAgeFade; set { _markerAgeFade = value; InvalidateVisual(); } }
-    private Sacc.Core.Intel.AgeFade? _markerAgeFade;
+    public AgeFade? MarkerAgeFade { get => _markerAgeFade; set { _markerAgeFade = value; InvalidateVisual(); } }
+    private AgeFade? _markerAgeFade;
+
+    /// <summary>When true, the live player/vehicle/flag/friend markers are hidden and replaced by a historic
+    /// snapshot (<see cref="HistoricSnapshot"/>) drawn as of <see cref="HistoricAsOf"/> — the time-slider replay.</summary>
+    public bool HistoricMode { get => _historicMode; set { if (_historicMode == value) return; _historicMode = value; InvalidateVisual(); } }
+    private bool _historicMode;
+
+    /// <summary>The as-of time the historic snapshot represents; also the reference "now" for age-fade while historic.</summary>
+    public DateTime HistoricAsOf { get => _historicAsOf; set { _historicAsOf = value; InvalidateVisual(); } }
+    private DateTime _historicAsOf;
+
+    /// <summary>The entities as last known as of <see cref="HistoricAsOf"/> (one per entity); drawn when historic.</summary>
+    public IReadOnlyList<Observation>? HistoricSnapshot { get => _historicSnapshot; set { _historicSnapshot = value; InvalidateVisual(); } }
+    private IReadOnlyList<Observation>? _historicSnapshot;
 
     public bool ShowOnline { get => _showOnline; set { _showOnline = value; InvalidateVisual(); } }
     private bool _showOnline = true;
@@ -459,7 +473,7 @@ public sealed partial class MapView : FrameworkElement
 
         if (_showAnnotations) DrawAnnotations(dc);
 
-        if (_showFlags && _flags != null)
+        if (_showFlags && _flags != null && !_historicMode)
             foreach (var f in _flags)
             {
                 var (mx, my) = _projection.ToMap(f.Location.X, f.Location.Y);
@@ -477,7 +491,7 @@ public sealed partial class MapView : FrameworkElement
                 if (_zoom >= 3) Label(dc, f.Label, p, 6);
             }
 
-        if (_showVehicles)
+        if (_showVehicles && !_historicMode)
             foreach (var v in _vehicles)
             {
                 var (mx, my) = _projection.ToMap(v.Location.X, v.Location.Y);
@@ -506,7 +520,7 @@ public sealed partial class MapView : FrameworkElement
         }
         DrawMission(dc);
 
-        if ((_showPlayers || _showOnline) && _players != null)
+        if ((_showPlayers || _showOnline) && _players != null && !_historicMode)
         {
             var nowAge = DateTime.Now;   // one clock read per frame; LastSeen is local time (S-001: no alloc)
             foreach (var pl in _players)
@@ -526,13 +540,56 @@ public sealed partial class MapView : FrameworkElement
             }
         }
 
-        DrawSharedPlayers(dc);
+        if (!_historicMode) DrawSharedPlayers(dc);
+        if (_historicMode) DrawHistoricSnapshot(dc);
 
         if (anyTemperature && _terrain != null) DrawTemperatureLegend(dc);
         if (_showRangeRings) DrawRangeRings(dc);
         DrawSelf(dc);
         DrawHoverLabel(dc);
         if (ShapeActive) DrawShapeEditing(dc);
+    }
+
+    /// <summary>
+    /// Draw the historic snapshot — one marker per entity as it was last known as of <see cref="HistoricAsOf"/> —
+    /// in place of the live markers during time-slider replay. Each marker is dimmed by its age relative to the
+    /// as-of time (reusing the C1 <see cref="MarkerAgeFade"/>), so a position recorded long before the scrub point
+    /// reads as faint. Players/vehicles/flags still obey their own visibility toggles. View-only: no hit-testing.
+    /// </summary>
+    private void DrawHistoricSnapshot(DrawingContext dc)
+    {
+        if (_projection == null || _historicSnapshot is not { Count: > 0 } snap) return;
+        var asOf = _historicAsOf;
+        foreach (var o in snap)
+        {
+            if (o.Position is not { } loc) continue;
+            if (o.Kind == EntityKind.Player && !_showOnline && !_showPlayers) continue;
+            if (o.Kind == EntityKind.Vehicle && !_showVehicles) continue;
+            if (o.Kind == EntityKind.Flag && !_showFlags) continue;
+            var (mx, my) = _projection.ToMap(loc.X, loc.Y);
+            var p = ToScreen(mx, my);
+            if (Offscreen(p, 16)) continue;
+            var op = _markerAgeFade is { } fade ? fade.OpacityFor(asOf - o.Time) : 1.0;
+            var pushed = op < 1.0;
+            if (pushed) dc.PushOpacity(op);
+            switch (o.Kind)
+            {
+                case EntityKind.Vehicle:
+                    dc.DrawRoundedRectangle(VehicleFill, MarkerOutline, new Rect(p.X - 6, p.Y - 4, 12, 8), 2, 2);
+                    break;
+                case EntityKind.Flag:
+                    dc.DrawEllipse(FlagFill, MarkerOutline, p, 5, 5);
+                    break;
+                case EntityKind.SharedPing:
+                    dc.DrawEllipse(FriendFill, FriendPen, p, 6, 6);
+                    break;
+                default:   // Player (and any Marker) as a round dot
+                    dc.DrawEllipse(PlayerFill, MarkerOutline, p, 6, 6);
+                    break;
+            }
+            if (_zoom >= 3 && !string.IsNullOrWhiteSpace(o.Name)) Label(dc, o.Name!, p, 6);
+            if (pushed) dc.Pop();
+        }
     }
 
     /// <summary>Label the hovered marker with its toggle-category, so the anonymous dots say what they are when the

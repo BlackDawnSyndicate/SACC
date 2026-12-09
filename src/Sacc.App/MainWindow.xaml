@@ -624,6 +624,22 @@
                     </DockPanel>
 
                     <DockPanel Grid.Column="2">
+                        <!-- Time scrubber: live vs historic replay of the observation historian (Phase C). -->
+                        <Border DockPanel.Dock="Bottom" Margin="0,6,0,0" Padding="8,5" CornerRadius="3"
+                                Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+                            <DockPanel>
+                                <ToggleButton DockPanel.Dock="Left" Content="History" IsChecked="{Binding MapHistoricMode}" Padding="10,2" Margin="0,0,8,0"
+                                              IsEnabled="{Binding MapTimelineHasSpan}"
+                                              ToolTip="Scrub back through everything SACC has recorded and replay it. Off = live."/>
+                                <Button DockPanel.Dock="Left" Content="{Binding MapReplayButtonText}" Click="ReplayToggle_Click" Width="30" Margin="0,0,10,0"
+                                        IsEnabled="{Binding MapHistoricMode}" ToolTip="Play / pause the replay"/>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding MapAsOfLabel}" VerticalAlignment="Center" Margin="10,0,0,0"
+                                           MinWidth="120" TextAlignment="Right" Style="{StaticResource Muted}"/>
+                                <Slider Value="{Binding MapTimelineFraction, Mode=TwoWay}" Minimum="0" Maximum="1"
+                                        IsEnabled="{Binding MapHistoricMode}" VerticalAlignment="Center"
+                                        ToolTip="Drag to scrub through recorded history"/>
+                            </DockPanel>
+                        </Border>
                         <Grid>
                             <map:MapView x:Name="MapCanvas">
                                 <map:MapView.ContextMenu>
