@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.75
+
+Your drawn areas now count the players inside them: each area in the Annotate list shows an "N in" badge for how many online players are standing in it right now, and selecting an area rings those players on the map so you can see at a glance who's in a zone. Updates as players refresh. (First piece of area targeting.)
+
 ## 0.8.74
 
 Added a time scrubber under the map: flip it to History and a slider lets you scrub back through everything SACC has recorded, watching players, vehicles, flags and shared pings jump to where they were at any past moment. A play button sweeps the whole span as a replay, and older positions fade the further back they are from the point you're looking at. Flip it back to Live for the latest reads as before. (Builds on the stale-fade from 0.8.72; the slider is disabled until there's enough recorded history to scrub.)

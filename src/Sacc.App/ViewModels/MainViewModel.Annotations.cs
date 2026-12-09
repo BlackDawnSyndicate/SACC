@@ -111,7 +111,7 @@ public sealed partial class MainViewModel
     public AnnotationVM? SelectedAnnotation
     {
         get => _selectedAnnotation;
-        set { if (Set(ref _selectedAnnotation, value)) AnnotationSelectPush?.Invoke(value?.Model); }
+        set { if (Set(ref _selectedAnnotation, value)) { AnnotationSelectPush?.Invoke(value?.Model); RecomputeAreaTargeting(); } }
     }
 
     private ICommand? _newAnnArea, _newAnnPath, _deleteAnn, _undoAnn, _redoAnn;
@@ -166,6 +166,7 @@ public sealed partial class MainViewModel
         _annBaseline = CloneAnnotations(_annLayer);
 
         if (_annLayer.Shapes.Count != Annotations.Count) RebuildAnnotationList();
+        else RecomputeAreaTargeting();   // geometry moved but count is unchanged; refresh occupancy
         SaveAnnotations();
         CommandManager.InvalidateRequerySuggested();
     }
@@ -233,6 +234,7 @@ public sealed partial class MainViewModel
         Raise(nameof(SelectedAnnotation));
         Raise(nameof(Annotations));
         Raise(nameof(AnnotationsLabel));
+        RecomputeAreaTargeting();   // fresh VMs start at 0 occupancy; fill them in
     }
 
     /// <summary>A shape was relabelled/recoloured in the list: persist it and repaint the map so its look updates.</summary>
@@ -273,6 +275,14 @@ public sealed class AnnotationVM : ObservableObject
     }
 
     public bool IsPath => Model.Geometry == AnnotationGeometry.Path;
+    public bool IsArea => Model.IsArea;
+
+    private int _occupancy;
+    /// <summary>How many online players are currently inside this area (areas only); set by the targeting pass.</summary>
+    public int Occupancy { get => _occupancy; set { if (Set(ref _occupancy, value)) Raise(nameof(OccupancyText)); } }
+
+    /// <summary>The "N in" badge for an occupied area, blank otherwise (paths, empty areas, no player data).</summary>
+    public string OccupancyText => IsArea && _occupancy > 0 ? $"{_occupancy} in" : "";
 
     public string Summary =>
         $"{(string.IsNullOrWhiteSpace(Model.Label) ? (IsPath ? "path" : "area") : Model.Label)} · {Model.Points.Count} pts{(IsPath ? " · path" : "")}";

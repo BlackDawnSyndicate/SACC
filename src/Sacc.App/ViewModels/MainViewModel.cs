@@ -878,6 +878,7 @@ public sealed partial class MainViewModel : ObservableObject
         PlayersView.Refresh();
         Raise(nameof(MapOnlineLabel));
         Raise(nameof(MapOnlineTip));
+        RecomputeAreaTargeting();   // area occupancy + spotlight follow the players
         MapChanged?.Invoke();
     }
 

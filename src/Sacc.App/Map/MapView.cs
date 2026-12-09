@@ -104,6 +104,12 @@ public sealed partial class MapView : FrameworkElement
     public IReadOnlyList<Observation>? HistoricSnapshot { get => _historicSnapshot; set { _historicSnapshot = value; InvalidateVisual(); } }
     private IReadOnlyList<Observation>? _historicSnapshot;
 
+    /// <summary>SteamIDs to ring as the spatial-targeting spotlight (players inside the selected area — Phase D).
+    /// A set, so the per-player lookup in the render loop is O(1) (S-001: no per-frame allocation).</summary>
+    public IReadOnlySet<string>? HighlightPlayerIds { get => _highlightPlayerIds; set { _highlightPlayerIds = value; InvalidateVisual(); } }
+    private IReadOnlySet<string>? _highlightPlayerIds;
+    private static readonly Pen SpotlightRing = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0xFF, 0xD7, 0x3B)), 2.0));
+
     public bool ShowOnline { get => _showOnline; set { _showOnline = value; InvalidateVisual(); } }
     private bool _showOnline = true;
     /// <summary>Players not in the last list, at their last known position.</summary>
@@ -534,6 +540,8 @@ public sealed partial class MapView : FrameworkElement
                 var pushed = op < 1.0;
                 if (pushed) dc.PushOpacity(op);
                 dc.DrawEllipse(online ? PlayerFill : OfflineFill, MarkerOutline, p, 6, 6);
+                if (_highlightPlayerIds != null && pl.SteamId.Length > 0 && _highlightPlayerIds.Contains(pl.SteamId))
+                    dc.DrawEllipse(null, SpotlightRing, p, 11, 11);
                 if (_selectedPlayer != null && pl.SteamId == _selectedPlayer.SteamId) dc.DrawEllipse(null, SelectedRing, p, 9, 9);
                 Label(dc, string.IsNullOrWhiteSpace(pl.Nickname) ? pl.SteamId : pl.Nickname, p, 6);
                 if (pushed) dc.Pop();

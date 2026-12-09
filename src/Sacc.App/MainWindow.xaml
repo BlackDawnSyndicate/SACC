@@ -478,6 +478,12 @@
                                                                   ToolTip="Line/fill colour (blank = default)"/>
                                                         <TextBox Width="110" Text="{Binding Label, UpdateSourceTrigger=LostFocus}" VerticalAlignment="Center"
                                                                  ToolTip="A label drawn on the map at this shape"/>
+                                                        <Border DockPanel.Dock="Right" Margin="6,0,0,0" Padding="5,1" CornerRadius="3" VerticalAlignment="Center"
+                                                                Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1"
+                                                                Visibility="{Binding OccupancyText, Converter={StaticResource NotEmptyToVisibility}}"
+                                                                ToolTip="Online players currently inside this area — select the row to ring them on the map">
+                                                            <TextBlock Text="{Binding OccupancyText}" FontWeight="Bold"/>
+                                                        </Border>
                                                         <TextBlock Text="{Binding Summary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" Margin="6,0,0,0"
                                                                    Style="{StaticResource Muted}"/>
                                                     </DockPanel>
