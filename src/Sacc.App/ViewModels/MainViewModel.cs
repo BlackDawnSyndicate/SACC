@@ -364,6 +364,12 @@ public sealed partial class MainViewModel : ObservableObject
         set { Settings.FlightTerrainAudio = value; Raise(); Save(); MinimapChanged?.Invoke(); }
     }
 
+    public bool FlightAltitudeAudio
+    {
+        get => Settings.FlightAltitudeAudio;
+        set { Settings.FlightAltitudeAudio = value; Raise(); Save(); MinimapChanged?.Invoke(); }
+    }
+
     public bool FlightSinkRateAudio
     {
         get => Settings.FlightSinkRateAudio;

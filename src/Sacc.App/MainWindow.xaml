@@ -1786,7 +1786,7 @@
                                 <CheckBox IsChecked="{Binding FlightMode}" Content="Flight mode (flight instruments + warnings)"
                                           ToolTip="Turn the minimap into a flight HUD: MSL/AGL dials and vertical speed (feet / ft-per-min), airspeed and ground speed (km/h), a flight-path attitude indicator, and GPWS/sink-rate/stall audio warnings. Best with Auto Ctrl+C on."/>
                                 <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="needs regular fixes — turn Auto Ctrl+C on for live speeds and attitude"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Terrain warn AGL (ft)"/><TextBox Text="{Binding FlightTerrainWarnAglFt}" AutomationProperties.Name="Terrain warning AGL feet"/></DockPanel>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Altitude alert AGL (ft)"/><TextBox Text="{Binding FlightTerrainWarnAglFt}" AutomationProperties.Name="Altitude alert AGL feet"/></DockPanel>
                                 <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="'woop woop / terrain / pull up' sounds below this height while airborne"/>
                                 <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Sink-rate warn (ft/min)"/><TextBox Text="{Binding FlightSinkRateWarnFpm}" AutomationProperties.Name="Sink rate warning feet per minute"/></DockPanel>
                                 <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="'sink rate / pull up' sounds when descending faster than this while airborne (0 = off)"/>
@@ -1797,8 +1797,10 @@
                                 <CheckBox IsChecked="{Binding FlightAudioEnabled}" Content="Play flight warning sounds"
                                           ToolTip="Master switch. Off = instruments only, no audio. When several warnings fire at once they are announced in turn. Drop your own warble.wav / terrain.wav / pullup.wav / sinkrate.wav / stall.wav into SACC's 'flight' folder to replace the built-in callouts."/>
                                 <StackPanel Margin="18,2,0,0">
+                                    <CheckBox IsChecked="{Binding FlightAltitudeAudio}" Content="Altitude callout"
+                                              ToolTip="Play the 'altitude' callout when you are low above the ground and not climbing."/>
                                     <CheckBox IsChecked="{Binding FlightTerrainAudio}" Content="Terrain / pull up callout"
-                                              ToolTip="Play the terrain 'woop woop / terrain / pull up' callout."/>
+                                              ToolTip="Play the predictive 'woop woop / terrain / pull up' callout when the flight path meets the ground soon."/>
                                     <CheckBox IsChecked="{Binding FlightSinkRateAudio}" Content="Sink-rate callout"
                                               ToolTip="Play the 'sink rate / pull up' callout."/>
                                     <CheckBox IsChecked="{Binding FlightStallAudio}" Content="Stall callout"

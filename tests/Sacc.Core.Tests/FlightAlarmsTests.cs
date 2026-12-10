@@ -21,11 +21,11 @@ public class FlightAlarmsTests
     }
 
     [Fact]
-    public void LowAgl_WhileAirborne_FiresTerrain()
+    public void LowAgl_WhileAirborne_FiresAltitude()
     {
         var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: 0, airborne: true,
                                       terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
-        Assert.True(a.Terrain);
+        Assert.True(a.Altitude);
         Assert.False(a.SinkRate);
         Assert.False(a.Stall);
     }
@@ -35,52 +35,52 @@ public class FlightAlarmsTests
     {
         var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: 50, groundSpeedKmh: 45, verticalSpeedMs: 0, airborne: true,
                                       terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
-        Assert.False(a.Terrain);
+        Assert.False(a.Altitude);
         Assert.False(a.SinkRate);
         Assert.True(a.Stall);
     }
 
     [Fact]
-    public void LowAndSlow_FiresTerrainAndStallTogether()
+    public void LowAndSlow_FiresAltitudeAndStallTogether()
     {
         var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: 30, groundSpeedKmh: 25, verticalSpeedMs: 0, airborne: true,
                                       terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
-        Assert.True(a.Terrain);
+        Assert.True(a.Altitude);
         Assert.True(a.Stall);
         Assert.False(a.SinkRate);
     }
 
     [Fact]
-    public void UnknownAgl_DoesNotFireTerrain()
+    public void UnknownAgl_DoesNotFireAltitude()
     {
         var a = FlightAlarms.Evaluate(aglM: null, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: 0, airborne: true,
                                       terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
-        Assert.False(a.Terrain);
+        Assert.False(a.Altitude);
     }
 
     [Fact]
-    public void LowButClimbing_DoesNotFireTerrain()
+    public void LowButClimbing_DoesNotFireAltitude()
     {
         var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: 5, airborne: true,
                                       terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
-        Assert.False(a.Terrain);
+        Assert.False(a.Altitude);
     }
 
     [Fact]
-    public void LowAndClimbingButSlow_StillFiresStall_NotTerrain()
+    public void LowAndClimbingButSlow_StillFiresStall_NotAltitude()
     {
         var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: 50, groundSpeedKmh: 45, verticalSpeedMs: 5, airborne: true,
                                       terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
-        Assert.False(a.Terrain);
+        Assert.False(a.Altitude);
         Assert.True(a.Stall);
     }
 
     [Fact]
-    public void LowAndLevel_StillFiresTerrain()
+    public void LowAndLevel_StillFiresAltitude()
     {
         var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: 0.2, airborne: true,
                                       terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
-        Assert.True(a.Terrain);
+        Assert.True(a.Altitude);
     }
 
     [Fact]
@@ -88,7 +88,7 @@ public class FlightAlarmsTests
     {
         var a = FlightAlarms.Evaluate(aglM: 300, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: -10, airborne: true,
                                       terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
-        Assert.False(a.Terrain);
+        Assert.False(a.Altitude);
         Assert.True(a.SinkRate);
         Assert.False(a.Stall);
     }
@@ -110,11 +110,11 @@ public class FlightAlarmsTests
     }
 
     [Fact]
-    public void LowAndDescendingFast_FiresTerrainAndSinkRateTogether()
+    public void LowAndDescendingFast_FiresAltitudeAndSinkRateTogether()
     {
         var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: Cruise, groundSpeedKmh: Cruise, verticalSpeedMs: -12, airborne: true,
                                       terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
-        Assert.True(a.Terrain);
+        Assert.True(a.Altitude);
         Assert.True(a.SinkRate);
     }
 
@@ -125,7 +125,7 @@ public class FlightAlarmsTests
                                       terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
         Assert.True(a.SinkRate);
         Assert.True(a.Stall);
-        Assert.False(a.Terrain);
+        Assert.False(a.Altitude);
     }
 
     [Fact]
@@ -133,7 +133,7 @@ public class FlightAlarmsTests
     {
         var a = FlightAlarms.Evaluate(aglM: 40, airspeedKmh: 50, groundSpeedKmh: 45, verticalSpeedMs: -12, airborne: true,
                                       terrainWarnAglM: 60, stallKmh: 90, sinkRateWarnMs: SinkWarnMs, landingInhibitAglM: LandFloorM);
-        Assert.True(a.Terrain);
+        Assert.True(a.Altitude);
         Assert.True(a.SinkRate);
         Assert.True(a.Stall);
     }

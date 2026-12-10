@@ -263,9 +263,23 @@ public partial class MainWindow : Window
         var groundSpeed = dyn.Valid ? dyn.GroundSpeedKmh : double.PositiveInfinity;
         var vSpeed = dyn.Valid ? dyn.VerticalSpeedMs : 0.0;
         var sinkWarnMs = Sacc.Core.Units.FpmToMs(_vm.FlightSinkRateWarnFpm);
-        _lastAlarms = FlightAlarms.Evaluate(aglM, airspeed, groundSpeed, vSpeed, _airborne,
-                                            _vm.FlightTerrainWarnAglM, _vm.FlightStallSpeedKmh, sinkWarnMs,
-                                            _vm.FlightLandingInhibitAglM);
+        var alarms = FlightAlarms.Evaluate(aglM, airspeed, groundSpeed, vSpeed, _airborne,
+                                           _vm.FlightTerrainWarnAglM, _vm.FlightStallSpeedKmh, sinkWarnMs,
+                                           _vm.FlightLandingInhibitAglM);
+        // Predictive terrain: project the flight path over the look-ahead and check the ground along it. Needs a valid
+        // fix pair (for velocity) and the height grid; otherwise it stays silent (S-002).
+        var terrain = false;
+        if (_airborne && dyn.Valid && _vm.MapTerrainGrid is { } grid)
+        {
+            Func<double, double, double?> groundM = (xM, yM) =>
+                grid.At(xM * 100, yM * 100) is { } cm ? cm / 100.0 : null;
+            var course = dyn.CourseDeg * Math.PI / 180.0;
+            var gsMs = dyn.GroundSpeedKmh / 3.6;
+            var predicted = TerrainPrediction.Evaluate(groundM, loc.X / 100.0, loc.Y / 100.0, loc.Z / 100.0,
+                                                       gsMs * Math.Sin(course), gsMs * Math.Cos(course), dyn.VerticalSpeedMs);
+            terrain = predicted.Warn;
+        }
+        _lastAlarms = alarms.WithTerrain(terrain);
         ApplyFlightAudio();
     }
 
@@ -275,6 +289,7 @@ public partial class MainWindow : Window
     {
         var a = _lastAlarms;
         var audible = new FlightAlarms(
+            a.Altitude && _vm.FlightAltitudeAudio,
             a.Terrain && _vm.FlightTerrainAudio,
             a.SinkRate && _vm.FlightSinkRateAudio,
             a.Stall && _vm.FlightStallAudio);

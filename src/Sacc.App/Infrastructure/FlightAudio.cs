@@ -23,12 +23,13 @@ public sealed class FlightAudio
 
     public FlightAudio() => _player.MediaEnded += (_, _) => Advance();
 
-    // Concatenate the callout sequence for every active alarm, in terrain → sink rate → stall order, so a loop
+    // Concatenate the callout sequence for every active alarm, in altitude → terrain → sink rate → stall order, so a loop
     // through the program speaks each active hazard once per cycle. Null when nothing is active.
     private static string[]? BuildProgram(FlightAlarms a)
     {
         if (!a.Any) return null;
         var clips = new List<string>(7);
+        if (a.Altitude) clips.Add("altitude.wav");
         if (a.Terrain) { clips.Add("warble.wav"); clips.Add("terrain.wav"); clips.Add("pullup.wav"); }
         if (a.SinkRate) { clips.Add("sinkrate.wav"); clips.Add("pullup.wav"); }
         if (a.Stall) { clips.Add("warble.wav"); clips.Add("stall.wav"); }

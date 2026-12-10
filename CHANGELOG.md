@@ -4,6 +4,12 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.77
+
+Flight mode's warnings are split into two. The low-height warning is now an "altitude" callout: it sounds when you're below the set height above ground and not climbing. The "terrain / pull up" warning is now predictive: SACC projects your flight path over the next ten seconds, using your speed, course, climb or sink rate and the terrain heights, and warns if you'd come within 30 m of the ground. It stays silent where the height data is missing. Each has its own on/off switch under the flight warning sounds. (Custom sounds: drop an altitude.wav into the "flight" folder to replace the new callout.)
+
+Groundwork for an approach aid: the glideslope, the extended centreline's cross-track offset and intercept course, and the standard-rate turn cue are built and tested. Picking the nav and touchdown points on the minimap is not in this version yet.
+
 ## 0.8.76
 
 Added watchboxes: arm one of your drawn areas on the new Watch tab and SACC alerts you when an online player enters or leaves it — a banner flashes on the map and a chime plays (toggleable). Pick enter, leave, or both per area, enable/disable each one, and they save with your profile. Arming an area doesn't fire for players already standing in it. (Updates on each player refresh.)

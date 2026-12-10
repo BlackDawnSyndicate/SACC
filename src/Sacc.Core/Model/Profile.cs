@@ -264,8 +264,10 @@ public sealed class Settings
     public double FlightLandingInhibitAglM { get; set; } = 15.24;   // 50 ft
     /// <summary>Play the flight warning sounds. Off = instruments only, no audio (master switch over the three below).</summary>
     public bool FlightAudioEnabled { get; set; } = true;
-    /// <summary>Play the terrain "woop woop / terrain / pull up" callout.</summary>
+    /// <summary>Play the predictive "woop woop / terrain / pull up" callout (the flight path meets the ground soon).</summary>
     public bool FlightTerrainAudio { get; set; } = true;
+    /// <summary>Play the "altitude" callout (low height above ground, not climbing).</summary>
+    public bool FlightAltitudeAudio { get; set; } = true;
     /// <summary>Play the "sink rate / pull up" callout.</summary>
     public bool FlightSinkRateAudio { get; set; } = true;
     /// <summary>Play the "stall" callout.</summary>
