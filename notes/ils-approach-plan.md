@@ -62,3 +62,38 @@ Today's behaviour, for reference: `FlightAlarms.Evaluate` fires **Terrain** when
 - **Audio file names.** No one uses custom sounds yet, so there's no fallback. The altitude alert uses a new `altitude.wav`. `terrain.wav` now belongs to the predictive terrain / pull up warning.
 - **Look-ahead and clearance.** About 10 s look-ahead, 30 m clearance margin, both configurable. Approved.
 - **Approach interaction.** While the aircraft is on the glideslope, the predictive terrain warning is suppressed. When the aircraft is off the glideslope, the approach aid calls "high" or "low" instead. The predictive warning returns when the approach aid is off or the aircraft leaves the approach.
+
+---
+
+## Landing area setup tool (planned, not built)
+
+The point picking deferred from 0.8.77 becomes a setup tool. It defines a named **landing area** that the approach aid then uses. Nothing here changes the callout logic already built and tested (`Glideslope`, `Centreline`, `TurnCue` in `src/Sacc.Core/Approach.cs`).
+
+**What a landing area holds**
+- **Name**, for example "Compound strip" or "Rooftop pad".
+- **Touchdown point** (world X/Y) picked on the minimap.
+- **Nav point** (world X/Y) picked on the minimap. The approach course is derived from nav to touchdown; it isn't entered by hand.
+- **Touchdown elevation.** Read from the bundled height grid at the touchdown point. A manual override is available for when the grid is missing or wrong.
+- **Glideslope angle**, default 3°, plus the on-slope band (default ±15 m).
+- **Extended centreline length**, how far past the nav point the centreline is drawn.
+
+**Setup flow**
+1. Open the tool from Settings → Position minimap → Landing areas.
+2. Click the touchdown point on the minimap, then the nav point. Both snap to the grid cell centre.
+3. The tool checks the grid along the nav-to-touchdown line. Any gap is shown as a warning, and the approach aid stays off for that area until the gap is covered or overridden (S-002: never silently guess).
+4. A preview draws the glideslope profile: target height against distance from touchdown, plus the centreline and the intercept course from a sample position.
+5. Save. Areas are stored in the profile (see `notes/profiles-plan.md`).
+
+**Using an area**
+- A dropdown on the Flight tab picks the active landing area. "None" turns the approach aid off.
+- While an area is active, the glideslope callouts ("high" / "low") and the centreline cues are on, and the predictive terrain warning is suppressed while on the glideslope, per the decisions above.
+
+**Open questions**
+- **Coordinate check.** Confirm the touchdown and nav convention against a known runway-like spot in game before trusting the heading line (see the coordinate frame question above).
+- **Snapping.** Snap to the grid cell centre (about 1 m), or leave the picked point as is?
+- **Sharing.** Should landing areas be shareable with the group (for example in the Discord BFT channel, see `notes/minimap-bft-plan.md`)? If yes, they carry coordinates only, never a webhook or token.
+
+**Acceptance (later)**
+- A picked area's glideslope matches a hand calculation at three distances.
+- The setup tool warns on any grid gap along the line.
+- Verified in game (S-011).
