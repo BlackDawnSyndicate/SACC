@@ -1,0 +1,154 @@
+<Window x:Class="Sacc.App.MinimapWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:map="clr-namespace:Sacc.App.Map"
+        Title="SACC minimap" WindowStyle="None" ResizeMode="CanResizeWithGrip" ShowInTaskbar="False"
+        Topmost="True" ShowActivated="False" AllowsTransparency="True" Background="Transparent"
+        Width="280" Height="280" MinWidth="150" MinHeight="150">
+    <Window.Resources>
+        <!-- Flight-mode HUD instrument styling: compact dark readout boxes over the map. -->
+        <Style x:Key="InstrLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="#9FB3C8"/>
+            <Setter Property="FontSize" Value="9"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="InstrValue" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontFamily" Value="Consolas, Cascadia Mono"/>
+            <Setter Property="FontSize" Value="17"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="InstrBox" TargetType="Border">
+            <Setter Property="Background" Value="#C0000000"/>
+            <Setter Property="BorderBrush" Value="#5FCB6B"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="6,3"/>
+            <Setter Property="Margin" Value="3"/>
+        </Style>
+    </Window.Resources>
+    <Border Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource AccentBrush}" BorderThickness="1" CornerRadius="4">
+        <DockPanel LastChildFill="True">
+            <!-- drag strip -->
+            <Grid x:Name="TitleBar" DockPanel.Dock="Top" Background="{DynamicResource HeaderBrush}" Height="22"
+                  MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <TextBlock Text="Position" Margin="8,0,0,0" VerticalAlignment="Center" FontSize="11"
+                           Foreground="{DynamicResource TextBrush}"/>
+                <Button Content="✕" Click="Hide_Click" HorizontalAlignment="Right" VerticalAlignment="Center"
+                        MinWidth="0" Padding="6,0" Margin="0,0,2,0" BorderThickness="0" Background="Transparent"
+                        ToolTip="Hide the minimap (toggle it back on in Settings)"/>
+            </Grid>
+            <!-- scum-map attribution (required): a visible, linked credit back to the source -->
+            <TextBlock DockPanel.Dock="Bottom" Margin="6,2,6,3" FontSize="10" Foreground="{DynamicResource MutedBrush}"
+                       HorizontalAlignment="Right">
+                <Hyperlink NavigateUri="https://scum-map.com" RequestNavigate="Link_RequestNavigate"
+                           Foreground="{DynamicResource MutedBrush}">Map © scum-map.com</Hyperlink>
+            </TextBlock>
+            <!-- The map is sized to the viewport diagonal and centered, so it always fills the area even when the
+                 window is stretched or the map is rotated to the heading (the excess is clipped). -->
+            <Grid x:Name="MapHost" ClipToBounds="True" SizeChanged="MapHost_SizeChanged">
+                <map:MapView x:Name="MiniMap" HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                    <map:MapView.RenderTransform>
+                        <RotateTransform x:Name="MapRotate" Angle="0"/>
+                    </map:MapView.RenderTransform>
+                </map:MapView>
+                <!-- altitude readout: MSL (above sea level) and AGL (above the terrain grid); does not rotate -->
+                <Border x:Name="AltitudePanel" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="6"
+                        Background="#B0000000" CornerRadius="3" Padding="6,3" Visibility="Collapsed"
+                        ToolTip="MSL = height above sea level. AGL = height above the terrain grid (ground only, not buildings), shown when a terrain grid is loaded. Units set in Settings (default feet).">
+                    <StackPanel>
+                        <TextBlock x:Name="MslText" FontSize="11" FontWeight="SemiBold" Foreground="White" Text="MSL —"/>
+                        <TextBlock x:Name="AglText" FontSize="11" FontWeight="SemiBold" Foreground="White" Text="AGL —"/>
+                    </StackPanel>
+                </Border>
+                <!-- compass: fixed disc, needle + N rotate to point at true north -->
+                <Grid Width="36" Height="36" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="6">
+                    <Ellipse Fill="#B0000000" Stroke="{DynamicResource BorderBrush}" StrokeThickness="1"/>
+                    <Canvas Width="36" Height="36" RenderTransformOrigin="0.5,0.5">
+                        <Canvas.RenderTransform><RotateTransform x:Name="NeedleRotate" Angle="0"/></Canvas.RenderTransform>
+                        <Polygon Points="18,4 22,20 18,16 14,20" Fill="#E53935" Stroke="White" StrokeThickness="0.5"/>
+                        <TextBlock Canvas.Left="14" Canvas.Top="-3" Width="8" TextAlignment="Center" Text="N"
+                                   FontSize="9" FontWeight="Bold" Foreground="White"/>
+                    </Canvas>
+                </Grid>
+
+                <!-- Flight mode HUD: non-rotating instrument overlays. Hidden until flight mode is on. -->
+                <Grid x:Name="FlightPanel" Visibility="Collapsed">
+                    <!-- heading (top center) -->
+                    <Border Style="{StaticResource InstrBox}" HorizontalAlignment="Center" VerticalAlignment="Top"
+                            ToolTip="Heading — direction of travel (course over ground), derived from successive positions.">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource InstrLabel}" Text="HDG"/>
+                            <TextBlock x:Name="HdgValue" Style="{StaticResource InstrValue}" Text="---"/>
+                        </StackPanel>
+                    </Border>
+                    <!-- altitude dials (left center): AGL over MSL -->
+                    <StackPanel HorizontalAlignment="Left" VerticalAlignment="Center">
+                        <Border Style="{StaticResource InstrBox}"
+                                ToolTip="AGL — height above the terrain grid (ground only, not buildings). Shows '—' until a terrain grid is loaded.">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource InstrLabel}" Text="AGL"/>
+                                <TextBlock x:Name="FltAglValue" Style="{StaticResource InstrValue}" Text="—"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource InstrBox}"
+                                ToolTip="MSL — height above sea level (SCUM's water plane is Z 0).">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource InstrLabel}" Text="MSL"/>
+                                <TextBlock x:Name="FltMslValue" Style="{StaticResource InstrValue}" Text="—"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <!-- speeds (right center): airspeed over ground speed, km/h -->
+                    <StackPanel HorizontalAlignment="Right" VerticalAlignment="Center">
+                        <Border Style="{StaticResource InstrBox}"
+                                ToolTip="Airspeed — total 3-D speed between position fixes (no wind in-game). Needs regular fixes, so turn Auto Ctrl+C on.">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource InstrLabel}" Text="IAS km/h"/>
+                                <TextBlock x:Name="FltAirValue" Style="{StaticResource InstrValue}" Text="—"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource InstrBox}"
+                                ToolTip="Ground speed — horizontal speed between position fixes, km/h.">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource InstrLabel}" Text="GS km/h"/>
+                                <TextBlock x:Name="FltGsValue" Style="{StaticResource InstrValue}" Text="—"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource InstrBox}"
+                                ToolTip="Vertical speed — climb (+) or descent (−) rate in feet per minute, from successive fixes. Needs regular fixes.">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource InstrLabel}" Text="VS ft/m"/>
+                                <TextBlock x:Name="FltVsValue" Style="{StaticResource InstrValue}" Text="—"/>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                    <!-- attitude indicator (bottom center): flight-path pitch + heading; wings stay level (bank not sensed) -->
+                    <Border Width="96" Height="96" CornerRadius="48" ClipToBounds="True" HorizontalAlignment="Center"
+                            VerticalAlignment="Bottom" Margin="0,0,0,10" Background="#101418" BorderBrush="#5FCB6B" BorderThickness="1"
+                            ToolTip="Attitude — flight-path pitch (climb/dive) and heading. SCUM has no bank data, so the wings stay level: this is a flight-path indicator, not a gyro horizon.">
+                        <Grid ClipToBounds="True">
+                            <Canvas x:Name="AttCard" Width="160" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <Canvas.RenderTransform><TranslateTransform x:Name="AttPitch" Y="0"/></Canvas.RenderTransform>
+                                <!-- sky and ground meet at the card's vertical middle (y=200) -->
+                                <Rectangle Canvas.Left="0" Canvas.Top="0" Width="160" Height="200" Fill="#2E6FB0"/>
+                                <Rectangle Canvas.Left="0" Canvas.Top="200" Width="160" Height="200" Fill="#6B4A2B"/>
+                                <Line X1="0" Y1="200" X2="160" Y2="200" Stroke="White" StrokeThickness="1.5"/>
+                                <!-- pitch ladder at 2 px/deg: ±10°, ±20° -->
+                                <Line X1="60" Y1="180" X2="100" Y2="180" Stroke="White" StrokeThickness="1"/>
+                                <Line X1="60" Y1="160" X2="100" Y2="160" Stroke="White" StrokeThickness="1"/>
+                                <Line X1="60" Y1="220" X2="100" Y2="220" Stroke="White" StrokeThickness="1"/>
+                                <Line X1="60" Y1="240" X2="100" Y2="240" Stroke="White" StrokeThickness="1"/>
+                            </Canvas>
+                            <!-- fixed aircraft reference (wings) -->
+                            <Path Data="M 30,48 L 42,48 M 54,48 L 66,48 M 48,45 L 48,51" Stroke="#FFD400" StrokeThickness="2"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </DockPanel>
+    </Border>
+</Window>

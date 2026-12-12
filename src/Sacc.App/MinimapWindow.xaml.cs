@@ -1,0 +1,194 @@
+using System.Diagnostics;
+using System.Runtime.InteropServices;
+using System.Windows;
+using System.Windows.Input;
+using System.Windows.Interop;
+using System.Windows.Media.Animation;
+using System.Windows.Navigation;
+using System.Windows.Threading;
+using Sacc.App.Map;
+using Sacc.Core;
+using Sacc.Core.Model;
+
+namespace Sacc.App;
+
+/// <summary>
+/// A small always-on-top overlay that shows the player's last copied position on the island map.
+/// It never takes focus (so it can't steal keystrokes from the game) and is driven by the main window,
+/// which feeds it a position each time SCUM copies coordinates with Ctrl+C.
+/// </summary>
+public partial class MinimapWindow : Window
+{
+    private const int GWL_EXSTYLE = -20;
+    private const int WS_EX_NOACTIVATE = 0x08000000;
+    private const int WS_EX_TOOLWINDOW = 0x00000080;
+    [DllImport("user32.dll")] private static extern int GetWindowLong(IntPtr hwnd, int index);
+    [DllImport("user32.dll")] private static extern int SetWindowLong(IntPtr hwnd, int index, int value);
+
+    private readonly DispatcherTimer _fade;
+
+    public MinimapWindow()
+    {
+        InitializeComponent();
+        _fade = new DispatcherTimer();
+        _fade.Tick += (_, _) => StartFade();
+    }
+
+    protected override void OnSourceInitialized(EventArgs e)
+    {
+        base.OnSourceInitialized(e);
+        // Never activate (so the game keeps focus) and stay out of the taskbar / alt-tab.
+        var h = new WindowInteropHelper(this).Handle;
+        var ex = GetWindowLong(h, GWL_EXSTYLE);
+        SetWindowLong(h, GWL_EXSTYLE, ex | WS_EX_NOACTIVATE | WS_EX_TOOLWINDOW);
+    }
+
+    public bool HasMap { get; private set; }
+
+    /// <summary>The overlay's map view, so the owner can mirror the main map's layers onto it.</summary>
+    public MapView Map => MiniMap;
+
+    private Vec3? _prev;
+    private double _heading; // degrees clockwise from north; kept across stationary samples
+
+    /// <summary>Point the minimap at the loaded map tiles (call once the map is ready).</summary>
+    public void SetMap(MapTemplate template, string tileTemplate, MapDataService data)
+    {
+        MiniMap.Data = data;
+        MiniMap.SetMap(template, tileTemplate);
+        HasMap = true;
+    }
+
+    /// <summary>Move the marker to a world position, recenter on it, and (optionally) rotate to the direction of travel.</summary>
+    public void MoveTo(Vec3 world, double zoom, bool rotate)
+    {
+        MiniMap.SelfPosition = world;
+        MiniMap.CenterOn(world.X, world.Y, zoom);
+        if (rotate && _prev is { } p)
+        {
+            var b = MiniMap.MapBearing(p, world);
+            if (!double.IsNaN(b)) _heading = b;
+        }
+        _prev = world;
+        // Rotate the map so travel points up; the compass needle rotates with it so N still points north.
+        var angle = rotate ? -_heading : 0;
+        MapRotate.Angle = angle;
+        NeedleRotate.Angle = angle;
+        MiniMap.LabelUprightAngle = -angle;  // counter-rotate text so labels stay upright
+    }
+
+    /// <summary>
+    /// Show the player's altitude: <paramref name="mslMetres"/> above sea level (always known from Z) and
+    /// <paramref name="aglMetres"/> above the terrain grid (null when no grid height is known at the position).
+    /// </summary>
+    public void SetAltitude(double mslMetres, double? aglMetres, HeightUnit unit)
+    {
+        MslText.Text = $"MSL {Units.FormatHeight(mslMetres, unit)}";
+        AglText.Text = aglMetres is { } agl ? $"AGL {Units.FormatHeight(agl, unit)}" : "AGL —";
+        // In flight mode the HUD's own dials show altitude; keep the plain readout hidden so they don't overlap.
+        AltitudePanel.Visibility = _flightMode ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    private bool _flightMode;
+
+    /// <summary>Turn the flight HUD on/off: instrument overlays replace the plain MSL/AGL readout.</summary>
+    public void SetFlightMode(bool on)
+    {
+        _flightMode = on;
+        FlightPanel.Visibility = on ? Visibility.Visible : Visibility.Collapsed;
+        if (on) AltitudePanel.Visibility = Visibility.Collapsed;
+    }
+
+    /// <summary>
+    /// Update the flight instruments. Altitudes and vertical speed read in aviation units (feet, feet/minute)
+    /// regardless of the app's height-unit setting. Altitudes always show; airspeed, ground speed, vertical speed and
+    /// the attitude pitch show only when the fix pair is <see cref="FlightDynamics.Valid"/> (regular fixes), else "—".
+    /// Heading reuses the compass heading so the two always agree. The attitude card pitches 2 px per degree, clamped
+    /// to ±40°; wings stay level.
+    /// </summary>
+    public void SetFlight(FlightDynamics d, double? aglMetres, double mslMetres)
+    {
+        FltMslValue.Text = Units.FormatHeight(mslMetres, HeightUnit.Feet);
+        FltAglValue.Text = aglMetres is { } agl ? Units.FormatHeight(agl, HeightUnit.Feet) : "—";
+        if (d.Valid)
+        {
+            FltAirValue.Text = ((int)Math.Round(d.AirspeedKmh)).ToString();
+            FltGsValue.Text = ((int)Math.Round(d.GroundSpeedKmh)).ToString();
+            FltVsValue.Text = Units.FormatFpm(d.VerticalSpeedMs);
+            var pitch = Math.Max(-40.0, Math.Min(40.0, d.FlightPathAngleDeg));
+            AttPitch.Y = pitch * 2.0;
+        }
+        else
+        {
+            FltAirValue.Text = "—";
+            FltGsValue.Text = "—";
+            FltVsValue.Text = "—";
+            AttPitch.Y = 0;
+        }
+        var hdg = ((int)Math.Round(_heading) % 360 + 360) % 360;
+        HdgValue.Text = hdg.ToString("000");
+    }
+
+    /// <summary>Always-on mode: show and stay (no fade).</summary>
+    public void ShowSteady()
+    {
+        _fade.Stop();
+        BeginAnimation(OpacityProperty, null);
+        Opacity = 1;
+        if (!IsVisible) Show();
+    }
+
+    /// <summary>On-copy mode: show at full opacity, then fade out after <paramref name="seconds"/> (reset on each call).</summary>
+    public void Pulse(double seconds)
+    {
+        _fade.Stop();
+        BeginAnimation(OpacityProperty, null);
+        Opacity = 1;
+        if (!IsVisible) Show();
+        _fade.Interval = TimeSpan.FromSeconds(Math.Max(1, seconds));
+        _fade.Start();
+    }
+
+    public void HideNow()
+    {
+        _fade.Stop();
+        BeginAnimation(OpacityProperty, null);
+        Opacity = 1;
+        Hide();
+    }
+
+    private void StartFade()
+    {
+        _fade.Stop();
+        var anim = new DoubleAnimation(1, 0, TimeSpan.FromSeconds(1.2));
+        anim.Completed += (_, _) => { if (Opacity < 0.05) Hide(); };
+        BeginAnimation(OpacityProperty, anim);
+    }
+
+    // Keep the map a centered square the size of the viewport diagonal, so it covers the whole area at any
+    // aspect ratio and any rotation (the overhang is clipped by MapHost).
+    private void MapHost_SizeChanged(object sender, SizeChangedEventArgs e)
+    {
+        var w = e.NewSize.Width;
+        var h = e.NewSize.Height;
+        var diag = Math.Ceiling(Math.Sqrt(w * w + h * h)) + 2;
+        MiniMap.Width = diag;
+        MiniMap.Height = diag;
+    }
+
+    private void TitleBar_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    {
+        if (e.ButtonState == MouseButtonState.Pressed) DragMove();
+    }
+
+    private void Hide_Click(object sender, RoutedEventArgs e) => OnHidden?.Invoke();
+
+    /// <summary>Raised when the user clicks the ✕; the owner turns the minimap setting off.</summary>
+    public event Action? OnHidden;
+
+    private void Link_RequestNavigate(object sender, RequestNavigateEventArgs e)
+    {
+        try { Process.Start(new ProcessStartInfo(e.Uri.AbsoluteUri) { UseShellExecute = true }); } catch { }
+        e.Handled = true;
+    }
+}
