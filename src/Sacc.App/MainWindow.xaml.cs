@@ -179,9 +179,6 @@ public partial class MainWindow : Window
     private void ClearAutoCopyHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyAutoCopy = "";
     private void ClearZoomInHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyZoomIn = "";
     private void ClearZoomOutHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyZoomOut = "";
-    private void ClearGodModeHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyGodMode = "";
-    private void ClearImmortalityHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyImmortality = "";
-    private void ClearInfiniteAmmoHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyInfiniteAmmo = "";
 
     // Start/stop the auto Ctrl+C timer to match the current settings.
     private void ApplyAutoCopy()
@@ -585,29 +582,67 @@ public partial class MainWindow : Window
 
     private void PlayerDatabase_Click(object sender, RoutedEventArgs e) => OpenPlayerDatabase();
 
-    // Map is the home view (the only tab left in the strip); the other panels are header-less tabs reached from the
-    // Tools and View menus. Each handler just selects its tab; the Map tab header takes you back home.
-    private void ShowConsoleTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = ConsoleTab;
-    private void ShowLogTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = LogTab;
-    private void ShowSettingsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = SettingsTab;
-    private void ShowKitsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = KitsTab;
-    private void ShowSpawnerTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = SpawnerTab;
-    private void ShowMissionsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = MissionTab;
-    private void ShowMacrosTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = MacrosTab;
+    // ---- Developer Options: a pop-up window with the Options and Console tabs.
+    private DeveloperWindow? _developer;
+    private void OpenDeveloper(bool console)
+    {
+        if (_developer is not { IsLoaded: true })
+        {
+            _developer = new DeveloperWindow(_vm) { Owner = this };
+            _developer.Closed += (_, _) => _developer = null;
+        }
+        if (console) _developer.ShowConsole();
+        _developer.Show();
+        _developer.Activate();
+    }
+
+    private void DeveloperOptions_Click(object sender, RoutedEventArgs e) => OpenDeveloper(console: false);
+
+    // ---- Settings: one window with a tab per category. The header's Settings menu opens it on the category picked.
+    private SettingsWindow? _settings;
+    private void OpenSettings(string? category = null)
+    {
+        if (_settings is not { IsLoaded: true })
+        {
+            _settings = new SettingsWindow(_vm) { Owner = this };
+            _settings.Closed += (_, _) => _settings = null;
+        }
+        if (category is not null) _settings.ShowCategory(category);
+        _settings.Show();
+        _settings.Activate();
+    }
+
+    private void SettingsMenu_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || Resources["SettingsMenu"] is not System.Windows.Controls.ContextMenu menu) return;
+        menu.DataContext = DataContext;   // context menus don't inherit the window's DataContext (S-007)
+        menu.PlacementTarget = button;
+        menu.IsOpen = true;
+    }
+
+    private void SettingsCategory_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem item) OpenSettings(item.Tag as string);
+    }
 
     // ---- Command palette (Ctrl+K): the view-model raises NavigateRequested with a target; map it to a tab.
+    // The Console is not a tab: it lives in the Developer Options window.
     private void WirePalette()
     {
-        _vm.NavigateRequested += target => MainTabs.SelectedItem = target switch
+        _vm.NavigateRequested += target =>
         {
-            "Kits" => KitsTab,
-            "Spawner" => SpawnerTab,
-            "Missions" => MissionTab,
-            "Macros" => MacrosTab,
-            "Console" => ConsoleTab,
-            "Log" => LogTab,
-            "Settings" => SettingsTab,
-            _ => MapTab,
+            if (target == "Console") { OpenDeveloper(console: true); return; }
+            if (target == "Settings") { OpenSettings(); return; }
+            MainTabs.SelectedItem = target switch
+            {
+                "Kits" => KitsTab,
+                "Spawner" => SpawnerTab,
+                "Missions" => MissionTab,
+                "Macros" => MacrosTab,
+                "Log" => LogTab,
+                "TacHUD" => TacHudTab,
+                _ => MapTab,
+            };
         };
         _vm.PanelRequested += SelectPanel;
         _vm.PaletteToggled += open =>
@@ -796,27 +831,6 @@ public partial class MainWindow : Window
     private void MissionTab_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape) _vm.ToolSelect = true;
-    }
-
-    private void FreeformBox_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Enter:
-                if (_vm.SendFreeformCommand.CanExecute(null)) _vm.SendFreeformCommand.Execute(null);
-                e.Handled = true;
-                break;
-            case Key.Up:
-                _vm.RecallHistory(+1);
-                FreeformBox.CaretIndex = FreeformBox.Text.Length;
-                e.Handled = true;
-                break;
-            case Key.Down:
-                _vm.RecallHistory(-1);
-                FreeformBox.CaretIndex = FreeformBox.Text.Length;
-                e.Handled = true;
-                break;
-        }
     }
 
     // ---- Spawner type-ahead: the code box filters the list; Down moves into it, Enter picks or spawns.

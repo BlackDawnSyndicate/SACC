@@ -44,7 +44,7 @@ public sealed class Settings
 {
     public string ProcessName { get; set; } = "SCUM";
     public string ChatKey { get; set; } = "T";
-    public InputMode InputMode { get; set; } = InputMode.Paste;
+    public InputMode InputMode { get; set; } = InputMode.Type;
     public int FocusDelayMs { get; set; } = 200;
     public int ChatOpenDelayMs { get; set; } = 150;
     public int BeforeEnterDelayMs { get; set; } = 80;
@@ -61,7 +61,7 @@ public sealed class Settings
     public int MissionPollSeconds { get; set; } = 15;
     /// <summary>Your own character (Settings → your SteamID64) doesn't set off or hold mission spawns.</summary>
     public bool MissionIgnoreMe { get; set; } = true;
-    public bool DryRun { get; set; } = true;
+    public bool DryRun { get; set; } = false;
     public bool ConfirmDangerous { get; set; } = true;
     /// <summary>Kits tab: save all kits automatically 10 minutes after the last change (with a 60-second warning).</summary>
     public bool KitAutosave { get; set; } = true;
@@ -167,6 +167,8 @@ public sealed class Settings
     public string Theme { get; set; } = "Default";
     /// <summary>Player edition (PNUT-SACC): hide every admin tool and run as a navigation-only app. Toggled from the header.</summary>
     public bool PlayerMode { get; set; }
+    /// <summary>Developer settings, switched on from the header's Settings menu. Shows the Developer Options button; off hides it.</summary>
+    public bool ShowDeveloperOptions { get; set; } = false;
 
     // PNUT location sharing (over a group's Discord channel).
     /// <summary>Master switch for location sharing (read others and, if broadcasting, post your own).</summary>

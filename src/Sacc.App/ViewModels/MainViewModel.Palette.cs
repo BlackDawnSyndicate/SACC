@@ -81,6 +81,7 @@ public sealed partial class MainViewModel
             list.Add(new(PaletteKind.Nav, "nav:Console", "Console", "Open the Console tab", "commands send view"));
             list.Add(new(PaletteKind.Nav, "nav:Log", "Log", "Open the Log tab", "view"));
         }
+        list.Add(new(PaletteKind.Nav, "nav:TacHUD", "TacHUD", "Open the TacHUD tab", "minimap overlay range rings flight units hotkeys view"));
         list.Add(new(PaletteKind.Nav, "nav:Settings", "Settings", "Open Settings", "options preferences view"));
 
         // Sub-panels: deep-link straight to the functionality inside a view (the tab within the tab).

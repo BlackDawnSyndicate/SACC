@@ -69,6 +69,7 @@ public sealed partial class MainViewModel
         {
             _currentPosition = value;
             if (value is { } p) RecordSelf(p);   // SACC-as-sensor: your own track goes into the historian too
+            if (SelectedCommand != null) UpdatePreview();   // a custom command's "Will send" follows your position
         }
     }
 

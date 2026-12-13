@@ -8,6 +8,16 @@ Set-Location $PSScriptRoot
 dotnet test tests/Sacc.Core.Tests --nologo
 if ($LASTEXITCODE -ne 0) { throw "Tests failed." }
 
+# Fail loud before publishing if the bundled terrain grid is a Git LFS pointer (133 bytes) or missing.
+# A release built from such a checkout ships with no ground heights (see STANDARDS S-004).
+$terrain = Join-Path $PSScriptRoot 'data/terrain/terrain.scgh'
+if (-not (Test-Path $terrain)) { throw "Missing $terrain. Run 'git lfs pull' in this repo, or copy the real file from a release zip." }
+$head = [IO.File]::ReadAllBytes($terrain)
+$magic = [Text.Encoding]::ASCII.GetString($head, 0, [Math]::Min(4, $head.Length))
+if ($magic -ne 'SCGH' -or $head.Length -lt 1MB) {
+    throw "$terrain is not a real terrain grid ($($head.Length) bytes, magic '$magic'). It is probably a Git LFS pointer: run 'git lfs pull' in this repo, or copy the real file from a release zip, then rebuild."
+}
+
 $version = ([xml](Get-Content src/Sacc.App/Sacc.App.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
 $flavor = if ($SelfContained) { 'win-x64-selfcontained' } else { 'win-x64' }
 $out = "dist/SACC-$version-$flavor"

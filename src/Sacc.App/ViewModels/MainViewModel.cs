@@ -95,7 +95,7 @@ public sealed partial class MainViewModel : ObservableObject
         RemoveFavoriteVehicleCommand = new RelayCommand(o => { if (o is string s) { FavoriteVehicles.Remove(s); RebuildItemCatalog(); Save(); } });
 
         ResendCommand = new AsyncCommand(o => o is HistoryEntry h ? ExecuteAsync(new[] { h.Text }) : Task.CompletedTask);
-        ToFreeformCommand = new RelayCommand(o => { if (o is HistoryEntry h) FreeformText = h.Text; });
+        ToFreeformCommand = new RelayCommand(o => { if (o is HistoryEntry h) FreeformText = h.Text; NavigateRequested?.Invoke("Console"); });
         ClearHistoryCommand = new RelayCommand(() => { History.Clear(); Save(); });
 
         SaveSettingsCommand = new RelayCommand(() => { Save(); Status = "Settings saved."; });
@@ -157,7 +157,6 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string AppTitle => $"{EditionName} — {EditionTagline} {typeof(MainViewModel).Assembly.GetName().Version?.ToString(3)}";
     public bool SelfElevated => GameLink.SelfElevated;
-    public IEnumerable<InputMode> InputModes => Enum.GetValues<InputMode>();
 
     private string _status = "Ready.";
     public string Status { get => _status; set => Set(ref _status, value); }
@@ -175,6 +174,34 @@ public sealed partial class MainViewModel : ObservableObject
     {
         get => Settings.DryRun;
         set { Settings.DryRun = value; Raise(); Save(); }
+    }
+
+    /// <summary>Header Settings menu: developer settings switch. On shows the Developer Options button.</summary>
+    public bool ShowDeveloperOptions
+    {
+        get => Settings.ShowDeveloperOptions;
+        set { Settings.ShowDeveloperOptions = value; Raise(); Save(); }
+    }
+
+    /// <summary>Developer Options → Input mode. Typed is the default; Paste puts the line on the clipboard and presses Ctrl+V.</summary>
+    public bool InputModeTyped
+    {
+        get => Settings.InputMode == InputMode.Type;
+        set { if (value) SetInputMode(InputMode.Type); }
+    }
+
+    public bool InputModePaste
+    {
+        get => Settings.InputMode == InputMode.Paste;
+        set { if (value) SetInputMode(InputMode.Paste); }
+    }
+
+    private void SetInputMode(InputMode mode)
+    {
+        Settings.InputMode = mode;
+        Raise(nameof(InputModeTyped));
+        Raise(nameof(InputModePaste));
+        Save();
     }
 
     public bool AlwaysOnTop
@@ -520,6 +547,7 @@ public sealed partial class MainViewModel : ObservableObject
         set
         {
             if (!Set(ref _selectedPlayer, value)) return;
+            if (value != null) NoteTarget(TargetKind.Player);
             CommandManager.InvalidateRequerySuggested();
             Raise(nameof(MapTarget));
             Raise(nameof(TeleportHereHeader));
@@ -663,6 +691,7 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             _catalog = JsonStore.LoadCatalog(AppPaths.ActiveCatalog);
+            LoadCustomCommands();
             Status = syncNote ?? $"Loaded {_catalog.Commands.Count} commands from {AppPaths.ActiveCatalog}.";
         }
         catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidDataException)
@@ -689,9 +718,20 @@ public sealed partial class MainViewModel : ObservableObject
     private string DefaultFor(ParamDef p) =>
         p.Kind == ParamKind.Player && SelectedPlayer != null ? SelectedPlayer.SteamId : p.Default ?? "";
 
-    private TemplateRenderer.Result? BuildPreview() =>
-        SelectedCommand == null ? null
-        : TemplateRenderer.Render(SelectedCommand, Fields.ToDictionary(f => f.Def.Name, f => (string?)f.Value));
+    private TemplateRenderer.Result? BuildPreview()
+    {
+        if (SelectedCommand == null) return null;
+        // Typed placeholders use what you typed; the rest are filled from your position or the current target right now.
+        var values = Fields.ToDictionary(f => f.Def.Name, f => (string?)f.Value);
+        var problems = new List<string>();
+        foreach (var f in Fields.Where(f => f.Def.Source != ParamSource.Typed))
+        {
+            values[f.Def.Name] = ResolveSourceValue(f.Def, out var problem);
+            if (problem != null) problems.Add(problem);
+        }
+        var r = TemplateRenderer.Render(SelectedCommand, values);
+        return problems.Count == 0 ? r : new TemplateRenderer.Result(r.Text, r.Errors.Concat(problems).ToList());
+    }
 
     private void UpdatePreview()
     {

@@ -4,6 +4,54 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.88
+
+The terrain grid ships with SACC again. The build had only a placeholder, so the altitude and terrain callouts had no ground height to work with.
+
+## 0.8.87
+
+The altitude alert's hint now describes the altitude callout. The altitude and terrain callouts need a terrain grid. When none is loaded, TacHUD now says so, with where to load one, instead of staying silent.
+
+## 0.8.86
+
+The base map layers and overlays list on the Map tab now follows the color scheme. Their rows were stuck on a dark fill, so the labels were hard to read.
+
+## 0.8.85
+
+The header's Settings menu had white strips and lines that didn't match the rest of the app. The popup menus now follow the color scheme, and the Developer settings item shows a tick when it's on.
+
+## 0.8.84
+
+There's a new Settings menu at the right end of the header. It lists the setting categories (Location sharing, Admin self). Picking one opens the Settings window on that tab, and you can move between tabs from there. The Settings tab is gone from the main window.
+
+There's also a "Developer settings" switch in that menu. Turn it on to show the Developer Options button in the header; it stays hidden otherwise.
+
+## 0.8.83
+
+There's a new TacHUD tab, right after Map. It's the home for the position minimap, its flight HUD and hotkeys, range rings, and the height and distance units. Anyone can use it, not just admins. These controls moved off the Settings tab.
+
+## 0.8.82
+
+The Actions buttons (Save settings, Edit command catalog, Reload catalog, Open data folder, Open icons folder, Reload icons, Restart as administrator) moved from Settings into Developer Options, on their own Actions tab.
+
+## 0.8.81
+
+Sending behavior and Spawning now live in Developer Options too, as their own Sending and Spawning tabs, instead of cards on the Settings tab.
+
+## 0.8.80
+
+The Connection & timing settings (your SteamID64, game process name, open-chat key, and the delays) now live in Developer Options, on the Options tab, instead of the Settings tab.
+
+## 0.8.79
+
+Developer Options is now a button in the top bar that opens its own window, with two tabs. Options holds Dry run and the input mode (Typed or Paste). Console holds the command console, moved out of the main window's tab strip.
+
+You can now define your own console commands. Press New custom command in the Console tab and write the chat line with {name} placeholders, for example #SpawnZombie {enemytype} {quantity} Location "{targetcoords}". Each placeholder becomes a parameter you fill in when you send it, and you choose its type. Custom commands show up under Custom in the command list, and you can edit or delete them there. A placeholder can also fill itself in: "My location" uses your last Ctrl+C position, and "Target" uses whichever you picked last, a vehicle, a player, or a map point. So a line like #Teleport {mycoords} {targetcoords} needs nothing typed.
+
+## 0.8.78
+
+The tabs are back. Kits, Spawner, Missions, Macros, Console, Log and Settings open as tabs next to the Map again, and the Tools and View menus are gone. Panels stay panels and pop-out windows stay windows: the player details and player database still open as their own windows. A new Developer Options menu holds Dry run and Input mode. Dry run is off and Typed is the default for new profiles; existing profiles keep the settings they already have.
+
 ## 0.8.77
 
 Flight mode's warnings are split into two. The low-height warning is now an "altitude" callout: it sounds when you're below the set height above ground and not climbing. The "terrain / pull up" warning is now predictive: SACC projects your flight path over the next ten seconds, using your speed, course, climb or sink rate and the terrain heights, and warns if you'd come within 30 m of the ground. It stays silent where the height data is missing. Each has its own on/off switch under the flight warning sounds. (Custom sounds: drop an altitude.wav into the "flight" folder to replace the new callout.)

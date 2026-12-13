@@ -22,29 +22,13 @@
             <sys:String>Magenta</sys:String>
             <sys:String>White</sys:String>
         </x:Array>
-        <DataTemplate x:Key="TextField">
-            <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Hint}"/>
-        </DataTemplate>
-        <DataTemplate x:Key="BoolField">
-            <CheckBox IsChecked="{Binding BoolValue}" VerticalAlignment="Center" Content="enabled"/>
-        </DataTemplate>
-        <DataTemplate x:Key="ChoiceField">
-            <ComboBox ItemsSource="{Binding Def.Choices}" SelectedItem="{Binding Value}"/>
-        </DataTemplate>
-        <DataTemplate x:Key="PlayerField">
-            <ComboBox IsEditable="True" TextSearch.TextPath="SteamId" ToolTip="{Binding Hint}"
-                      ItemsSource="{Binding DataContext.Players, RelativeSource={RelativeSource AncestorType=Window}}"
-                      Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}">
-                <ComboBox.ItemTemplate>
-                    <DataTemplate>
-                        <TextBlock Text="{Binding Display}"/>
-                    </DataTemplate>
-                </ComboBox.ItemTemplate>
-            </ComboBox>
-        </DataTemplate>
-        <infra:ParamTemplateSelector x:Key="ParamSelector"
-                                     Text="{StaticResource TextField}" Bool="{StaticResource BoolField}"
-                                     Choice="{StaticResource ChoiceField}" Player="{StaticResource PlayerField}"/>
+        <ContextMenu x:Key="SettingsMenu">
+            <MenuItem Header="Location sharing (PNUT)" Tag="Sharing" Click="SettingsCategory_Click"/>
+            <MenuItem Header="Admin self (cheats)" Tag="Cheats" Click="SettingsCategory_Click"/>
+            <Separator/>
+            <MenuItem Header="Developer settings" IsCheckable="True" IsChecked="{Binding ShowDeveloperOptions}"
+                      ToolTip="Show the Developer Options button in the header (Options, Sending, Spawning, Actions and Console)"/>
+        </ContextMenu>
     </Window.Resources>
 
     <Grid>
@@ -53,6 +37,10 @@
         <Border DockPanel.Dock="Top" Background="{DynamicResource HeaderBrush}" Padding="14,10">
             <DockPanel>
                 <StackPanel Orientation="Horizontal" DockPanel.Dock="Right" VerticalAlignment="Center">
+                    <Button Click="DeveloperOptions_Click" Content="Developer Options" Margin="0,0,14,0" Padding="8,2" MinWidth="0" VerticalAlignment="Center"
+                            Visibility="{Binding ShowDeveloperOptions, Converter={StaticResource BoolToVisibility}}"
+                            Background="#22FFFFFF" BorderBrush="#55FFFFFF" Foreground="#DDE3E6"
+                            ToolTip="Developer options: Dry run, input mode, and the console (with your own commands)"/>
                     <Button Command="{Binding OpenPaletteCommand}" Margin="0,0,14,0" Padding="8,2" MinWidth="0" VerticalAlignment="Center"
                             Background="#22FFFFFF" BorderBrush="#55FFFFFF" Foreground="#DDE3E6"
                             ToolTip="Command palette — jump to a view, command or saved location (Ctrl+K)">
@@ -71,15 +59,15 @@
                         </Ellipse.Style>
                     </Ellipse>
                     <TextBlock Text="{Binding GameStatusText}" Foreground="#DDE3E6" Margin="0,0,18,0" VerticalAlignment="Center"/>
-                    <CheckBox IsChecked="{Binding DryRun}" Foreground="#FFD27F" VerticalAlignment="Center" Margin="0,0,14,0"
-                              Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"
-                              ToolTip="Log commands without sending anything to the game">Dry run</CheckBox>
                     <CheckBox IsChecked="{Binding AlwaysOnTop}" Foreground="#DDE3E6" VerticalAlignment="Center">On top</CheckBox>
                     <CheckBox IsChecked="{Binding IsPlayerEdition}" Foreground="#9FE7B0" VerticalAlignment="Center" Margin="14,0,0,0"
                               ToolTip="Player mode (PNUT-SACC): hide every admin tool and run as a navigation-only app">PNUT</CheckBox>
                     <TextBlock Text="Theme" Foreground="#DDE3E6" VerticalAlignment="Center" Margin="18,0,6,0"/>
                     <ComboBox ItemsSource="{Binding ThemeNames}" SelectedItem="{Binding Theme}" Width="120" VerticalAlignment="Center"
                               AutomationProperties.Name="Color scheme" ToolTip="Color scheme (header &amp; accent colors)"/>
+                    <Button Click="SettingsMenu_Click" Content="Settings &#x25BE;" Margin="14,0,0,0" Padding="8,2" MinWidth="0" VerticalAlignment="Center"
+                            Background="#22FFFFFF" BorderBrush="#55FFFFFF" Foreground="#DDE3E6"
+                            ToolTip="Settings categories, and the developer settings switch"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding EditionName}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
@@ -97,19 +85,6 @@
             </DockPanel>
         </Border>
 
-        <Menu DockPanel.Dock="Top" HorizontalAlignment="Right" Background="Transparent" Padding="6,2">
-            <MenuItem Header="_Tools" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}">
-                <MenuItem Header="Kits" Click="ShowKitsTab_Click"/>
-                <MenuItem Header="Spawner" Click="ShowSpawnerTab_Click"/>
-                <MenuItem Header="Missions" Click="ShowMissionsTab_Click"/>
-                <MenuItem Header="Macros" Click="ShowMacrosTab_Click"/>
-            </MenuItem>
-            <MenuItem Header="_View">
-                <MenuItem Header="Console" Click="ShowConsoleTab_Click" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"/>
-                <MenuItem Header="Log" Click="ShowLogTab_Click" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}"/>
-                <MenuItem Header="Settings" Click="ShowSettingsTab_Click"/>
-            </MenuItem>
-        </Menu>
 
         <TabControl x:Name="MainTabs" Margin="8" Padding="10">
 
@@ -149,7 +124,7 @@
                                           ToolTip="Tick several layers to stack them; drag opacity down to let the ones beneath show through, and use ▲▼ to change which sits on top.">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#141B1F" CornerRadius="3" Padding="4,3" Margin="0,0,0,3">
+                                        <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="0,0,0,3">
                                             <DockPanel>
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
                                                     <Button Content="▲" MinWidth="0" Padding="5,0" Margin="2,0,0,0"
@@ -177,7 +152,7 @@
                                           ToolTip="Show or hide each map overlay in one place; drag an area overlay's slider to fade it, and use ▲▼ to change which area overlay sits on top.">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate>
-                                        <Border Background="#141B1F" CornerRadius="3" Padding="4,3" Margin="0,0,0,3" ToolTip="{Binding Tip}">
+                                        <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="3" Padding="4,3" Margin="0,0,0,3" ToolTip="{Binding Tip}">
                                             <DockPanel>
                                                 <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center"
                                                             Visibility="{Binding CanReorder, Converter={StaticResource BoolToVisibility}}">
@@ -863,9 +838,131 @@
                     </TabControl>
                 </Grid>
             </TabItem>
+            <!-- ============================================================ TacHUD -->
+            <TabItem Header="TacHUD" x:Name="TacHudTab">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource PanelBrush}">
+                    <StackPanel Margin="0,0,10,14">
+                        <StackPanel.Resources>
+                            <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
+                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"/>
+                            <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,0,8"/><Setter Property="MaxWidth" Value="420"/><Setter Property="HorizontalAlignment" Value="Left"/></Style>
+                            <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Muted}"><Setter Property="FontSize" Value="11"/><Setter Property="Margin" Value="185,0,0,9"/></Style>
+                            <Style x:Key="Field" TargetType="DockPanel"><Setter Property="Margin" Value="0,0,0,2"/></Style>
+                        </StackPanel.Resources>
+                        <WrapPanel>
+                            <!-- Position minimap -->
+                            <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
+                                <TextBlock Text="Position minimap" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
+                                <CheckBox IsChecked="{Binding MinimapEnabled}" Content="Position minimap (from SCUM's Ctrl+C)"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="press Ctrl+C in game to drop a marker; it pauses while SACC uses the clipboard"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Minimap mode"/><ComboBox ItemsSource="{Binding MinimapModes}" SelectedItem="{Binding MinimapMode}" AutomationProperties.Name="Minimap mode"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="Always = stays on screen; OnCopy = shows on Ctrl+C then fades"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Minimap zoom"/><TextBox Text="{Binding MinimapZoom}" AutomationProperties.Name="Minimap zoom"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="0 (whole island) to 8 (closest in)"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Fade after (s)"/><TextBox Text="{Binding MinimapFadeSeconds}" AutomationProperties.Name="Minimap fade seconds"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="OnCopy mode: how long it stays before fading"/>
+                                <CheckBox IsChecked="{Binding MinimapRotate}" Content="Rotate to direction of travel (North arrow)"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="off = north up; on = your heading points up (from successive Ctrl+C while moving)"/>
+                                <CheckBox IsChecked="{Binding MinimapAutoCopy}" Content="Auto Ctrl+C (refresh position on a timer)"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="presses Ctrl+C for you, only while SCUM is the focused window"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Auto-copy every (s)"/><TextBox Text="{Binding MinimapAutoCopySeconds}" AutomationProperties.Name="Auto-copy interval seconds"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="how often to refresh your position automatically"/>
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,2,0,10"/>
+                                <CheckBox IsChecked="{Binding FlightMode}" Content="Flight mode (flight instruments + warnings)"
+                                          ToolTip="Turn the minimap into a flight HUD: MSL/AGL dials and vertical speed (feet / ft-per-min), airspeed and ground speed (km/h), a flight-path attitude indicator, and GPWS/sink-rate/stall audio warnings. Best with Auto Ctrl+C on."/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="needs regular fixes — turn Auto Ctrl+C on for live speeds and attitude"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Altitude alert AGL (ft)"/><TextBox Text="{Binding FlightTerrainWarnAglFt}" AutomationProperties.Name="Altitude alert AGL feet"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="'altitude' callout sounds below this height above the ground while airborne (needs a terrain grid)"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Sink-rate warn (ft/min)"/><TextBox Text="{Binding FlightSinkRateWarnFpm}" AutomationProperties.Name="Sink rate warning feet per minute"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="'sink rate / pull up' sounds when descending faster than this while airborne (0 = off)"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Stall speed (km/h)"/><TextBox Text="{Binding FlightStallSpeedKmh}" AutomationProperties.Name="Stall warning speed km/h"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="stall callout sounds below this airspeed while airborne"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Landing inhibit AGL (ft)"/><TextBox Text="{Binding FlightLandingInhibitAglFt}" AutomationProperties.Name="Landing inhibit AGL feet"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="all warnings go quiet below this height, or when stopped — you're probably landing"/>
+                                <TextBlock TextWrapping="Wrap" Margin="0,0,0,8" Foreground="#E8A33A" Text="{Binding TerrainGridStatus}"
+                                           Visibility="{Binding TerrainGridStatus, Converter={StaticResource NotEmptyToVisibility}}"/>
+                                <CheckBox IsChecked="{Binding FlightAudioEnabled}" Content="Play flight warning sounds"
+                                          ToolTip="Master switch. Off = instruments only, no audio. When several warnings fire at once they are announced in turn. Drop your own warble.wav / terrain.wav / pullup.wav / sinkrate.wav / stall.wav into SACC's 'flight' folder to replace the built-in callouts."/>
+                                <StackPanel Margin="18,2,0,0">
+                                    <CheckBox IsChecked="{Binding FlightAltitudeAudio}" Content="Altitude callout"
+                                              ToolTip="Play the 'altitude' callout when you are low above the ground and not climbing."/>
+                                    <CheckBox IsChecked="{Binding FlightTerrainAudio}" Content="Terrain / pull up callout"
+                                              ToolTip="Play the predictive 'woop woop / terrain / pull up' callout when the flight path meets the ground soon."/>
+                                    <CheckBox IsChecked="{Binding FlightSinkRateAudio}" Content="Sink-rate callout"
+                                              ToolTip="Play the 'sink rate / pull up' callout."/>
+                                    <CheckBox IsChecked="{Binding FlightStallAudio}" Content="Stall callout"
+                                              ToolTip="Play the 'stall' callout."/>
+                                </StackPanel>
+
+                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,8,0,10"/>
+                                <TextBlock Text="Hotkeys" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" TextWrapping="Wrap"
+                                           Text="Global shortcuts that fire even while SCUM is the focused window. Click a box and press the combo (Esc or Clear to unbind). Pick keys the game doesn't use — a bound hotkey is captured system-wide, so the game won't see it."/>
+                                <DockPanel Style="{StaticResource Field}">
+                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle flight mode"/>
+                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearFlightHotkey_Click"
+                                            AutomationProperties.Name="Clear flight mode hotkey"/>
+                                    <infra:HotkeyBox Hotkey="{Binding HotkeyFlightMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="Flight mode hotkey"
+                                                     ToolTip="Click, then press a key combo (e.g. Ctrl+Alt+F) to toggle flight mode on/off from anywhere. Turning it on also switches the minimap on. Esc / Backspace / Clear unbinds."/>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Field}">
+                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle auto Ctrl+C"/>
+                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearAutoCopyHotkey_Click"
+                                            AutomationProperties.Name="Clear auto copy hotkey"/>
+                                    <infra:HotkeyBox Hotkey="{Binding HotkeyAutoCopy, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="Auto copy hotkey"
+                                                     ToolTip="Click, then press a key combo to toggle position auto-updating (auto Ctrl+C) on/off from anywhere. Turning it on also switches the minimap on. Esc / Backspace / Clear unbinds."/>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Field}">
+                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Zoom minimap in"/>
+                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearZoomInHotkey_Click"
+                                            AutomationProperties.Name="Clear zoom in hotkey"/>
+                                    <infra:HotkeyBox Hotkey="{Binding HotkeyZoomIn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="Zoom in hotkey"
+                                                     ToolTip="Click, then press a key to zoom the minimap in one level (default +). Changes show live while the minimap is on screen. Esc / Backspace / Clear unbinds."/>
+                                </DockPanel>
+                                <DockPanel Style="{StaticResource Field}">
+                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Zoom minimap out"/>
+                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearZoomOutHotkey_Click"
+                                            AutomationProperties.Name="Clear zoom out hotkey"/>
+                                    <infra:HotkeyBox Hotkey="{Binding HotkeyZoomOut, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                     AutomationProperties.Name="Zoom out hotkey"
+                                                     ToolTip="Click, then press a key to zoom the minimap out one level (default -). Changes show live while the minimap is on screen. Esc / Backspace / Clear unbinds."/>
+                                </DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Foreground="#E8A33A" TextWrapping="Wrap" Text="{Binding HotkeyStatus}"/>
+                            </StackPanel></Border>
+
+                            <!-- Range rings -->
+                            <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
+                                <TextBlock Text="Range rings" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
+                                <CheckBox IsChecked="{Binding MinimapRangeRings}" Content="Range rings (centered on you)"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="concentric distance rings around your position; labeled in meters"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Ring step (m)"/><TextBox Text="{Binding MinimapRangeStepM}" AutomationProperties.Name="Ring step meters"/></DockPanel>
+                                <CheckBox IsChecked="{Binding MinimapRangeByCount}" Content="Set by ring count (instead of outer range)" Margin="0,0,0,4"/>
+                                <DockPanel Style="{StaticResource Field}" Visibility="{Binding MinimapRangeByCount, Converter={StaticResource InverseBoolToVisibility}}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Outer range (m)"/><TextBox Text="{Binding MinimapRangeOuterM}" AutomationProperties.Name="Outer range meters"/></DockPanel>
+                                <DockPanel Style="{StaticResource Field}" Visibility="{Binding MinimapRangeByCount, Converter={StaticResource BoolToVisibility}}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Number of rings"/><TextBox Text="{Binding MinimapRangeCount}" AutomationProperties.Name="Number of rings"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Text="{Binding MinimapRangeRingSummary}"/>
+                                <TextBlock TextWrapping="Wrap" Margin="155,2,0,0" Foreground="#E8A33A" Text="{Binding MinimapRangeRingWarning}"/>
+                            </StackPanel></Border>
+
+                            <!-- Units -->
+                            <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
+                                <TextBlock Text="Units" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Height units"/><ComboBox ItemsSource="{Binding HeightUnits}" SelectedItem="{Binding HeightUnit}" AutomationProperties.Name="Height units"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="minimap AGL and MSL (default Feet)"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Distance units"/><ComboBox ItemsSource="{Binding DistanceUnits}" SelectedItem="{Binding DistanceUnit}" AutomationProperties.Name="Distance units"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Text="Metric = meters/kilometers (default); Imperial = feet/miles"/>
+                            </StackPanel></Border>
+                        </WrapPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
 
             <!-- ============================================================ Kits -->
-            <TabItem Header="Kits" x:Name="KitsTab" Visibility="Collapsed">
+            <TabItem Header="Kits" x:Name="KitsTab" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="340"/>
@@ -1103,7 +1200,7 @@
             </TabItem>
 
             <!-- ============================================================ Spawner -->
-            <TabItem Header="Spawner" x:Name="SpawnerTab" Visibility="Collapsed">
+            <TabItem Header="Spawner" x:Name="SpawnerTab" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}">
                 <TabControl x:Name="SpawnerTabs">
                     <TabItem Header="Items">
                         <Grid>
@@ -1332,7 +1429,7 @@
             </TabItem>
 
             <!-- ============================================================ Missions -->
-            <TabItem Header="Missions" x:Name="MissionTab" Visibility="Collapsed">
+            <TabItem Header="Missions" x:Name="MissionTab" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}">
                 <Grid PreviewKeyDown="MissionTab_PreviewKeyDown">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="190" MinWidth="150"/>
@@ -1555,7 +1652,7 @@
                 </Grid>
             </TabItem>
             <!-- ============================================================ Macros -->
-            <TabItem Header="Macros" x:Name="MacrosTab" Visibility="Collapsed">
+            <TabItem Header="Macros" x:Name="MacrosTab" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="240"/>
@@ -1587,113 +1684,8 @@
                     </DockPanel>
                 </Grid>
             </TabItem>
-            <!-- ============================================================ Console -->
-            <TabItem Header="Console" x:Name="ConsoleTab" Visibility="Collapsed">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="340"/>
-                        <ColumnDefinition Width="12"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Grid.RowDefinitions>
-                        <RowDefinition Height="*"/>
-                        <RowDefinition Height="Auto"/>
-                    </Grid.RowDefinitions>
-
-                    <DockPanel Grid.Column="0">
-                        <TextBox DockPanel.Dock="Top" Margin="0,0,0,6" Text="{Binding SearchText, UpdateSourceTrigger=PropertyChanged}"
-                                 ToolTip="Search commands"/>
-                        <ListBox ItemsSource="{Binding CommandsView}" SelectedItem="{Binding SelectedCommand}"
-                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled" HorizontalContentAlignment="Stretch">
-                            <ListBox.GroupStyle>
-                                <GroupStyle>
-                                    <GroupStyle.HeaderTemplate>
-                                        <DataTemplate>
-                                            <TextBlock Text="{Binding Name}" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}" Margin="2,8,0,2"/>
-                                        </DataTemplate>
-                                    </GroupStyle.HeaderTemplate>
-                                </GroupStyle>
-                            </ListBox.GroupStyle>
-                            <ListBox.ItemTemplate>
-                                <DataTemplate>
-                                    <DockPanel Margin="2">
-                                        <Border DockPanel.Dock="Right" CornerRadius="3" Padding="5,0" Margin="6,0,0,0" VerticalAlignment="Top"
-                                                Background="{Binding Confidence, Converter={StaticResource ConfidenceBrush}}">
-                                            <TextBlock Text="{Binding Confidence}" Foreground="White" FontSize="10"/>
-                                        </Border>
-                                        <StackPanel>
-                                            <TextBlock Text="{Binding Name}"/>
-                                            <TextBlock Text="{Binding Template}" Style="{StaticResource Mono}" FontSize="11" Foreground="{DynamicResource MutedBrush}"/>
-                                        </StackPanel>
-                                    </DockPanel>
-                                </DataTemplate>
-                            </ListBox.ItemTemplate>
-                        </ListBox>
-                    </DockPanel>
-
-                    <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto">
-                        <StackPanel DataContext="{Binding}">
-                            <TextBlock Text="Pick a command on the left." FontSize="14">
-                                <TextBlock.Style>
-                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
-                                        <Setter Property="Visibility" Value="Collapsed"/>
-                                        <Style.Triggers>
-                                            <DataTrigger Binding="{Binding SelectedCommand}" Value="{x:Null}">
-                                                <Setter Property="Visibility" Value="Visible"/>
-                                            </DataTrigger>
-                                        </Style.Triggers>
-                                    </Style>
-                                </TextBlock.Style>
-                            </TextBlock>
-                            <StackPanel Visibility="{Binding SelectedCommand, Converter={StaticResource NotEmptyToVisibility}}">
-                                <TextBlock Text="{Binding SelectedCommand.Name}" FontSize="18" FontWeight="SemiBold"/>
-                                <TextBlock Text="{Binding SelectedCommand.Description}" TextWrapping="Wrap" Margin="0,4,0,0"/>
-                                <TextBlock Text="{Binding SelectedCommand.Notes}" Style="{StaticResource Muted}" Margin="0,4,0,0" FontStyle="Italic"
-                                           Visibility="{Binding SelectedCommand.Notes, Converter={StaticResource NotEmptyToVisibility}}"/>
-
-                                <ItemsControl ItemsSource="{Binding Fields}" Margin="0,10,0,0">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <Grid Margin="0,0,0,6">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="140"/>
-                                                    <ColumnDefinition Width="*" MaxWidth="420"/>
-                                                    <ColumnDefinition Width="Auto"/>
-                                                </Grid.ColumnDefinitions>
-                                                <TextBlock Text="{Binding Label}" VerticalAlignment="Center"/>
-                                                <ContentControl Grid.Column="1" Content="{Binding}" ContentTemplateSelector="{StaticResource ParamSelector}"/>
-                                                <TextBlock Grid.Column="2" Text="{Binding Hint}" Style="{StaticResource Muted}" Margin="8,0,0,0" VerticalAlignment="Center"/>
-                                            </Grid>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-
-                                <TextBlock Text="Will send" Style="{StaticResource SectionLabel}"/>
-                                <Border Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,6">
-                                    <TextBlock Text="{Binding Preview}" Style="{StaticResource Mono}" FontSize="14" TextWrapping="Wrap"/>
-                                </Border>
-                                <TextBlock Text="{Binding PreviewProblem}" Foreground="{DynamicResource ErrorBrush}" TextWrapping="Wrap" Margin="0,4,0,0"
-                                           Visibility="{Binding PreviewProblem, Converter={StaticResource NotEmptyToVisibility}}"/>
-                                <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
-                                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding SendCommand}" Content="Send to game"/>
-                                    <Button Command="{Binding CopyCommand}" Content="Copy"/>
-                                </StackPanel>
-                            </StackPanel>
-                        </StackPanel>
-                    </ScrollViewer>
-
-                    <DockPanel Grid.Row="1" Grid.ColumnSpan="3" Margin="0,10,0,0">
-                        <Button DockPanel.Dock="Right" Command="{Binding SendFreeformCommand}" Margin="6,0,0,0" Content="Send"/>
-                        <TextBlock DockPanel.Dock="Left" Text="Raw:" VerticalAlignment="Center" Margin="0,0,6,0"/>
-                        <TextBox x:Name="FreeformBox" Text="{Binding FreeformText, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas"
-                                 PreviewKeyDown="FreeformBox_PreviewKeyDown"
-                                 ToolTip="Type any admin command. Enter sends, Up/Down recalls history."/>
-                    </DockPanel>
-                </Grid>
-            </TabItem>
-
             <!-- ============================================================ Log -->
-            <TabItem Header="Log" x:Name="LogTab" Visibility="Collapsed">
+            <TabItem Header="Log" x:Name="LogTab" Visibility="{Binding IsAdminEdition, Converter={StaticResource BoolToVisibility}}">
                 <DockPanel>
                     <WrapPanel DockPanel.Dock="Top">
                         <Button Command="{Binding ResendCommand}" CommandParameter="{Binding SelectedItem, ElementName=HistoryGrid}" Content="Resend"/>
@@ -1711,327 +1703,7 @@
             </TabItem>
 
             <!-- ============================================================ Settings -->
-            <TabItem Header="Settings" x:Name="SettingsTab" Visibility="Collapsed">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Background="{DynamicResource PanelBrush}">
-                    <StackPanel Margin="0,0,10,14">
-                        <StackPanel.Resources>
-                            <Style TargetType="TextBlock"><Setter Property="VerticalAlignment" Value="Center"/></Style>
-                            <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"/>
-                            <Style TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}"><Setter Property="VerticalAlignment" Value="Center"/><Setter Property="Margin" Value="0,0,0,8"/><Setter Property="MaxWidth" Value="420"/><Setter Property="HorizontalAlignment" Value="Left"/></Style>
-                            <Style x:Key="Hint" TargetType="TextBlock" BasedOn="{StaticResource Muted}"><Setter Property="FontSize" Value="11"/><Setter Property="Margin" Value="185,0,0,9"/></Style>
-                            <Style x:Key="Field" TargetType="DockPanel"><Setter Property="Margin" Value="0,0,0,2"/></Style>
-                        </StackPanel.Resources>
-
-                        <!-- Bento: each cluster of settings is its own card; the WrapPanel reflows them to
-                             one, two or three columns as the window widens. -->
-                        <WrapPanel>
-                            <!-- Connection and timing -->
-                            <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
-                                <TextBlock Text="Connection &amp; timing" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="185" Text="Your SteamID64"/><TextBox Text="{Binding Settings.MySteamId}" AutomationProperties.Name="Your SteamID64"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Text="default target for self-commands"/>
-                                <DockPanel Style="{StaticResource Field}" Margin="0,0,0,9"><TextBlock DockPanel.Dock="Left" Width="185" Text="Game process name"/><TextBox Text="{Binding Settings.ProcessName}" AutomationProperties.Name="Game process name"/></DockPanel>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="185" Text="Open-chat key"/><TextBox Text="{Binding Settings.ChatKey}" AutomationProperties.Name="Open-chat key"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Text="WPF key name: T, Enter, Oem2…"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="185" Text="Input mode"/><ComboBox ItemsSource="{Binding InputModes}" SelectedItem="{Binding Settings.InputMode}" AutomationProperties.Name="Input mode"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Text="Paste is fastest; Type if paste fails"/>
-                                <DockPanel Style="{StaticResource Field}" Margin="0,0,0,9"><TextBlock DockPanel.Dock="Left" Width="185" Text="Delay after focusing game (ms)"/><TextBox Text="{Binding Settings.FocusDelayMs}" AutomationProperties.Name="Delay after focusing game"/></DockPanel>
-                                <DockPanel Style="{StaticResource Field}" Margin="0,0,0,9"><TextBlock DockPanel.Dock="Left" Width="185" Text="Delay after opening chat (ms)"/><TextBox Text="{Binding Settings.ChatOpenDelayMs}" AutomationProperties.Name="Delay after opening chat"/></DockPanel>
-                                <DockPanel Style="{StaticResource Field}" Margin="0,0,0,9"><TextBlock DockPanel.Dock="Left" Width="185" Text="Delay before Enter (ms)"/><TextBox Text="{Binding Settings.BeforeEnterDelayMs}" AutomationProperties.Name="Delay before Enter"/></DockPanel>
-                                <DockPanel Style="{StaticResource Field}" Margin="0,0,0,9"><TextBlock DockPanel.Dock="Left" Width="185" Text="Delay between commands (ms)"/><TextBox Text="{Binding Settings.AfterSendDelayMs}" AutomationProperties.Name="Delay between commands"/></DockPanel>
-                                <DockPanel Style="{StaticResource Field}" Margin="0,0,0,9"><TextBlock DockPanel.Dock="Left" Width="185" Text="Delay after closing chat (ms)"/><TextBox Text="{Binding Settings.CloseDelayMs}" AutomationProperties.Name="Delay after closing chat"/></DockPanel>
-                                <DockPanel Style="{StaticResource Field}" Margin="0,0,0,0"><TextBlock DockPanel.Dock="Left" Width="185" Text="Clipboard reply timeout (ms)"/><TextBox Text="{Binding Settings.ClipboardCaptureTimeoutMs}" AutomationProperties.Name="Clipboard reply timeout"/></DockPanel>
-                            </StackPanel></Border>
-
-                            <!-- Sending behavior -->
-                            <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
-                                <TextBlock Text="Sending behavior" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
-                                <CheckBox IsChecked="{Binding Settings.RestoreClipboard}" Content="Restore my clipboard text after sending"/>
-                                <CheckBox IsChecked="{Binding Settings.ReturnFocusToSacc}" Content="Switch back to SACC after sending"/>
-                                <CheckBox IsChecked="{Binding Settings.ConfirmDangerous}" Content="Confirm kick / ban / destroy-all commands"/>
-                                <CheckBox IsChecked="{Binding Settings.ChatStaysOpenAfterSend}" Content="Game chat stays open after Enter (SCUM does): open chat once per batch, press Escape at the end" Margin="0,0,0,0"/>
-                            </StackPanel></Border>
-
-                            <!-- Spawning -->
-                            <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
-                                <TextBlock Text="Spawning" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Max amount per spawn line"/><TextBox Text="{Binding Settings.MaxSpawnPerCommand}" AutomationProperties.Name="Max amount per spawn line"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="kits split bigger counts (10 matches SAH)"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="&quot;Full&quot; StackCount"/><TextBox Text="{Binding Settings.FullStackCount}" AutomationProperties.Name="Full StackCount"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="sent when Full is ticked; the game caps overflow"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Magazine pattern (regex)"/><TextBox Text="{Binding Settings.MagazinePattern}" FontFamily="Cascadia Mono, Consolas" AutomationProperties.Name="Magazine pattern"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="which codes a kit's 'Fill magazines' fills"/>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,0" Text="Color scheme moved to the top bar, next to Dry run / On top."/>
-                            </StackPanel></Border>
-
-                            <!-- Position minimap -->
-                            <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
-                                <TextBlock Text="Position minimap" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
-                                <CheckBox IsChecked="{Binding MinimapEnabled}" Content="Position minimap (from SCUM's Ctrl+C)"/>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="press Ctrl+C in game to drop a marker; it pauses while SACC uses the clipboard"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Minimap mode"/><ComboBox ItemsSource="{Binding MinimapModes}" SelectedItem="{Binding MinimapMode}" AutomationProperties.Name="Minimap mode"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="Always = stays on screen; OnCopy = shows on Ctrl+C then fades"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Minimap zoom"/><TextBox Text="{Binding MinimapZoom}" AutomationProperties.Name="Minimap zoom"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="0 (whole island) to 8 (closest in)"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Fade after (s)"/><TextBox Text="{Binding MinimapFadeSeconds}" AutomationProperties.Name="Minimap fade seconds"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="OnCopy mode: how long it stays before fading"/>
-                                <CheckBox IsChecked="{Binding MinimapRotate}" Content="Rotate to direction of travel (North arrow)"/>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="off = north up; on = your heading points up (from successive Ctrl+C while moving)"/>
-                                <CheckBox IsChecked="{Binding MinimapAutoCopy}" Content="Auto Ctrl+C (refresh position on a timer)"/>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="presses Ctrl+C for you, only while SCUM is the focused window"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Auto-copy every (s)"/><TextBox Text="{Binding MinimapAutoCopySeconds}" AutomationProperties.Name="Auto-copy interval seconds"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="how often to refresh your position automatically"/>
-
-                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,2,0,10"/>
-                                <CheckBox IsChecked="{Binding FlightMode}" Content="Flight mode (flight instruments + warnings)"
-                                          ToolTip="Turn the minimap into a flight HUD: MSL/AGL dials and vertical speed (feet / ft-per-min), airspeed and ground speed (km/h), a flight-path attitude indicator, and GPWS/sink-rate/stall audio warnings. Best with Auto Ctrl+C on."/>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="needs regular fixes — turn Auto Ctrl+C on for live speeds and attitude"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Altitude alert AGL (ft)"/><TextBox Text="{Binding FlightTerrainWarnAglFt}" AutomationProperties.Name="Altitude alert AGL feet"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="'woop woop / terrain / pull up' sounds below this height while airborne"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Sink-rate warn (ft/min)"/><TextBox Text="{Binding FlightSinkRateWarnFpm}" AutomationProperties.Name="Sink rate warning feet per minute"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="'sink rate / pull up' sounds when descending faster than this while airborne (0 = off)"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Stall speed (km/h)"/><TextBox Text="{Binding FlightStallSpeedKmh}" AutomationProperties.Name="Stall warning speed km/h"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="stall callout sounds below this airspeed while airborne"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Landing inhibit AGL (ft)"/><TextBox Text="{Binding FlightLandingInhibitAglFt}" AutomationProperties.Name="Landing inhibit AGL feet"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="all warnings go quiet below this height, or when stopped — you're probably landing"/>
-                                <CheckBox IsChecked="{Binding FlightAudioEnabled}" Content="Play flight warning sounds"
-                                          ToolTip="Master switch. Off = instruments only, no audio. When several warnings fire at once they are announced in turn. Drop your own warble.wav / terrain.wav / pullup.wav / sinkrate.wav / stall.wav into SACC's 'flight' folder to replace the built-in callouts."/>
-                                <StackPanel Margin="18,2,0,0">
-                                    <CheckBox IsChecked="{Binding FlightAltitudeAudio}" Content="Altitude callout"
-                                              ToolTip="Play the 'altitude' callout when you are low above the ground and not climbing."/>
-                                    <CheckBox IsChecked="{Binding FlightTerrainAudio}" Content="Terrain / pull up callout"
-                                              ToolTip="Play the predictive 'woop woop / terrain / pull up' callout when the flight path meets the ground soon."/>
-                                    <CheckBox IsChecked="{Binding FlightSinkRateAudio}" Content="Sink-rate callout"
-                                              ToolTip="Play the 'sink rate / pull up' callout."/>
-                                    <CheckBox IsChecked="{Binding FlightStallAudio}" Content="Stall callout"
-                                              ToolTip="Play the 'stall' callout."/>
-                                </StackPanel>
-
-                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,8,0,10"/>
-                                <TextBlock Text="Hotkeys" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" TextWrapping="Wrap"
-                                           Text="Global shortcuts that fire even while SCUM is the focused window. Click a box and press the combo (Esc or Clear to unbind). Pick keys the game doesn't use — a bound hotkey is captured system-wide, so the game won't see it."/>
-                                <DockPanel Style="{StaticResource Field}">
-                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle flight mode"/>
-                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearFlightHotkey_Click"
-                                            AutomationProperties.Name="Clear flight mode hotkey"/>
-                                    <infra:HotkeyBox Hotkey="{Binding HotkeyFlightMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     AutomationProperties.Name="Flight mode hotkey"
-                                                     ToolTip="Click, then press a key combo (e.g. Ctrl+Alt+F) to toggle flight mode on/off from anywhere. Turning it on also switches the minimap on. Esc / Backspace / Clear unbinds."/>
-                                </DockPanel>
-                                <DockPanel Style="{StaticResource Field}">
-                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle auto Ctrl+C"/>
-                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearAutoCopyHotkey_Click"
-                                            AutomationProperties.Name="Clear auto copy hotkey"/>
-                                    <infra:HotkeyBox Hotkey="{Binding HotkeyAutoCopy, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     AutomationProperties.Name="Auto copy hotkey"
-                                                     ToolTip="Click, then press a key combo to toggle position auto-updating (auto Ctrl+C) on/off from anywhere. Turning it on also switches the minimap on. Esc / Backspace / Clear unbinds."/>
-                                </DockPanel>
-                                <DockPanel Style="{StaticResource Field}">
-                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Zoom minimap in"/>
-                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearZoomInHotkey_Click"
-                                            AutomationProperties.Name="Clear zoom in hotkey"/>
-                                    <infra:HotkeyBox Hotkey="{Binding HotkeyZoomIn, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     AutomationProperties.Name="Zoom in hotkey"
-                                                     ToolTip="Click, then press a key to zoom the minimap in one level (default +). Changes show live while the minimap is on screen. Esc / Backspace / Clear unbinds."/>
-                                </DockPanel>
-                                <DockPanel Style="{StaticResource Field}">
-                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Zoom minimap out"/>
-                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearZoomOutHotkey_Click"
-                                            AutomationProperties.Name="Clear zoom out hotkey"/>
-                                    <infra:HotkeyBox Hotkey="{Binding HotkeyZoomOut, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     AutomationProperties.Name="Zoom out hotkey"
-                                                     ToolTip="Click, then press a key to zoom the minimap out one level (default -). Changes show live while the minimap is on screen. Esc / Backspace / Clear unbinds."/>
-                                </DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Foreground="#E8A33A" TextWrapping="Wrap" Text="{Binding HotkeyStatus}"/>
-                            </StackPanel></Border>
-
-                            <!-- Admin self (cheats) -->
-                            <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
-                                <TextBlock Text="Admin self (cheats)" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" TextWrapping="Wrap"
-                                           Text="Self-targeting toggles sent to the game as true/false. Most servers need elevated/dev access for these, so they may report 'Not authorized' on a plain-admin account. SACC can't read the game, so a box shows only the last value it sent — the game clears these when you relog, so re-toggle after reconnecting."/>
-                                <WrapPanel>
-                                    <CheckBox IsChecked="{Binding GodMode}" Content="God mode"
-                                              ToolTip="#SetGodMode true/false — instant building / no resource cost. Not the same as full invulnerability."/>
-                                    <CheckBox IsChecked="{Binding Immortality}" Content="Invincible" Margin="16,0,0,0"
-                                              ToolTip="#SetImmortality true/false — full damage immunity. ('Invincible' is the game's #SetImmortality command.)"/>
-                                    <CheckBox IsChecked="{Binding InfiniteAmmo}" Content="Infinite ammo" Margin="16,0,0,0"
-                                              ToolTip="#SetInfiniteAmmo true/false — unlimited ammunition."/>
-                                </WrapPanel>
-
-                                <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,10,0,10"/>
-                                <TextBlock Text="Hotkeys" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"/>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" TextWrapping="Wrap"
-                                           Text="Global shortcuts that flip each cheat even while SCUM is focused. Unbound by default — click a box and press a combo (Esc or Clear to unbind). Pick keys the game doesn't use; a bound hotkey is captured system-wide."/>
-                                <DockPanel Style="{StaticResource Field}">
-                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle god mode"/>
-                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearGodModeHotkey_Click"
-                                            AutomationProperties.Name="Clear god mode hotkey"/>
-                                    <infra:HotkeyBox Hotkey="{Binding HotkeyGodMode, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     AutomationProperties.Name="God mode hotkey"
-                                                     ToolTip="Click, then press a key combo to toggle #SetGodMode on/off from anywhere. Esc / Backspace / Clear unbinds."/>
-                                </DockPanel>
-                                <DockPanel Style="{StaticResource Field}">
-                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle invincible"/>
-                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearImmortalityHotkey_Click"
-                                            AutomationProperties.Name="Clear invincible hotkey"/>
-                                    <infra:HotkeyBox Hotkey="{Binding HotkeyImmortality, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     AutomationProperties.Name="Invincible hotkey"
-                                                     ToolTip="Click, then press a key combo to toggle #SetImmortality (full invulnerability) on/off from anywhere. Esc / Backspace / Clear unbinds."/>
-                                </DockPanel>
-                                <DockPanel Style="{StaticResource Field}">
-                                    <TextBlock DockPanel.Dock="Left" Width="155" Text="Toggle infinite ammo"/>
-                                    <Button DockPanel.Dock="Right" Content="Clear" Margin="6,0,0,0" Click="ClearInfiniteAmmoHotkey_Click"
-                                            AutomationProperties.Name="Clear infinite ammo hotkey"/>
-                                    <infra:HotkeyBox Hotkey="{Binding HotkeyInfiniteAmmo, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
-                                                     AutomationProperties.Name="Infinite ammo hotkey"
-                                                     ToolTip="Click, then press a key combo to toggle #SetInfiniteAmmo on/off from anywhere. Esc / Backspace / Clear unbinds."/>
-                                </DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Foreground="#E8A33A" TextWrapping="Wrap" Text="{Binding HotkeyStatus}"/>
-                            </StackPanel></Border>
-
-                            <!-- Range rings -->
-                            <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
-                                <TextBlock Text="Range rings" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
-                                <CheckBox IsChecked="{Binding MinimapRangeRings}" Content="Range rings (centered on you)"/>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="concentric distance rings around your position; labeled in meters"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Ring step (m)"/><TextBox Text="{Binding MinimapRangeStepM}" AutomationProperties.Name="Ring step meters"/></DockPanel>
-                                <CheckBox IsChecked="{Binding MinimapRangeByCount}" Content="Set by ring count (instead of outer range)" Margin="0,0,0,4"/>
-                                <DockPanel Style="{StaticResource Field}" Visibility="{Binding MinimapRangeByCount, Converter={StaticResource InverseBoolToVisibility}}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Outer range (m)"/><TextBox Text="{Binding MinimapRangeOuterM}" AutomationProperties.Name="Outer range meters"/></DockPanel>
-                                <DockPanel Style="{StaticResource Field}" Visibility="{Binding MinimapRangeByCount, Converter={StaticResource BoolToVisibility}}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Number of rings"/><TextBox Text="{Binding MinimapRangeCount}" AutomationProperties.Name="Number of rings"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Text="{Binding MinimapRangeRingSummary}"/>
-                                <TextBlock TextWrapping="Wrap" Margin="155,2,0,0" Foreground="#E8A33A" Text="{Binding MinimapRangeRingWarning}"/>
-                            </StackPanel></Border>
-
-                            <!-- Units -->
-                            <Border Style="{StaticResource SettingsCard}" Width="444"><StackPanel>
-                                <TextBlock Text="Units" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Height units"/><ComboBox ItemsSource="{Binding HeightUnits}" SelectedItem="{Binding HeightUnit}" AutomationProperties.Name="Height units"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="minimap AGL and MSL (default Feet)"/>
-                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Distance units"/><ComboBox ItemsSource="{Binding DistanceUnits}" SelectedItem="{Binding DistanceUnit}" AutomationProperties.Name="Distance units"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,0" Text="Metric = meters/kilometers (default); Imperial = feet/miles"/>
-                            </StackPanel></Border>
-                        </WrapPanel>
-
-                        <!-- Actions and notes (full width) -->
-                        <Border Style="{StaticResource SettingsCard}" MaxWidth="914" HorizontalAlignment="Left">
-                            <StackPanel>
-                                <TextBlock Text="Actions" Style="{StaticResource SectionLabel}" Margin="0,0,0,8"/>
-                                <WrapPanel>
-                                    <Button Style="{StaticResource PrimaryButton}" Command="{Binding SaveSettingsCommand}" Content="Save settings"/>
-                                    <Button Command="{Binding EditCatalogCommand}" Content="Edit command catalog"/>
-                                    <Button Command="{Binding ReloadCatalogCommand}" Content="Reload catalog"/>
-                                    <Button Command="{Binding OpenDataFolderCommand}" Content="Open data folder"/>
-                                    <Button Command="{Binding OpenIconsFolderCommand}" Content="Open icons folder"
-                                            ToolTip="Put your own &lt;SpawnCode&gt;.png screenshots here; they override the bundled icons"/>
-                                    <Button Command="{Binding ReloadIconsCommand}" Content="Reload icons"/>
-                                    <Button Command="{Binding RelaunchAsAdminCommand}" Content="Restart as administrator"/>
-                                </WrapPanel>
-                                <TextBlock Foreground="{DynamicResource MutedBrush}" TextWrapping="Wrap" Margin="0,8,0,0" HorizontalAlignment="Left"
-                                           Text="SACC sends commands by focusing the SCUM window, opening chat, and pasting or typing the line. If SCUM runs as administrator, SACC must too, or Windows will block the keystrokes. Commands marked Conflicting or Unverified in the catalog may need their template adjusted for the current game version."/>
-                            </StackPanel>
-                        </Border>
-
-                        <!-- Location sharing (PNUT) (full width) -->
-                        <Border Style="{StaticResource SettingsCard}" MaxWidth="914" HorizontalAlignment="Left">
-                                <StackPanel>
-                                    <TextBlock Text="Location sharing (PNUT)" FontWeight="Bold" Margin="0,0,0,6"/>
-                                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
-                                               Text="Share your position with your group over a Discord channel and see each other on the map. Sign in with your own Discord account so your marker is a verified identity (your SteamID64 is detected and attached too). Reading and posting use two low-privilege credentials — a read-only bot token and a post-only webhook — set up once per group. Broadcasting is opt-in; off means you only watch others."/>
-
-                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
-                                        <StackPanel>
-                                            <TextBlock Text="Your identity" FontWeight="SemiBold" Margin="0,0,0,6"/>
-                                            <TextBlock Text="{Binding ShareIdentityLabel}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"/>
-                                            <WrapPanel Visibility="{Binding DiscordLoginAvailable, Converter={StaticResource BoolToVisibility}}">
-                                                <Button Command="{Binding SignInCommand}" Content="Log in with Discord" Margin="0,0,8,0"/>
-                                                <Button Command="{Binding SignOutCommand}" Content="Sign out"
-                                                        Visibility="{Binding SignedIn, Converter={StaticResource BoolToVisibility}}"/>
-                                            </WrapPanel>
-                                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap"
-                                                       Visibility="{Binding DiscordLoginAvailable, Converter={StaticResource InverseBoolToVisibility}}"
-                                                       Text="Discord sign-in isn't configured in this build yet; your marker will share as name + SteamID64 only."/>
-                                        </StackPanel>
-                                    </Border>
-
-                                    <CheckBox Content="Enable location sharing" IsChecked="{Binding ShareEnabled}" Margin="0,0,0,4"/>
-                                    <CheckBox Content="Broadcast my location (off = watch only)" IsChecked="{Binding ShareBroadcast}" Margin="0,0,0,8"/>
-                                    <DockPanel Margin="0,0,0,4">
-                                        <TextBlock Text="Display name" Width="110" VerticalAlignment="Center"/>
-                                        <TextBox Text="{Binding ShareName, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left"/>
-                                    </DockPanel>
-                                    <DockPanel Margin="0,0,0,4">
-                                        <TextBlock Text="Status tag" Width="110" VerticalAlignment="Center"/>
-                                        <ComboBox Width="240" HorizontalAlignment="Left"
-                                                  ItemsSource="{Binding StatusPresets}" DisplayMemberPath="Label"
-                                                  SelectedValuePath="Tag" SelectedValue="{Binding ShareStatusTag}"
-                                                  ToolTip="A preset status broadcast with your position. MAYDAY! and Need a Ride change how your marker looks on friends' maps (an alert icon). Pick one to set it, or 'None' to broadcast only your custom message below."/>
-                                    </DockPanel>
-                                    <DockPanel Margin="0,0,0,4">
-                                        <TextBlock Text="Status message" Width="110" VerticalAlignment="Center"/>
-                                        <TextBox Text="{Binding ShareStatusMessage, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left" MaxLength="144"
-                                                 ToolTip="A short note broadcast with your position (up to 144 characters). Friends see it when they click your marker, or as a 12-character flag if they turn message flags on. Picking a status tag above fills this in for you."/>
-                                    </DockPanel>
-                                    <CheckBox Content="Show friends' message flags on the map" IsChecked="{Binding ShareShowMessageFlags}" Margin="0,0,0,8"
-                                              ToolTip="Show every friend's status as a short flag on the map (a 12-character preview). Off = you only see a friend's message when you click their marker."/>
-
-                                    <!-- Gentle alert chimes for shared-locations events. Drop your own WAVs in the data\events folder to change them. -->
-                                    <TextBlock Text="Alert sounds" FontWeight="SemiBold" Margin="0,2,0,4"/>
-                                    <CheckBox Content="Play gentle chimes for sharing events" IsChecked="{Binding ShareSoundsEnabled}" Margin="0,0,0,4"
-                                              ToolTip="A soft chime when something changes in the shared-locations picture. Turn any of the four below off to mute just that one. To change a sound, drop your own WAV (online.wav / offline.wav / imposter.wav / mayday.wav / needride.wav) into the 'events' folder under the data folder."/>
-                                    <StackPanel Margin="20,0,0,8" IsEnabled="{Binding ShareSoundsEnabled}">
-                                        <CheckBox Content="A friend's pin comes online" IsChecked="{Binding ShareSoundOnline}" Margin="0,0,0,2"/>
-                                        <CheckBox Content="A friend's pin goes offline" IsChecked="{Binding ShareSoundOffline}" Margin="0,0,0,2"/>
-                                        <CheckBox Content="A suspected imposter is flagged" IsChecked="{Binding ShareSoundImposter}" Margin="0,0,0,2"/>
-                                        <CheckBox Content="A friend raises Mayday / Need a Ride" IsChecked="{Binding ShareSoundDistress}" Margin="0,0,0,2"/>
-                                    </StackPanel>
-                                    <DockPanel Margin="0,0,0,4">
-                                        <TextBlock Text="Keep pings for (s)" Width="110" VerticalAlignment="Center"/>
-                                        <TextBox Text="{Binding ShareStaleSeconds, UpdateSourceTrigger=LostFocus}" Width="80" HorizontalAlignment="Left"
-                                                 ToolTip="How long a friend's last position stays on your map. 0 = keep it until they send a newer one."/>
-                                    </DockPanel>
-                                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
-                                               Text="Low values make friends 'pulse' — their dot vanishes between pings; 0 keeps each friend's last dot until a newer one arrives, but it may be stale. Either way these pings travel over Discord: a friend's dot is where they were when it was sent, not a live feed — network latency and the update interval make this unsuited to real-time tactical awareness."/>
-                                    <DockPanel Margin="0,0,0,2">
-                                        <TextBlock Text="Update every (s)" Width="110" VerticalAlignment="Center"/>
-                                        <TextBox Text="{Binding ShareIntervalSeconds, UpdateSourceTrigger=LostFocus}" Width="80" HorizontalAlignment="Left"
-                                                 ToolTip="How often SACC posts your position and polls for friends'. Faster = fresher dots but more Discord traffic. The safe minimum depends on the webhook: your own can go to 5s; the shared built-in webhook is floored higher because the whole crew shares its rate limit."/>
-                                    </DockPanel>
-                                    <TextBlock Text="{Binding ShareIntervalHint}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                                    <!-- Transport: the built-in SACC bot by default, or your own bot for PvP / shared servers. -->
-                                    <TextBlock Text="Connection" FontWeight="SemiBold" Margin="0,2,0,4"/>
-                                    <CheckBox Content="Use my own Discord bot (recommended for PvP or shared servers)"
-                                              IsChecked="{Binding ShareUseOwnBot}" Margin="0,0,0,4"
-                                              ToolTip="Off: read through the built-in SACC bot — your server owner invites it to the locations channel. On: paste your own read bot token below."/>
-                                    <TextBlock Text="{Binding ShareTransportSummary}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,4"/>
-                                    <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
-                                               Text="A shared read bot can read every channel it's added to, so the built-in bot must be invited with only View Channel + Read Message History, on the one locations channel. If that can't be guaranteed on your server (PvP, or a bot that gets broad read access), run your own bot instead."/>
-
-                                    <DockPanel Margin="0,0,0,4">
-                                        <TextBlock Text="Channel id" Width="110" VerticalAlignment="Center"/>
-                                        <TextBox Text="{Binding ShareChannelId, UpdateSourceTrigger=LostFocus}" Width="240" HorizontalAlignment="Left"
-                                                 ToolTip="Right-click the Discord channel → Copy Channel ID (needs Developer Mode on in Discord). Your server owner gives you this."/>
-                                    </DockPanel>
-                                    <DockPanel Margin="0,0,0,4" Visibility="{Binding ShareUseOwnBot, Converter={StaticResource BoolToVisibility}}">
-                                        <TextBlock Text="Read bot token" Width="110" VerticalAlignment="Center"/>
-                                        <TextBox Text="{Binding ShareBotToken, UpdateSourceTrigger=LostFocus}" Width="360" HorizontalAlignment="Left"
-                                                 ToolTip="Your own read-only bot token. Invite it with only View Channel + Read Message History (no Send, no Manage), scoped to the one locations channel. Bot → Reset Token in the Discord developer portal."/>
-                                    </DockPanel>
-                                    <DockPanel Margin="0,0,0,8">
-                                        <TextBlock Text="Webhook URL" Width="110" VerticalAlignment="Center"/>
-                                        <TextBox Text="{Binding ShareWebhookUrl, UpdateSourceTrigger=LostFocus}" Width="360" HorizontalAlignment="Left"
-                                                 ToolTip="The channel's post-only webhook (channel → Edit → Integrations → Webhooks → New Webhook → Copy Webhook URL). Only needed to broadcast your own position; your server owner gives you this."/>
-                                    </DockPanel>
-                                    <WrapPanel>
-                                        <Button Command="{Binding TestShareCommand}" Content="Test connection"/>
-                                    </WrapPanel>
-                                    <TextBlock Text="{Binding ShareStatus}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
-                                </StackPanel>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
-            </TabItem>
+            <!-- Settings moved to the Settings window (header Settings menu). -->
         </TabControl>
     </DockPanel>
 

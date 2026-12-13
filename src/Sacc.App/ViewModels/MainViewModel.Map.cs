@@ -331,7 +331,12 @@ public sealed partial class MainViewModel
     }
 
     /// <summary>The spot the last right-click (or click) was on, and the marker there if any.</summary>
-    public Vec3? MapPoint { get; private set; }
+    private Vec3? _mapPoint;
+    public Vec3? MapPoint
+    {
+        get => _mapPoint;
+        private set { _mapPoint = value; if (value != null) NoteTarget(TargetKind.MapClick); }
+    }
     public MapMarker? MapPointMarker { get; private set; }
 
     private string _mapPointText = "Right-click the map for teleport and save options.";
