@@ -172,12 +172,18 @@ public sealed class Settings
     public bool PlayerMode { get; set; }
     /// <summary>Developer settings, switched on from the header's Settings menu. Shows the Developer Options button; off hides it.</summary>
     public bool ShowDeveloperOptions { get; set; } = false;
+    /// <summary>Ask GitHub for a newer SACC release each time SACC starts, and offer to download it. On by default; the
+    /// Help menu's Check for updates works either way. Additive — never renames an existing setting (S-018).</summary>
+    public bool CheckForUpdates { get; set; } = true;
 
     // PNUT location sharing (over a group's Discord channel).
     /// <summary>Master switch for location sharing (read others and, if broadcasting, post your own).</summary>
-    public bool ShareEnabled { get; set; }
+    public bool ShareEnabled { get; set; } = true;
+    /// <summary>Set once the first-time sharing question has been answered. Until then nothing is broadcast, whatever
+    /// <see cref="ShareBroadcast"/> says. Additive — never renames an existing setting (S-018).</summary>
+    public bool ShareSetupDone { get; set; }
     /// <summary>Opt-in: post your own position to the channel. Off = you only watch others.</summary>
-    public bool ShareBroadcast { get; set; }
+    public bool ShareBroadcast { get; set; } = true;
     /// <summary>Use your own read bot token (<see cref="ShareBotToken"/>) instead of the build's baked generic SACC bot. Default false = built-in bot. Recommended on for PvP or shared servers.</summary>
     public bool ShareUseOwnBot { get; set; }
     /// <summary>Your own read-only Discord bot token (View Channel + Read Message History only), used only when <see cref="ShareUseOwnBot"/> is on.</summary>
@@ -186,6 +192,10 @@ public sealed class Settings
     public string ShareChannelId { get; set; } = "";
     /// <summary>The post-only channel webhook URL your own position is posted through.</summary>
     public string ShareWebhookUrl { get; set; } = "";
+    /// <summary>Your saved PNUT servers (named channel, webhook and optional token). Additive — never renames an existing setting (S-018).</summary>
+    public List<PnutServer> PnutServers { get; set; } = new();
+    /// <summary>The nickname of the selected saved server, or blank for the built-in server. Additive — never renames an existing setting (S-018).</summary>
+    public string PnutActiveServer { get; set; } = "";
     /// <summary>Your display name on the shared map (defaults to your verified Discord name).</summary>
     public string ShareName { get; set; } = "";
     /// <summary>A short free-text status you broadcast with your position (≤144 bytes); friends see it on click or as a flag.</summary>
@@ -194,6 +204,10 @@ public sealed class Settings
     public ShareStatusTag ShareStatusTag { get; set; } = ShareStatusTag.None;
     /// <summary>Show every friend's status as a flag on the map (a 12-char preview), not only when you click them.</summary>
     public bool ShareShowMessageFlags { get; set; }
+    /// <summary>Show sharers whose broadcast has no valid version and build hash. Off by default: such a sharer is hidden
+    /// from the map and the sightings ledger, and the status line says how many were hidden. Additive — never renames
+    /// an existing setting (S-018).</summary>
+    public bool ShareAcceptUnverified { get; set; }
     /// <summary>Seconds between location-sharing updates (broadcast + poll). Clamped to a safe range for the webhook in use (see <see cref="ShareRate"/>). Default 20.</summary>
     public int ShareIntervalSeconds { get; set; } = ShareRate.DefaultSeconds;
 

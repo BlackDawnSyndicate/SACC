@@ -27,6 +27,13 @@
                       ToolTip="What's biting, when, and where: species, a time-of-day slider, and a map of the sea and rivers"/>
         </ContextMenu>
         <ContextMenu x:Key="HelpMenu">
+            <MenuItem Header="About SACC (version and build hash)…" Click="About_Click"
+                      ToolTip="Show this build's version and the SHA-256 hash of SACC.exe, to compare with the release page"/>
+            <MenuItem Header="Check for updates…" Click="CheckForUpdates_Click"
+                      ToolTip="Ask GitHub whether a newer SACC release is out, and offer to download it"/>
+            <MenuItem Header="Check for updates at startup" IsCheckable="True" IsChecked="{Binding CheckForUpdates}"
+                      ToolTip="When SACC starts, quietly check GitHub for a newer release and ask before downloading it"/>
+            <Separator/>
             <MenuItem Header="Manual (PNUT-SACC)" Tag="PNUT-SACC-Manual.md" Click="HelpDocument_Click"/>
             <MenuItem Header="Changelog" Tag="CHANGELOG.md" Click="HelpDocument_Click"/>
             <MenuItem Header="Readme" Tag="README.md" Click="HelpDocument_Click"/>

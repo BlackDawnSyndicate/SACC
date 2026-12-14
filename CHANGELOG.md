@@ -4,6 +4,18 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.93
+
+SACC checks for updates itself. When it starts, it looks for a newer release on GitHub and asks before downloading one. Help → Check for updates runs the check on demand.
+
+Each build now has a fingerprint. Help → About SACC shows this build's version and its build hash, and each release page lists the hash of SACC.exe and of the zip. Compare them to confirm your copy is the published one.
+
+Location sharing broadcasts your version and build hash along with your position. By default SACC hides players whose broadcast has no valid version and hash, and the status line says how many it hid. Settings → Location sharing has a switch to show them.
+
+Saved PNUT servers work like saved sessions. Each one has a nickname, a channel, a webhook, an optional bot token and your character name. The built-in Blood, Sweat, & Tears server is always there. Your existing connection became one saved server, so nothing changed for you.
+
+Location sharing and broadcasting are on by default. On first launch SACC asks whether to keep sharing on, and which server to use. Nothing is posted until you answer.
+
 ## 0.8.92
 
 Shapes on the Annotate tab can be locked. Each shape has a Lock button in the Shapes list. A locked shape stays where it is: you can still select it, rename it, and recolor it, but it can't be reshaped, moved, or deleted until you unlock it.

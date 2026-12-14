@@ -37,6 +37,13 @@ public partial class MainWindow : Window
 
         _vm.PlayerModeChanged += ApplyEditionLayout;
         ApplyEditionLayout(_vm.IsPlayerEdition);
+
+        // Once the window is up, ask GitHub for a newer release (the setting can turn this off).
+        Loaded += async (_, _) =>
+        {
+            RunFirstTimeSetup();   // asked once: whether to share your location, and which server to use
+            await CheckForUpdatesAtStartupAsync();
+        };
     }
 
     private double _rightBarWidth = 320, _leftPanelWidth = 270;

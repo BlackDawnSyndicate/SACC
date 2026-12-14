@@ -34,6 +34,8 @@ public sealed partial class MainViewModel : ObservableObject
         _confirmDontShowAgain = confirmDontShowAgain ?? (msg => (confirm(msg), false));
         _profile = LoadProfile();
         if (AppPaths.IsPlayerEdition) _profile.Settings.PlayerMode = true;   // --player / SACC_PLAYER forces player mode on at startup
+        PnutServerList.MigrateFromFlat(_profile.Settings);   // a connection typed before saved servers becomes one saved server
+        InitPnutServers();
 
         Players = new(_profile.Players);
         Flags = new(_profile.Flags);

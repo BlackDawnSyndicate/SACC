@@ -37,6 +37,30 @@
                                         </StackPanel>
                                     </Border>
 
+                                    <Border BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="4" Padding="10" Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock Text="PNUT server" FontWeight="SemiBold" Margin="0,0,0,6"/>
+                                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"
+                                                       Text="Pick a saved server, or the built-in one. A saved server works like a saved session: a nickname, a channel, a webhook and an optional read-only bot token. Any blank field uses the built-in server's value."/>
+                                            <DockPanel Style="{StaticResource Field}">
+                                                <TextBlock DockPanel.Dock="Left" Width="150" Text="Server in use"/>
+                                                <ComboBox ItemsSource="{Binding PnutServerChoices}" SelectedItem="{Binding PnutSelectedServer}" MinWidth="240"
+                                                          AutomationProperties.Name="Server in use"
+                                                          ToolTip="The server PNUT reads and posts through. Choosing one reconnects right away."/>
+                                            </DockPanel>
+                                            <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="150" Text="Nickname"/><TextBox Text="{Binding PnutDraftNickname, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Server nickname" ToolTip="The name you pick this server by. Unique."/></DockPanel>
+                                            <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="150" Text="Character name"/><TextBox Text="{Binding PnutDraftDisplayName, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Character name" ToolTip="The name your broadcasts show on this server, the one players expect (your character or friendly name). Blank = your general sharing name."/></DockPanel>
+                                            <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="150" Text="Channel id"/><TextBox Text="{Binding PnutDraftChannelId, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas" AutomationProperties.Name="Channel id" ToolTip="The Discord channel id the locations live in (digits). Blank = built-in channel."/></DockPanel>
+                                            <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="150" Text="Webhook URL"/><TextBox Text="{Binding PnutDraftWebhookUrl, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="Webhook URL" ToolTip="The post-only webhook URL your position is posted through. Blank = built-in webhook."/></DockPanel>
+                                            <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="150" Text="Bot token (optional)"/><TextBox Text="{Binding PnutDraftBotToken, UpdateSourceTrigger=PropertyChanged}" FontFamily="Cascadia Mono, Consolas" AutomationProperties.Name="Bot token" ToolTip="A read-only bot token for this server. Blank = the built-in bot. It is saved in your profile file, in plain text."/></DockPanel>
+                                            <WrapPanel Margin="0,4,0,0">
+                                                <Button Content="New server" Command="{Binding NewPnutServerCommand}" Margin="0,0,8,0" ToolTip="Clear the editor to add another server"/>
+                                                <Button Content="Save server" Command="{Binding SavePnutServerCommand}" Margin="0,0,8,0" ToolTip="Save these fields as a server and use it now"/>
+                                                <Button Content="Delete server" Command="{Binding DeletePnutServerCommand}" ToolTip="Delete the saved server being edited. The built-in server can't be deleted."/>
+                                            </WrapPanel>
+                                        </StackPanel>
+                                    </Border>
+
                                     <CheckBox Content="Enable location sharing" IsChecked="{Binding ShareEnabled}" Margin="0,0,0,4"/>
                                     <CheckBox Content="Broadcast my location (off = watch only)" IsChecked="{Binding ShareBroadcast}" Margin="0,0,0,8"/>
                                     <DockPanel Margin="0,0,0,4">
@@ -57,6 +81,8 @@
                                     </DockPanel>
                                     <CheckBox Content="Show friends' message flags on the map" IsChecked="{Binding ShareShowMessageFlags}" Margin="0,0,0,8"
                                               ToolTip="Show every friend's status as a short flag on the map (a 12-character preview). Off = you only see a friend's message when you click their marker."/>
+                                    <CheckBox Content="Show sharers whose build can't be verified" IsChecked="{Binding ShareAcceptUnverified}" Margin="0,0,0,8"
+                                              ToolTip="Off (recommended): hide any sharer whose broadcast has no valid SACC version and build hash. On: show them too, but their version and hash are unchecked claims."/>
 
                                     <!-- Gentle alert chimes for shared-locations events. Drop your own WAVs in the data\events folder to change them. -->
                                     <TextBlock Text="Alert sounds" FontWeight="SemiBold" Margin="0,2,0,4"/>
