@@ -147,6 +147,9 @@ public sealed partial class MapView : FrameworkElement
     private bool _showHunting;
     public bool ShowWater { get => _showWater; set { _showWater = value; InvalidateVisual(); } }
     private bool _showWater;
+    /// <summary>The saltwater sea, drawn as its own overlay (separate from freshwater <see cref="ShowWater"/>).</summary>
+    public bool ShowSea { get => _showSea; set { _showSea = value; InvalidateVisual(); } }
+    private bool _showSea;
     public bool ShowPatrolPaths { get => _showPatrol; set { _showPatrol = value; InvalidateVisual(); } }
     private bool _showPatrol;
     public bool ShowLocations { get => _showLocations; set { _showLocations = value; InvalidateVisual(); } }
@@ -167,15 +170,19 @@ public sealed partial class MapView : FrameworkElement
     private double _locationsOpacity = 1.0;
     public double WaterOpacity { get => _waterOpacity; set { _waterOpacity = value; InvalidateVisual(); } }
     private double _waterOpacity = 1.0;
+    public double SeaOpacity { get => _seaOpacity; set { _seaOpacity = value; InvalidateVisual(); } }
+    private double _seaOpacity = 1.0;
     public double BookmarksOpacity { get => _bookmarksOpacity; set { _bookmarksOpacity = value; InvalidateVisual(); } }
     private double _bookmarksOpacity = 1.0;
 
     // The order the five area overlays draw in, bottom-first (so DrawFeatures iterates it forward: the first entry
     // is painted first / underneath, the last on top). The unified Overlays list persists the order top-first and
     // the VM reverses it into this field via SetAreaOverlayOrder, so the array below is also the built-in default.
-    private enum AreaOverlay { Water, Threat, Hunting, Patrol, Locations }
-    private readonly AreaOverlay[] _areaOrder =
-        { AreaOverlay.Water, AreaOverlay.Threat, AreaOverlay.Hunting, AreaOverlay.Patrol, AreaOverlay.Locations };
+    private enum AreaOverlay { Water, Threat, Hunting, Patrol, Locations, Sea }
+    // The built-in default, bottom-first: the sea sits under freshwater, which sits under the zones and place names.
+    private static readonly AreaOverlay[] DefaultAreaOrder =
+        { AreaOverlay.Sea, AreaOverlay.Water, AreaOverlay.Threat, AreaOverlay.Hunting, AreaOverlay.Patrol, AreaOverlay.Locations };
+    private readonly AreaOverlay[] _areaOrder = (AreaOverlay[])DefaultAreaOrder.Clone();
 
     /// <summary>Set the area overlays' draw order from overlay ids given <b>bottom-first</b> (the VM reverses the
     /// top-first list it shows). Unknown ids are ignored and any missing overlay keeps its default slot, so the
@@ -185,32 +192,22 @@ public sealed partial class MapView : FrameworkElement
     {
         var changed = false;
         var filled = 0;
-        var seen = (Water: false, Threat: false, Hunting: false, Patrol: false, Locations: false);
+        var seen = 0;   // bit per overlay already placed (no per-call allocation)
         // First pass: lay down the ids we recognise, in the given order, each at most once.
         for (var i = 0; i < idsBottomFirst.Count && filled < _areaOrder.Length; i++)
         {
             if (!TryArea(idsBottomFirst[i], out var a)) continue;
-            switch (a)
-            {
-                case AreaOverlay.Water: if (seen.Water) continue; seen.Water = true; break;
-                case AreaOverlay.Threat: if (seen.Threat) continue; seen.Threat = true; break;
-                case AreaOverlay.Hunting: if (seen.Hunting) continue; seen.Hunting = true; break;
-                case AreaOverlay.Patrol: if (seen.Patrol) continue; seen.Patrol = true; break;
-                default: if (seen.Locations) continue; seen.Locations = true; break;
-            }
+            var bit = 1 << (int)a;
+            if ((seen & bit) != 0) continue;
+            seen |= bit;
             if (_areaOrder[filled] != a) { _areaOrder[filled] = a; changed = true; }
             filled++;
         }
         // Second pass: append any overlay the caller left out, in the built-in default order, so none is dropped.
-        for (var d = 0; d < 5 && filled < _areaOrder.Length; d++)
+        foreach (var a in DefaultAreaOrder)
         {
-            var a = (AreaOverlay)d;
-            var already = a switch
-            {
-                AreaOverlay.Water => seen.Water, AreaOverlay.Threat => seen.Threat,
-                AreaOverlay.Hunting => seen.Hunting, AreaOverlay.Patrol => seen.Patrol, _ => seen.Locations,
-            };
-            if (already) continue;
+            if (filled >= _areaOrder.Length) break;
+            if ((seen & (1 << (int)a)) != 0) continue;
             if (_areaOrder[filled] != a) { _areaOrder[filled] = a; changed = true; }
             filled++;
         }
@@ -222,6 +219,7 @@ public sealed partial class MapView : FrameworkElement
         switch (id)
         {
             case "water": a = AreaOverlay.Water; return true;
+            case "sea": a = AreaOverlay.Sea; return true;
             case "threat": a = AreaOverlay.Threat; return true;
             case "hunting": a = AreaOverlay.Hunting; return true;
             case "patrol": a = AreaOverlay.Patrol; return true;
@@ -996,6 +994,7 @@ public sealed partial class MapView : FrameworkElement
             switch (overlay)
             {
                 case AreaOverlay.Water: DrawWaterOverlay(dc); break;
+                case AreaOverlay.Sea: DrawSeaOverlay(dc); break;
                 case AreaOverlay.Threat: DrawThreatOverlay(dc); break;
                 case AreaOverlay.Hunting: DrawHuntingOverlay(dc); break;
                 case AreaOverlay.Patrol: DrawPatrolOverlay(dc); break;
@@ -1007,6 +1006,20 @@ public sealed partial class MapView : FrameworkElement
     // A hand-editable water overlay, once present, supersedes the mined rivers and lakes. The saltwater sea stays the
     // terrain detection (below sea level), drawn underneath, so the hand-drawn fresh water marries with the detected
     // sea into one hydrology overlay — the overlay carries rivers and lakes, the terrain carries the sea.
+    // The saltwater sea as its own overlay, from the terrain grid (covers the island and the Z archipelago). A
+    // hand-edited overlay's saltwater shapes are drawn under the same toggle, so the sea switch covers them too.
+    private void DrawSeaOverlay(DrawingContext dc)
+    {
+        if (!_showSea) return;
+        var seaPushed = _seaOpacity < 1.0;
+        if (seaPushed) dc.PushOpacity(_seaOpacity);
+        DrawSeaCore(dc);
+        if (_waterOverlay is { } overlay) DrawEditableWater(dc, overlay, salt: true, fresh: false);
+        if (seaPushed) dc.Pop();
+    }
+
+    // Freshwater (rivers and lakes) as its own overlay: the hand-edited overlay's fresh shapes if present, else the
+    // mined outlines. Saltwater is handled by DrawSeaOverlay.
     private void DrawWaterOverlay(DrawingContext dc)
     {
         if (!_showWater || _features == null) return;
@@ -1014,13 +1027,10 @@ public sealed partial class MapView : FrameworkElement
         if (waterPushed) dc.PushOpacity(_waterOpacity);
         if (_waterOverlay is { } overlay)
         {
-            DrawSeaCore(dc);
-            DrawEditableWater(dc, overlay);
+            DrawEditableWater(dc, overlay, salt: false, fresh: true);
         }
         else
         {
-            DrawSeaCore(dc);   // saltwater sea from the terrain grid (covers the island and the Z archipelago)
-
             // Rivers: each river's water surface is mined as a closed, valley-filled outline — flooded out to its banks
             // from the terrain below the water line and bounded so it can't overspill — so fill it like a lake. Older
             // data (or a river whose valley couldn't be traced) carries a centreline instead, stroked at the river

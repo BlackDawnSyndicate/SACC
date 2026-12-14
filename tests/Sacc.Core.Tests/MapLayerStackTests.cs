@@ -132,13 +132,13 @@ public class MapLayerStackTests
     {
         // Saved only moved water to the top; the rest keep the default order behind it.
         var r = MapLayers.ReconcileOverlayOrder(new[] { "water", "threat" });
-        Assert.Equal(new[] { "water", "threat", "locations", "patrol", "hunting" }, r);
+        Assert.Equal(new[] { "water", "threat", "locations", "patrol", "hunting", "sea" }, r);
     }
 
     [Fact]
     public void ReconcileOverlayOrder_FullReorder_IsPreserved()
     {
-        var order = new[] { "water", "locations", "threat", "hunting", "patrol" };
+        var order = new[] { "water", "locations", "threat", "hunting", "patrol", "sea" };
         Assert.Equal(order, MapLayers.ReconcileOverlayOrder(order));
     }
 
@@ -146,7 +146,7 @@ public class MapLayerStackTests
     public void ReconcileOverlayOrder_DropsUnknownAndDuplicates_StillAllFiveOnce()
     {
         var r = MapLayers.ReconcileOverlayOrder(new[] { "water", "bogus", "water", "patrol" });
-        Assert.Equal(new[] { "water", "patrol", "locations", "hunting", "threat" }, r);
+        Assert.Equal(new[] { "water", "patrol", "locations", "hunting", "threat", "sea" }, r);
         Assert.Equal(MapLayers.AreaOverlayIds.Length, r.Count);
         Assert.Equal(MapLayers.AreaOverlayIds.OrderBy(x => x), r.OrderBy(x => x));   // exactly the five, no more, no less
     }

@@ -8,8 +8,9 @@ namespace Sacc.App.Infrastructure;
 /// <summary>
 /// Plays the flight-mode GPWS/stall callouts. A single WPF <see cref="MediaPlayer"/> cycles a clip program while one
 /// or more alarms are active and stops when they clear. When several alarms fire at once the program announces them
-/// all in turn (terrain: warble → "terrain" → "pull up"; sink rate: "sink rate" → "pull up"; stall: warble →
-/// "stall"), concatenated in that order and looped, so no hazard is masked. Clips resolve from the user's flight
+/// all in turn (terrain: warble → "terrain"; sink rate: "sink rate"; pull up: "pull up", when not stalled and either
+/// terrain is active or sink rate and altitude are both active; stall: warble → "stall"), concatenated in that order
+/// and looped, so no hazard is masked. Clips resolve from the user's flight
 /// folder first, then the bundled set (<see cref="AppPaths.FlightClip"/>), so a player can drop in their own WAVs.
 /// Create and drive this on the UI thread — MediaPlayer is a DispatcherObject.
 /// </summary>
@@ -23,17 +24,20 @@ public sealed class FlightAudio
 
     public FlightAudio() => _player.MediaEnded += (_, _) => Advance();
 
-    // Concatenate the callout sequence for every active alarm, in altitude → terrain → sink rate → stall order, so a loop
-    // through the program speaks each active hazard once per cycle. Null when nothing is active.
+    // Concatenate the callout sequence for every active alarm, in altitude → terrain → sink rate → pull up → stall order,
+    // so a loop through the program speaks each active hazard once per cycle. Null when nothing is active.
+    // Pull up is one callout, sounded only when FlightAlarms.PullUp is set (never while stalled). The terrain callout
+    // is not held back by a stall.
     private static string[]? BuildProgram(FlightAlarms a)
     {
         if (!a.Any) return null;
         var clips = new List<string>(7);
         if (a.Altitude) clips.Add("altitude.wav");
-        if (a.Terrain) { clips.Add("warble.wav"); clips.Add("terrain.wav"); clips.Add("pullup.wav"); }
-        if (a.SinkRate) { clips.Add("sinkrate.wav"); clips.Add("pullup.wav"); }
+        if (a.Terrain) { clips.Add("warble.wav"); clips.Add("terrain.wav"); }
+        if (a.SinkRate) clips.Add("sinkrate.wav");
+        if (a.PullUp) clips.Add("pullup.wav");
         if (a.Stall) { clips.Add("warble.wav"); clips.Add("stall.wav"); }
-        return clips.ToArray();
+        return clips.Count == 0 ? null : clips.ToArray();
     }
 
     /// <summary>

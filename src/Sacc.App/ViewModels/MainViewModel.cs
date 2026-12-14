@@ -357,6 +357,24 @@ public sealed partial class MainViewModel : ObservableObject
         set { Settings.FlightTerrainWarnAglM = Math.Max(0, Sacc.Core.Units.FeetToMetres(value)); Raise(); Raise(nameof(FlightTerrainWarnAglM)); Save(); }
     }
 
+    /// <summary>Predictive terrain warning look-ahead, in seconds: how far ahead along the flight path the ground is checked.
+    /// Clamped to 1–60 s so a typo can't turn the check off or make it crawl.</summary>
+    public double FlightLookaheadS
+    {
+        get => Settings.FlightLookaheadS;
+        set { Settings.FlightLookaheadS = Math.Clamp(value, 1, 60); Raise(); Save(); }
+    }
+
+    /// <summary>Predictive terrain warning clearance in feet (aviation units): the flight path must keep this height above
+    /// the ground. Stored in metres; clamped to 0–1000 ft.</summary>
+    public double FlightClearanceFt
+    {
+        get => Math.Round(Sacc.Core.Units.ToFeet(Settings.FlightClearanceM));
+        set { Settings.FlightClearanceM = Math.Clamp(Sacc.Core.Units.FeetToMetres(value), 0, Sacc.Core.Units.FeetToMetres(1000)); Raise(); Raise(nameof(FlightClearanceM)); Save(); }
+    }
+
+    public double FlightClearanceM => Settings.FlightClearanceM;
+
     public double FlightStallSpeedKmh
     {
         get => Settings.FlightStallSpeedKmh;

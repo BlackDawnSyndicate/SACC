@@ -23,9 +23,11 @@ public static class MapLayers
     public static double ClampOpacity(double o) => double.IsNaN(o) ? 1.0 : Math.Clamp(o, MinOpacity, 1.0);
 
     /// <summary>The reorderable area overlays (polygon fills), in their default draw stack order top-to-bottom:
-    /// index 0 is drawn on top, the last entry at the bottom. Place names sit above the zones, water at the base.
+    /// index 0 is drawn on top, the last entry at the bottom. Place names sit above the zones, freshwater above the
+    /// saltwater sea, and the sea at the very base. "water" is freshwater (rivers and lakes), the id it always had;
+    /// "sea" is the saltwater layer, split out so each can be shown or hidden on its own.
     /// These are the ids used in <c>Settings.MapOverlayOrder</c> and <c>Settings.MapOverlayOpacity</c>.</summary>
-    public static readonly string[] AreaOverlayIds = { "locations", "patrol", "hunting", "threat", "water" };
+    public static readonly string[] AreaOverlayIds = { "locations", "patrol", "hunting", "threat", "water", "sea" };
 
     /// <summary>Merge a saved overlay order with the known area overlays: keep saved ids that are still area
     /// overlays, in their saved order and without duplicates, then append any area overlay the save is missing in

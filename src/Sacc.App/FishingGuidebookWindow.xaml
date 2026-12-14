@@ -1,0 +1,72 @@
+<Window x:Class="Sacc.App.FishingGuidebookWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:map="clr-namespace:Sacc.App.Map"
+        Title="Fishing Guidebook" Height="720" Width="1180" MinHeight="460" MinWidth="820"
+        Background="{DynamicResource PanelBrush}" Foreground="{DynamicResource TextBrush}">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="360"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left: what's biting, the time-of-day slider, and the species list. -->
+        <DockPanel Grid.Column="0" Margin="12,10,8,10" LastChildFill="True">
+            <StackPanel DockPanel.Dock="Top">
+                <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                           Text="What's biting, and when. Saltwater fish live in the sea, freshwater fish in the rivers and lakes."/>
+                <CheckBox Content="Show fishing map" IsChecked="{Binding MapShowFishing}" FontWeight="Bold" Margin="0,0,0,8"/>
+                <DockPanel Margin="0,0,0,2">
+                    <TextBlock DockPanel.Dock="Right" Text="{Binding FishTimeLabel}" VerticalAlignment="Center" Margin="6,0,0,0" MinWidth="42" TextAlignment="Right"/>
+                    <TextBlock Text="Time of day" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
+                </DockPanel>
+                <Slider Minimum="0" Maximum="24" Value="{Binding FishHour}" SmallChange="0.25" LargeChange="1"
+                        TickFrequency="6" TickPlacement="BottomRight" Margin="0,0,0,6"
+                        ToolTip="Drag to change the hour; the map shows which fish are biting then"/>
+                <WrapPanel Margin="0,0,0,6">
+                    <CheckBox Content="Tint water" IsChecked="{Binding FishTint}" Margin="0,0,10,0"
+                              ToolTip="Shade fresh water so you can tell it from the sea"/>
+                    <CheckBox Content="Scatter fish" IsChecked="{Binding FishScatter}"
+                              ToolTip="Sprinkle the icons of the fish biting now over their water"/>
+                </WrapPanel>
+                <TextBlock Text="{Binding FishHereLabel}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                <TextBlock Text="Species" Style="{StaticResource SectionLabel}" Margin="0,0,0,2"/>
+            </StackPanel>
+            <ListBox ItemsSource="{Binding FishSpeciesList}" SelectedItem="{Binding SelectedFishSpecies}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                     ToolTip="Click a fish to highlight its water on the map; faded rows aren't biting at the set time.">
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Opacity" Value="0.4"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding IsActiveNow}" Value="True">
+                                <Setter Property="Opacity" Value="1"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+                <ListBox.ItemTemplate>
+                    <DataTemplate>
+                        <DockPanel>
+                            <Image DockPanel.Dock="Left" Width="26" Height="26" Margin="0,0,6,0" VerticalAlignment="Center"
+                                   Source="{Binding Icon, Converter={StaticResource CodeToIcon}}" Stretch="Uniform"/>
+                            <StackPanel>
+                                <TextBlock Text="{Binding Display}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                <TextBlock Text="{Binding WaterLabel}" Style="{StaticResource Muted}" FontSize="11"/>
+                                <TextBlock Text="{Binding SizeLabel}" Style="{StaticResource Muted}" FontSize="11"/>
+                                <TextBlock Text="{Binding ActiveLabel}" Style="{StaticResource Muted}" FontSize="11"/>
+                                <TextBlock Text="{Binding BaitLabel}" Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"
+                                           Visibility="{Binding HasBait, Converter={StaticResource BoolToVisibility}}"/>
+                            </StackPanel>
+                        </DockPanel>
+                    </DataTemplate>
+                </ListBox.ItemTemplate>
+            </ListBox>
+        </DockPanel>
+
+        <!-- Right: the guidebook's own map, always showing the sea and freshwater under the fish overlay. -->
+        <Border Grid.Column="1" Margin="0,10,12,10" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1">
+            <map:MapView x:Name="GuideMap"/>
+        </Border>
+    </Grid>
+</Window>

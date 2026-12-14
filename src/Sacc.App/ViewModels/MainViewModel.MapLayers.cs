@@ -90,8 +90,10 @@ public sealed partial class MainViewModel
                 "The routes the sentry mechs walk at military locations (orange dashed line, a dot at each spawner)."),
             ["locations"] = AreaRow("locations", "Island place names", () => MapShowLocations, v => MapShowLocations = v, nameof(MapShowLocations),
                 "The island's place names (towns and POIs) at their centres; names show as you zoom in."),
-            ["water"] = AreaRow("water", "Water (rivers & lakes)", () => MapShowWater, v => MapShowWater = v, nameof(MapShowWater),
-                "The island's water: the saltwater sea from the terrain grid plus freshwater rivers and lakes."),
+            ["water"] = AreaRow("water", "Freshwater (rivers & lakes)", () => MapShowWater, v => MapShowWater = v, nameof(MapShowWater),
+                "The island's freshwater: rivers and lakes, from the bundled map features or your edited water overlay."),
+            ["sea"] = AreaRow("sea", "Saltwater (sea)", () => MapShowSea, v => MapShowSea = v, nameof(MapShowSea),
+                "The saltwater sea: ground below sea level in the terrain grid. Fish that live in the sea are on the Fishing Guidebook."),
         };
         foreach (var id in Sacc.Core.MapLayers.ReconcileOverlayOrder(Settings.MapOverlayOrder))
             MapOverlayLayers.Add(area[id]);

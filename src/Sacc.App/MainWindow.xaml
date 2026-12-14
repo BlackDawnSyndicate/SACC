@@ -22,6 +22,18 @@
             <sys:String>Magenta</sys:String>
             <sys:String>White</sys:String>
         </x:Array>
+        <ContextMenu x:Key="ToolsMenu">
+            <MenuItem Header="Fishing Guidebook" Click="FishingGuidebook_Click"
+                      ToolTip="What's biting, when, and where: species, a time-of-day slider, and a map of the sea and rivers"/>
+        </ContextMenu>
+        <ContextMenu x:Key="HelpMenu">
+            <MenuItem Header="Manual (PNUT-SACC)" Tag="PNUT-SACC-Manual.md" Click="HelpDocument_Click"/>
+            <MenuItem Header="Changelog" Tag="CHANGELOG.md" Click="HelpDocument_Click"/>
+            <MenuItem Header="Readme" Tag="README.md" Click="HelpDocument_Click"/>
+            <Separator/>
+            <MenuItem Header="Helper privacy" Tag="SACC-Helper-Privacy.md" Click="HelpDocument_Click"/>
+            <MenuItem Header="Helper terms" Tag="SACC-Helper-Terms.md" Click="HelpDocument_Click"/>
+        </ContextMenu>
         <ContextMenu x:Key="SettingsMenu">
             <MenuItem Header="Location sharing (PNUT)" Tag="Sharing" Click="SettingsCategory_Click"/>
             <MenuItem Header="Admin self (cheats)" Tag="Cheats" Click="SettingsCategory_Click"/>
@@ -68,6 +80,12 @@
                     <Button Click="SettingsMenu_Click" Content="Settings &#x25BE;" Margin="14,0,0,0" Padding="8,2" MinWidth="0" VerticalAlignment="Center"
                             Background="#22FFFFFF" BorderBrush="#55FFFFFF" Foreground="#DDE3E6"
                             ToolTip="Settings categories, and the developer settings switch"/>
+                    <Button Click="HeaderMenu_Click" Tag="ToolsMenu" Content="Tools &#x25BE;" Margin="8,0,0,0" Padding="8,2" MinWidth="0" VerticalAlignment="Center"
+                            Background="#22FFFFFF" BorderBrush="#55FFFFFF" Foreground="#DDE3E6"
+                            ToolTip="Tools: the Fishing Guidebook window"/>
+                    <Button Click="HeaderMenu_Click" Tag="HelpMenu" Content="Help &#x25BE;" Margin="8,0,0,0" Padding="8,2" MinWidth="0" VerticalAlignment="Center"
+                            Background="#22FFFFFF" BorderBrush="#55FFFFFF" Foreground="#DDE3E6"
+                            ToolTip="Manual, changelog, readme and other documents shipped with SACC"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
                     <TextBlock Text="{Binding EditionName}" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource AccentBrush}"/>
@@ -445,6 +463,9 @@
                                             <ListBox.ItemTemplate>
                                                 <DataTemplate>
                                                     <DockPanel>
+                                                        <ToggleButton DockPanel.Dock="Right" Content="Lock" MinWidth="0" Padding="5,0" Margin="4,0,0,0"
+                                                                      IsChecked="{Binding Locked}"
+                                                                      ToolTip="Lock this shape: it can't be reshaped, moved or deleted until unlocked"/>
                                                         <Button DockPanel.Dock="Right" Content="✕" MinWidth="0" Padding="5,0" Margin="4,0,0,0"
                                                                 Command="{Binding DataContext.DeleteAnnotationCommand, RelativeSource={RelativeSource AncestorType=Window}}"
                                                                 CommandParameter="{Binding}" ToolTip="Delete this shape"/>
@@ -504,60 +525,6 @@
                                         </ListBox>
                                     </StackPanel>
                                 </ScrollViewer>
-                            </TabItem>
-                            <TabItem Header="Fishing">
-                                <DockPanel Margin="0,6,0,0" LastChildFill="True">
-                                    <StackPanel DockPanel.Dock="Top">
-                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
-                                                   Text="What's biting, and when. Saltwater fish live in the sea, freshwater fish in the rivers and lakes."/>
-                                        <CheckBox Content="Show fishing map" IsChecked="{Binding MapShowFishing}" FontWeight="Bold" Margin="0,0,0,8"/>
-                                        <DockPanel Margin="0,0,0,2">
-                                            <TextBlock DockPanel.Dock="Right" Text="{Binding FishTimeLabel}" VerticalAlignment="Center" Margin="6,0,0,0" MinWidth="42" TextAlignment="Right"/>
-                                            <TextBlock Text="Time of day" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
-                                        </DockPanel>
-                                        <Slider Minimum="0" Maximum="24" Value="{Binding FishHour}" SmallChange="0.25" LargeChange="1"
-                                                TickFrequency="6" TickPlacement="BottomRight" Margin="0,0,0,6"
-                                                ToolTip="Drag to change the hour; the map shows which fish are biting then"/>
-                                        <WrapPanel Margin="0,0,0,6">
-                                            <CheckBox Content="Tint water" IsChecked="{Binding FishTint}" Margin="0,0,10,0"
-                                                      ToolTip="Shade fresh water so you can tell it from the sea"/>
-                                            <CheckBox Content="Scatter fish" IsChecked="{Binding FishScatter}"
-                                                      ToolTip="Sprinkle the icons of the fish biting now over their water"/>
-                                        </WrapPanel>
-                                        <TextBlock Text="{Binding FishHereLabel}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,8"/>
-                                        <TextBlock Text="Species" Style="{StaticResource SectionLabel}" Margin="0,0,0,2"/>
-                                    </StackPanel>
-                                    <ListBox ItemsSource="{Binding FishSpeciesList}" SelectedItem="{Binding SelectedFishSpecies}"
-                                             ScrollViewer.HorizontalScrollBarVisibility="Disabled"
-                                             ToolTip="Click a fish to highlight its water on the map; faded rows aren't biting at the set time.">
-                                            <ListBox.ItemContainerStyle>
-                                                <Style TargetType="ListBoxItem">
-                                                    <Setter Property="Opacity" Value="0.4"/>
-                                                    <Style.Triggers>
-                                                        <DataTrigger Binding="{Binding IsActiveNow}" Value="True">
-                                                            <Setter Property="Opacity" Value="1"/>
-                                                        </DataTrigger>
-                                                    </Style.Triggers>
-                                                </Style>
-                                            </ListBox.ItemContainerStyle>
-                                            <ListBox.ItemTemplate>
-                                                <DataTemplate>
-                                                    <DockPanel>
-                                                        <Image DockPanel.Dock="Left" Width="26" Height="26" Margin="0,0,6,0" VerticalAlignment="Center"
-                                                               Source="{Binding Icon, Converter={StaticResource CodeToIcon}}" Stretch="Uniform"/>
-                                                        <StackPanel>
-                                                            <TextBlock Text="{Binding Display}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
-                                                            <TextBlock Text="{Binding WaterLabel}" Style="{StaticResource Muted}" FontSize="11"/>
-                                                            <TextBlock Text="{Binding SizeLabel}" Style="{StaticResource Muted}" FontSize="11"/>
-                                                            <TextBlock Text="{Binding ActiveLabel}" Style="{StaticResource Muted}" FontSize="11"/>
-                                                            <TextBlock Text="{Binding BaitLabel}" Style="{StaticResource Muted}" FontSize="11" TextWrapping="Wrap"
-                                                                       Visibility="{Binding HasBait, Converter={StaticResource BoolToVisibility}}"/>
-                                                        </StackPanel>
-                                                    </DockPanel>
-                                                </DataTemplate>
-                                            </ListBox.ItemTemplate>
-                                    </ListBox>
-                                </DockPanel>
                             </TabItem>
                             <TabItem Header="Locations">
                                 <DockPanel>
@@ -874,8 +841,12 @@
                                 <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="needs regular fixes — turn Auto Ctrl+C on for live speeds and attitude"/>
                                 <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Altitude alert AGL (ft)"/><TextBox Text="{Binding FlightTerrainWarnAglFt}" AutomationProperties.Name="Altitude alert AGL feet"/></DockPanel>
                                 <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="'altitude' callout sounds below this height above the ground while airborne (needs a terrain grid)"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Terrain look-ahead (s)"/><TextBox Text="{Binding FlightLookaheadS}" AutomationProperties.Name="Terrain look-ahead seconds"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="how far ahead the flight path is checked for ground, 1–60 s (the 'terrain / pull up' callout)"/>
+                                <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Terrain clearance (ft)"/><TextBox Text="{Binding FlightClearanceFt}" AutomationProperties.Name="Terrain clearance feet"/></DockPanel>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="how much height the flight path must keep above the ground at the look-ahead distance, 0–1000 ft (0 = warn only on contact)"/>
                                 <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Sink-rate warn (ft/min)"/><TextBox Text="{Binding FlightSinkRateWarnFpm}" AutomationProperties.Name="Sink rate warning feet per minute"/></DockPanel>
-                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="'sink rate / pull up' sounds when descending faster than this while airborne (0 = off)"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="'sink rate' sounds when descending faster than this while airborne (0 = off); with the altitude alert active it also brings 'pull up'"/>
                                 <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Stall speed (km/h)"/><TextBox Text="{Binding FlightStallSpeedKmh}" AutomationProperties.Name="Stall warning speed km/h"/></DockPanel>
                                 <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="stall callout sounds below this airspeed while airborne"/>
                                 <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Landing inhibit AGL (ft)"/><TextBox Text="{Binding FlightLandingInhibitAglFt}" AutomationProperties.Name="Landing inhibit AGL feet"/></DockPanel>
@@ -887,8 +858,8 @@
                                 <StackPanel Margin="18,2,0,0">
                                     <CheckBox IsChecked="{Binding FlightAltitudeAudio}" Content="Altitude callout"
                                               ToolTip="Play the 'altitude' callout when you are low above the ground and not climbing."/>
-                                    <CheckBox IsChecked="{Binding FlightTerrainAudio}" Content="Terrain / pull up callout"
-                                              ToolTip="Play the predictive 'woop woop / terrain / pull up' callout when the flight path meets the ground soon."/>
+                                    <CheckBox IsChecked="{Binding FlightTerrainAudio}" Content="Terrain callout and pull up"
+                                              ToolTip="Play the terrain callout when the flight path meets the ground soon, and the 'pull up' callout. Pull up sounds when you are not stalled and either the terrain warning is active, or both sink rate and altitude are active. Pull up never sounds during a stall; the terrain callout still does."/>
                                     <CheckBox IsChecked="{Binding FlightSinkRateAudio}" Content="Sink-rate callout"
                                               ToolTip="Play the 'sink rate / pull up' callout."/>
                                     <CheckBox IsChecked="{Binding FlightStallAudio}" Content="Stall callout"

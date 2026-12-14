@@ -158,7 +158,7 @@ public sealed partial class MapView
         }
 
         // The selected shape's own handles win, so you can edit it without a neighbour stealing the grab.
-        if (_selectedShape is { } sel)
+        if (_selectedShape is { Locked: false } sel)
         {
             var vi = NearestVertex(sel.Points, pos, VertexHitPx);
             if (vi >= 0) { _dragVertex = vi; _dragBody = false; InvalidateVisual(); return true; }
@@ -180,7 +180,7 @@ public sealed partial class MapView
         if (f != null)
         {
             SelectShapeFromMap(f);
-            if (vertex >= 0) _dragVertex = vertex;
+            if (vertex >= 0 && !f.Locked) _dragVertex = vertex;
             InvalidateVisual();
             return true;
         }
@@ -238,7 +238,7 @@ public sealed partial class MapView
 
     private bool ShapeRightDown(Point pos)
     {
-        if (_selectedShape is { } sel)
+        if (_selectedShape is { Locked: false } sel)
         {
             var vi = NearestVertex(sel.Points, pos, VertexHitPx);
             var min = sel.IsArea ? 3 : 2;
@@ -277,7 +277,7 @@ public sealed partial class MapView
                         return;
                 }
             }
-            else if (_shapeEditMode && _selectedShape is { } sel && (e.Key == Key.Delete || e.Key == Key.Back))
+            else if (_shapeEditMode && _selectedShape is { Locked: false } sel && (e.Key == Key.Delete || e.Key == Key.Back))
             {
                 _editLayer?.Shapes.Remove(sel);
                 SelectShapeFromMap(null);

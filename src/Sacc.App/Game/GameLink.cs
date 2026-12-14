@@ -367,12 +367,15 @@ public sealed class GameLink
     public static void SetClipboardText(string text)
     {
         LastSelfWrite = text;
-        for (int i = 0; ; i++)
+        // Another program (a clipboard manager, the game, a remote desktop) can hold the clipboard open for a moment.
+        // Retry for about 1.5 s before giving up, and then say what happened instead of a raw COM error.
+        for (int i = 0; i < 30; i++)
         {
             // SetDataObject with copy=true survives SACC exiting; SetText can race other clipboard owners.
             try { Clipboard.SetDataObject(text, true); return; }
-            catch (COMException) when (i < 5) { Thread.Sleep(30); }
+            catch (COMException) { Thread.Sleep(50); }
         }
+        throw new InvalidOperationException("Another program is holding the Windows clipboard. Close any clipboard tool and try again.");
     }
 
     private static bool? IsElevated(int pid)

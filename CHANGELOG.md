@@ -4,6 +4,24 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.92
+
+Shapes on the Annotate tab can be locked. Each shape has a Lock button in the Shapes list. A locked shape stays where it is: you can still select it, rename it, and recolor it, but it can't be reshaped, moved, or deleted until you unlock it.
+
+The "Unexpected error" popup that appeared when another program held the clipboard is fixed. SACC now waits longer for the clipboard to free up, and if it still can't write, it tells you to close the clipboard tool and try again.
+
+## 0.8.91
+
+The fishing guide has its own window now: Tools → Fishing Guidebook. It holds the time-of-day slider, the species list, and a map of the sea and rivers with the fish overlay, so you can keep it open beside the main map. The Fishing tab is gone from the Map panel. The sea and the freshwater rivers and lakes are separate layers in the Overlays list, so you can show or hide each one on the main map. The Help menu opens the manual, changelog, readme, and the Helper privacy and terms documents.
+
+## 0.8.90
+
+The "pull up" callout now follows one rule. It sounds when you are not stalled and either the terrain warning is active, or both sink rate and altitude are active. A stall always suppresses it. Sink rate on its own no longer says "pull up." The terrain callout still sounds during a stall; only "pull up" is held back.
+
+## 0.8.89
+
+The flight warnings can now be tuned like a radar altimeter. TacHUD has two new settings for the terrain warning: how far ahead along your flight path the ground is checked (1–60 seconds), and how much height the path must keep above the ground (0–1000 ft). Set the clearance to 0 to warn only on contact.
+
 ## 0.8.88
 
 The terrain grid ships with SACC again. The build had only a placeholder, so the altitude and terrain callouts had no ground height to work with.

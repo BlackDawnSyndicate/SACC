@@ -315,10 +315,18 @@ public sealed partial class MainViewModel
 
     public string MapWaterLabel => MapFeatures is { } f ? $"Water bodies ({f.WaterBodies.Count})" : "Water bodies";
 
+    /// <summary>Freshwater (rivers and lakes) overlay visibility.</summary>
     public bool MapShowWater
     {
         get => Settings.MapShowWater;
         set { if (value == Settings.MapShowWater) return; Settings.MapShowWater = value; Raise(); Save(); MapChanged?.Invoke(); }
+    }
+
+    /// <summary>Saltwater sea overlay visibility (its own layer, separate from freshwater).</summary>
+    public bool MapShowSea
+    {
+        get => Settings.MapShowSea;
+        set { if (value == Settings.MapShowSea) return; Settings.MapShowSea = value; Raise(); Save(); MapChanged?.Invoke(); }
     }
 
     /// <summary>The loaded terrain height grid, for the map's temperature overlay (same grid the GM spawn uses).</summary>

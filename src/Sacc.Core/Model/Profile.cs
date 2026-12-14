@@ -138,6 +138,9 @@ public sealed class Settings
     public bool MapShowLocations { get; set; }
     /// <summary>Map tab: draw the island's water bodies — rivers, lakes, the ocean (from the bundled map-features), off by default.</summary>
     public bool MapShowWater { get; set; }
+    /// <summary>Map tab: draw the saltwater sea (from the terrain grid) as its own overlay, separate from freshwater
+    /// (<see cref="MapShowWater"/>), off by default. Additive — never renames an existing setting (S-018).</summary>
+    public bool MapShowSea { get; set; }
     /// <summary>Map tab: draw your own hand-drawn annotations (areas and paths); on by default so a shape you draw shows
     /// at once. Additive — never renames an existing setting (S-018).</summary>
     public bool MapShowAnnotations { get; set; } = true;
@@ -256,6 +259,10 @@ public sealed class Settings
     /// <summary>Terrain warning height (AGL, meters): "woop woop / terrain / pull up" sounds below this while airborne.
     /// Stored in metres (the profile key never changes units); the UI shows and accepts it in feet. Default 200 ft.</summary>
     public double FlightTerrainWarnAglM { get; set; } = 60.96;   // 200 ft
+    /// <summary>Predictive terrain warning: how many seconds ahead the flight path is checked. Default 10 s.</summary>
+    public double FlightLookaheadS { get; set; } = 10;
+    /// <summary>Predictive terrain warning: the clearance (metres) the flight path must keep above the ground. Default 30 m (about 100 ft).</summary>
+    public double FlightClearanceM { get; set; } = 30;
     /// <summary>Stall warning speed (km/h): the stall callout sounds below this airspeed while airborne.</summary>
     public double FlightStallSpeedKmh { get; set; } = 90;
     /// <summary>Sink-rate warning (feet/minute): a "sink rate / pull up" callout sounds when descending faster than this
