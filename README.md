@@ -85,7 +85,7 @@ Re-importing the same file replaces its kits instead of duplicating them. Proble
 
 ## Map data
 
-Map tiles, layers and markers come from **scum-map.com** (operated by the map operator). the map operator gave permission on 2026-10-30 for SACC to display them, provided it shows clear attribution and a link back, which is the "Map © scum-map.com" link on the Map tab. scum-map.com has no public API and no technical support for this use, so SACC is deliberately gentle. It caches marker data for a day (press **Refresh** to update early), downloads each map tile once into `mapcache\` in the data folder, and fetches at most four tiles at a time. If scum-map.com is unreachable, the last cached copy is used.
+Map tiles, layers and markers come from **scum-map.com**. scum-map.com gave permission on 2026-10-30 for SACC to display them, provided it shows clear attribution and a link back, which is the "Map © scum-map.com" link on the Map tab. scum-map.com has no public API and no technical support for this use, so SACC is deliberately gentle. It caches marker data for a day (press **Refresh** to update early), downloads each map tile once into `mapcache\` in the data folder, and fetches at most four tiles at a time. If scum-map.com is unreachable, the last cached copy is used.
 
 The map images are WebP. Windows 11 decodes them out of the box. If tiles stay blank, install **WebP Image Extensions** from the Microsoft Store.
 

@@ -6,7 +6,7 @@ using Sacc.Core.Model;
 
 namespace Sacc.Core;
 
-// Map layers come from scum-map.com (operator NOTIMEO), shown in SACC with their permission
+// Map layers come from scum-map.com, shown in SACC with their permission
 // on condition of clear attribution and a link back. See CLEANROOM.md.
 
 public sealed record MapTypeInfo(string Name, string TemplateUrl);

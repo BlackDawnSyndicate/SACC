@@ -1,11 +1,11 @@
 # Map data: base game vs scum-map.com
 
-This file records which map features SACC treats as **base-game facts** (built by SACC itself) and which are **scum-map.com's own work** (used only with the map operator's permission). See the private clean-room record for the permission itself.
+This file records which map features SACC treats as **base-game facts** (built by SACC itself) and which are **scum-map.com's own work** (used only with scum-map.com's permission). See the private clean-room record for the permission itself.
 
 Status key:
 - ✅ **base game:** confirmed by the admin on SCUM's in-game map (2026-10-30), or by independent public sources.
 - ⚙️ **ours:** SACC's own arithmetic or measurement.
-- ✉️ **ask the map operator:** scum-map.com's own compiled or original work.
+- ✉️ **ask scum-map.com:** scum-map.com's own compiled or original work.
 
 ## Base game: SACC builds these itself
 
@@ -19,22 +19,22 @@ The in-game SCUM map shows all of these (confirmed by the admin, 2026-10-30):
 | **Safe zones** (four circles) | Also available from scum-map's marker categories under the existing permission. |
 | **No-build areas** | The zones are base game. **Their exact outlines** are a separate question; see below. |
 
-**Built in SACC 0.3.1:** sector and keypad grids on the Map tab, the keypad readout under the cursor and at the clicked spot, the Go-to box, and Sector columns on Players and Locations (`src/Sacc.Core/SectorGrid.cs`, tested in `SectorGridTests`). Town, bridge and no-build geometry wait on the map operator's reply.
+**Built in SACC 0.3.1:** sector and keypad grids on the Map tab, the keypad readout under the cursor and at the clicked spot, the Go-to box, and Sector columns on Players and Locations (`src/Sacc.Core/SectorGrid.cs`, tested in `SectorGridTests`). Town, bridge and no-build geometry wait on scum-map.com's reply.
 
 SACC's own additions:
 
 | Feature | Notes |
 |---|---|
-| ⚙️ **Water bodies** (rivers, lakes, the ocean, islands within water) | Mined from the island's `ConZWaterSpline*` actors by our `asset map-features` tool (spline outlines / bank segments), bundled in `data/mapfeatures/map-features.json`. Base-game geometry, our own extraction — **not** scum-map's hunting/water SVGs. Added SACC 0.8.0. The first layer in the plan to retire the unsupported the map operator overlays in favour of self-mined data. |
+| ⚙️ **Water bodies** (rivers, lakes, the ocean, islands within water) | Mined from the island's `ConZWaterSpline*` actors by our `asset map-features` tool (spline outlines / bank segments), bundled in `data/mapfeatures/map-features.json`. Base-game geometry, our own extraction — **not** scum-map's hunting/water SVGs. Added SACC 0.8.0. The first layer in the plan to retire the unsupported scum-map.com overlays in favour of self-mined data. |
 | ⚙️ **Keypad sub-grid** (3×3 per sector, numbered like a numeric keypad: 7-8-9 on top, e.g. "B27") | A generic convention applied to the base-game sectors. |
 | ⚙️ **Whole-map 15×15 cell names** (A0 at top-left) | Grid arithmetic. |
 | ⚙️ **World ↔ map coordinate conversion** | Our own measurement, checked against scum-map's Copy TP output, the old tool's sector labels, and player positions. |
 
 ### Geometry for base-game features
 
-The game shows these features, but SACC needs numbers to draw them: a position per town or bridge label, and an outline per no-build area. The only ready-made source is scum-map.com's compiled data. Facts are base game, but a compiled dataset can carry EU database rights (the map operator is Polish), so we ask the map operator as a courtesy. If they decline, an admin can record positions in game (SACC's Locations tab and `#Location` already support this), or the labels are left out.
+The game shows these features, but SACC needs numbers to draw them: a position per town or bridge label, and an outline per no-build area. The only ready-made source is scum-map.com's compiled data. Facts are base game, but a compiled dataset can carry EU database rights (scum-map.com's operator is in the EU), so we ask scum-map.com as a courtesy. If they decline, an admin can record positions in game (SACC's Locations tab and `#Location` already support this), or the labels are left out.
 
-## scum-map.com's own work: ask the map operator
+## scum-map.com's own work: ask scum-map.com
 
 | Feature | How their site delivers it |
 |---|---|

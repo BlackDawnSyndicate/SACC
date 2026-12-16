@@ -254,7 +254,7 @@ What admin mode adds, at a glance:
 
 The full admin reference — every tab, the command catalog, map data, terrain grids, island overlays and
 building — is in the shipped **`README.md`** (see [§6](#6-other-docs)). The map and its markers come from
-**scum-map.com** (operated by the map operator), shown with their permission.
+**scum-map.com**, shown with their permission.
 
 ---
 
