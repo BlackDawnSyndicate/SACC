@@ -123,7 +123,11 @@ public sealed partial class MainViewModel
         var saved = PnutServerList.Find(Settings.PnutServers, entry.Nickname.Trim())!;
         RebuildPnutServerChoices();
         SelectPnutServer(saved.Nickname);   // also saves and reconnects
-        Status = $"Saved the server \"{saved.Nickname}\".";
+        // Make the own-bot switch obvious: a server with its own token reads through that token (ticking "Use my
+        // own Discord bot"); a blank token reads through the built-in bot. New users were surprised by the tick.
+        Status = saved.BotToken.Length > 0
+            ? $"Saved \"{saved.Nickname}\" — reads use this server's own bot token (\"Use my own Discord bot\" is on). Clear the token to use the built-in bot."
+            : $"Saved the server \"{saved.Nickname}\".";
     });
 
     public ICommand DeletePnutServerCommand => _deletePnutServer ??= new RelayCommand(() =>
