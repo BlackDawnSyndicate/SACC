@@ -492,16 +492,21 @@ public sealed partial class MainViewModel
 
     private Vec3 TeleportPoint() => MapPoint ?? default;
 
-    private Task TeleportHereAsync()
+    private async Task TeleportHereAsync()
     {
         var p = TeleportPoint();
-        return RunCatalogAsync("teleport", new()
+        var target = SelectedPlayer;   // capture before the await: who we're moving (null = you)
+        await RunCatalogAsync("teleport", new()
         {
             ["x"] = p.X.ToString("0.####", CultureInfo.InvariantCulture),
             ["y"] = p.Y.ToString("0.####", CultureInfo.InvariantCulture),
             ["z"] = p.Z.ToString("0.####", CultureInfo.InvariantCulture),
             ["player"] = MapTarget,
         });
+        // BDA: a real send that moves a named player gets an effect to confirm on the next read. (Teleporting
+        // yourself isn't checkable — you're not in #ListPlayers — and a dry run sends nothing.)
+        if (!Settings.DryRun && target is { } sp && sp.SteamId.Length > 0)
+            RecordTeleportEffect(sp, p);
     }
 
     private void SaveHere()

@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.98
+
+Teleporting a player from the map is now confirmed for you. Each map teleport is logged on a new Effects tab and checked against your next player read — it reports "confirmed" once that player shows up at the mark, "not where expected" if they don't, or leaves it unconfirmed if no read arrives in time. Re-read players (or just wait) to assess; dry runs and teleporting yourself aren't logged.
+Renamed the map's area-alert tab from "Watch" to "Watchbox", so it no longer clashes with the identity Watch tab.
+
 ## 0.8.97
 
 Added a Diagnose button to Location sharing, next to Test connection. It posts a visible "ping" through your webhook so you can confirm in Discord that posting reaches the channel — and warns if the webhook actually posts to a different channel than your Channel id — then reads the channel with your bot token and reports how many recent messages and location pings from how many players it can see. It tells you at a glance whether posting, reading, or both are set up right (and a failed read says whether it's a wrong token, an uninvited bot, or a wrong channel id).

@@ -496,7 +496,7 @@
                                     </StackPanel>
                                 </ScrollViewer>
                             </TabItem>
-                            <TabItem Header="Watch">
+                            <TabItem Header="Watchbox">
                                 <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
                                     <StackPanel Margin="0,6,0,0">
                                         <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
@@ -530,6 +530,50 @@
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
                                         </ListBox>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
+                            <TabItem Header="Effects">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,6,0,0">
+                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                                   Text="When you teleport a player from the map, SACC records it here and confirms it landed on the next player read — closing the loop on 'did it work?'. Re-read players (or wait) to assess."/>
+                                        <DockPanel Margin="0,0,0,6">
+                                            <TextBlock DockPanel.Dock="Left" Text="{Binding EffectsLabel}" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
+                                            <Button DockPanel.Dock="Right" Content="Clear" Command="{Binding ClearEffectsCommand}" Padding="10,2" HorizontalAlignment="Right"/>
+                                        </DockPanel>
+                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                                   Text="No actions yet. Select a player, right-click a spot on the map, and teleport them here to record one."
+                                                   Visibility="{Binding HasEffects, Converter={StaticResource InverseBoolToVisibility}}"/>
+                                        <ItemsControl ItemsSource="{Binding Effects}">
+                                            <ItemsControl.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Margin="0,1" Padding="6,4" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="3">
+                                                        <StackPanel>
+                                                            <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding IssuedText}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                            </DockPanel>
+                                                            <TextBlock Text="{Binding VerdictText}">
+                                                                <TextBlock.Style>
+                                                                    <Style TargetType="TextBlock" BasedOn="{StaticResource Muted}">
+                                                                        <Style.Triggers>
+                                                                            <DataTrigger Binding="{Binding Verdict}" Value="Confirmed">
+                                                                                <Setter Property="Foreground" Value="#4CFF7A"/>
+                                                                            </DataTrigger>
+                                                                            <DataTrigger Binding="{Binding Verdict}" Value="Failed">
+                                                                                <Setter Property="Foreground" Value="#E83A3A"/>
+                                                                            </DataTrigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </TextBlock.Style>
+                                                            </TextBlock>
+                                                            <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                                        </StackPanel>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ItemsControl.ItemTemplate>
+                                        </ItemsControl>
                                     </StackPanel>
                                 </ScrollViewer>
                             </TabItem>
