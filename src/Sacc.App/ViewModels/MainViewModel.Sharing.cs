@@ -348,6 +348,54 @@ public sealed partial class MainViewModel
         catch (Exception ex) { ShareStatus = $"Couldn't reach Discord: {ex.Message}"; }
     });
 
+    private ICommand? _diagShare;
+    /// <summary>
+    /// A hands-on diagnostic that proves each half of the pipe separately: if a webhook is set, it posts a visible
+    /// "ping" so you can see posting reach Discord (and flags when the webhook's channel isn't your Channel id); if a
+    /// bot token + channel are set, it reads the channel and reports how much location history the bot can see.
+    /// </summary>
+    public ICommand DiagnoseShareCommand => _diagShare ??= new AsyncCommand(async () =>
+    {
+        ConfigureShare();
+        var lines = new List<string>();
+
+        // POST half: send a real, visible ping through the webhook, and check where that webhook actually posts.
+        if (_share.CanPost)
+        {
+            try
+            {
+                var hookChannel = await _share.WebhookChannelIdAsync();
+                var who = PnutServerList.DisplayNameFor(ActivePnutServer, Settings.ShareName);
+                await _share.PingAsync($"SACC diagnostic ping from {who} at {DateTime.Now:HH:mm:ss}");
+                var want = _share.ChannelId;
+                lines.Add(!string.IsNullOrEmpty(hookChannel) && !string.IsNullOrEmpty(want) && hookChannel != want
+                    ? $"POST OK — ping sent, but this webhook posts to channel {hookChannel}, not your Channel id {want}. Your posts land in a different channel than you read, so no one here sees you."
+                    : "POST OK — ping sent through the webhook. Check the Discord channel; you should see it.");
+            }
+            catch (Exception ex) { lines.Add($"POST FAILED — the webhook didn't accept a post: {ex.Message}"); }
+        }
+        else lines.Add("POST skipped — no webhook URL is set, so broadcasting is off.");
+
+        // READ half: read the channel with the bot token and report whether any history is visible.
+        if (_share.CanRead)
+        {
+            try
+            {
+                var (messages, locations, players) = await _share.ReadDiagnosticsAsync();
+                lines.Add(messages == 0
+                    ? "READ OK — connected, but the bot sees no messages in this channel yet."
+                    : $"READ OK — the bot sees {messages} recent message(s): {locations} location ping(s) from {players} player(s).");
+            }
+            catch (Exception ex)
+            {
+                lines.Add($"READ FAILED — {ex.Message}  (401 = wrong bot token, 403 = bot not invited to the channel, 404 = wrong Channel id).");
+            }
+        }
+        else lines.Add("READ skipped — no bot token or Channel id is set.");
+
+        ShareStatus = string.Join("\n", lines);
+    });
+
     /// <summary>Called from the ctor once settings are loaded: ensure an id/name and start sharing if it was on.</summary>
     private void InitSharing()
     {

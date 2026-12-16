@@ -134,7 +134,9 @@
                                                  ToolTip="The channel's post-only webhook (channel → Edit → Integrations → Webhooks → New Webhook → Copy Webhook URL). Only needed to broadcast your own position; your server owner gives you this."/>
                                     </DockPanel>
                                     <WrapPanel>
-                                        <Button Command="{Binding TestShareCommand}" Content="Test connection"/>
+                                        <Button Command="{Binding TestShareCommand}" Content="Test connection" Margin="0,0,8,0"/>
+                                        <Button Command="{Binding DiagnoseShareCommand}" Content="Diagnose"
+                                                ToolTip="Posts a visible 'ping' through your webhook (and warns if it targets a different channel than your Channel id), then reads the channel and reports how much location history the bot can see. Results show below."/>
                                     </WrapPanel>
                                     <TextBlock Text="{Binding ShareStatus}" Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,8,0,0"/>
                                 </StackPanel>

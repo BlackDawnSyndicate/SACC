@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.97
+
+Added a Diagnose button to Location sharing, next to Test connection. It posts a visible "ping" through your webhook so you can confirm in Discord that posting reaches the channel — and warns if the webhook actually posts to a different channel than your Channel id — then reads the channel with your bot token and reports how many recent messages and location pings from how many players it can see. It tells you at a glance whether posting, reading, or both are set up right (and a failed read says whether it's a wrong token, an uninvited bot, or a wrong channel id).
+
 ## 0.8.96
 
 A predictive terrain warning on its own commands "pull up" again (restored from 0.8.95). Pull up now sounds when terrain is active, or when both too-low (altitude) and high sink rate are — so terrain alone, or any two-hazard pair, triggers it. A stall still suppresses it.

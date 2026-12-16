@@ -57,6 +57,8 @@ public sealed class DiscordLocationClient
     public bool CanRead => _read.DefaultRequestHeaders.Authorization != null && _channel.Length > 0;
     /// <summary>We can post our own position (a channel webhook URL is set).</summary>
     public bool CanPost => _webhook.Length > 0;
+    /// <summary>The channel id currently configured for reading (after built-in fallback), for diagnostics.</summary>
+    public string ChannelId => _channel;
     /// <summary>Reading is the baseline the share loop needs; broadcasting additionally needs <see cref="CanPost"/>.</summary>
     public bool IsConfigured => CanRead;
 
@@ -115,6 +117,53 @@ public sealed class DiscordLocationClient
         }
 
         return latest.Values.ToList();
+    }
+
+    /// <summary>
+    /// Diagnostic: post a one-off, visible plain message through the webhook — not our tracked location message — so
+    /// the user can confirm in Discord that posting reaches the channel. Throws on failure (no webhook, or HTTP error).
+    /// </summary>
+    public async Task PingAsync(string content, CancellationToken ct = default)
+    {
+        if (!CanPost) throw new InvalidOperationException("No webhook URL is set.");
+        var body = new { content, allowed_mentions = new { parse = Array.Empty<string>() } };
+        using var post = await _hook.PostAsJsonAsync(_webhook, body, ct);
+        post.EnsureSuccessStatusCode();
+    }
+
+    /// <summary>
+    /// Diagnostic: the channel id this webhook actually posts to (from GET on the webhook), or null when no webhook is
+    /// set. Lets us catch the common mistake of a webhook that posts to a different channel than the bot reads.
+    /// </summary>
+    public async Task<string?> WebhookChannelIdAsync(CancellationToken ct = default)
+    {
+        if (!CanPost) return null;
+        using var resp = await _hook.GetAsync(_webhook, ct);
+        resp.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+        return doc.RootElement.TryGetProperty("channel_id", out var c) ? c.GetString() : null;
+    }
+
+    /// <summary>
+    /// Diagnostic: how many recent messages the bot can see in the channel, how many are PNUT location pings, and from
+    /// how many distinct players — i.e. whether any historic data is visible. Throws on failure.
+    /// </summary>
+    public async Task<(int messages, int locations, int players)> ReadDiagnosticsAsync(CancellationToken ct = default)
+    {
+        if (!CanRead) throw new InvalidOperationException("No read bot token or channel id is set.");
+        using var resp = await _read.GetAsync($"channels/{_channel}/messages?limit=100", ct);
+        resp.EnsureSuccessStatusCode();
+        using var doc = JsonDocument.Parse(await resp.Content.ReadAsStringAsync(ct));
+        var messages = 0;
+        var locations = 0;
+        var players = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var m in doc.RootElement.EnumerateArray())
+        {
+            messages++;
+            if (m.TryGetProperty("content", out var c) && c.GetString() is { } content
+                && LocationShare.TryParse(content) is { } loc) { locations++; players.Add(loc.Id); }
+        }
+        return (messages, locations, players.Count);
     }
 
     /// <summary>Check both halves: can the bot read the channel, and (if set) is the webhook URL valid? Throws on failure.</summary>
