@@ -78,7 +78,7 @@
                 <Grid x:Name="FlightPanel" Visibility="Collapsed">
                     <!-- heading (top center) -->
                     <Border Style="{StaticResource InstrBox}" HorizontalAlignment="Center" VerticalAlignment="Top"
-                            ToolTip="Heading — direction of travel (course over ground), derived from successive positions.">
+                            ToolTip="Heading — where the nose points (yaw from SCUM's position copy). Falls back to course over ground (direction of travel) when a copy carries no orientation.">
                         <StackPanel>
                             <TextBlock Style="{StaticResource InstrLabel}" Text="HDG"/>
                             <TextBlock x:Name="HdgValue" Style="{StaticResource InstrValue}" Text="---"/>

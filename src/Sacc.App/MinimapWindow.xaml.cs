@@ -102,8 +102,9 @@ public partial class MinimapWindow : Window
     /// <summary>
     /// Update the flight instruments. Altitudes and vertical speed read in aviation units (feet, feet/minute)
     /// regardless of the app's height-unit setting. Altitudes always show; airspeed, ground speed and vertical speed
-    /// show only when the fix pair is <see cref="FlightDynamics.Valid"/> (regular fixes), else "—". Heading reuses the
-    /// compass heading so the two always agree. The attitude card shows the real <paramref name="attitude"/> (pitch +
+    /// show only when the fix pair is <see cref="FlightDynamics.Valid"/> (regular fixes), else "—". Heading shows where
+    /// the nose points (the rotator's yaw) when a copy carries orientation, else course over ground. The attitude card
+    /// shows the real <paramref name="attitude"/> (pitch +
     /// bank) from SCUM's copied rotator when present; otherwise it falls back to the motion-derived flight-path angle
     /// for pitch and keeps the wings level. Pitch translates 2 px per degree, clamped to ±40°; bank rotates the card.
     /// </summary>
@@ -130,7 +131,18 @@ public partial class MinimapWindow : Window
         // Right bank (roll positive) tilts the horizon so its right edge rises → rotate the card counter-clockwise.
         AttRoll.Angle = -(attitude?.RollDeg ?? 0.0);
 
-        var hdg = ((int)Math.Round(_heading) % 360 + 360) % 360;
+        // Heading: prefer where the nose points (the rotator's yaw), fall back to course over ground (_heading) with
+        // no rotator. The yaw is turned into a world forward vector and run through the map's own projection, so it
+        // reads on the same compass as course (no guessed north offset); in a crab the two legitimately differ.
+        var headingDeg = _heading;
+        if (attitude is { } att && MiniMap.SelfPosition is { } here)
+        {
+            var yawRad = att.YawDeg * Math.PI / 180.0;
+            var nose = MiniMap.MapBearing(here,
+                new Vec3(here.X + Math.Cos(yawRad) * 1000.0, here.Y + Math.Sin(yawRad) * 1000.0, here.Z));
+            if (!double.IsNaN(nose)) headingDeg = nose;
+        }
+        var hdg = ((int)Math.Round(headingDeg) % 360 + 360) % 360;
         HdgValue.Text = hdg.ToString("000");
     }
 
