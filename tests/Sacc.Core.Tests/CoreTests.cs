@@ -160,6 +160,42 @@ public class ParsingTests
     public void LabeledLocationRejectsUnlabeledTriples(string text) =>
         Assert.False(Parsing.TryParseLabeledLocation(text, out _));
 
+    // A real SCUM Ctrl+C copy: position, then a '|' and the orientation rotator (Pitch / Yaw / Roll).
+    private const string FullCopy = "{X=-234741.578 Y=-111409.648 Z=36288.383|P=352.084229 Y=352.606384 R=0.000003}";
+
+    [Fact]
+    public void LabeledLocationTakesWorldYNotYaw()
+    {
+        // The rotator also has a "Y=" (yaw); the position parse must still take the world Y, not 352.6.
+        Assert.True(Parsing.TryParseLabeledLocation(FullCopy, out var v));
+        Assert.Equal(new Vec3(-234741.578, -111409.648, 36288.383), v);
+    }
+
+    [Fact]
+    public void RotationReadsPitchRollYaw_NormalizedToSigned()
+    {
+        Assert.True(Parsing.TryParseRotation(FullCopy, out var a));
+        Assert.Equal(-7.915771, a.PitchDeg, 5);   // 352.084229 - 360
+        Assert.Equal(0.000003, a.RollDeg, 5);
+        Assert.Equal(-7.393616, a.YawDeg, 5);      // 352.606384 - 360
+    }
+
+    [Theory]
+    [InlineData("X=1 Y=2 Z=3")]                 // position only, no rotator
+    [InlineData("just some text")]
+    public void RotationRejectsWhenNoRotator(string text) =>
+        Assert.False(Parsing.TryParseRotation(text, out _));
+
+    [Theory]
+    [InlineData(0, 0)]
+    [InlineData(10, 10)]
+    [InlineData(350, -10)]
+    [InlineData(180, 180)]
+    [InlineData(181, -179)]
+    [InlineData(-190, 170)]
+    public void NormalizeDegWrapsInto180(double input, double expected) =>
+        Assert.Equal(expected, Parsing.NormalizeDeg(input), 6);
+
     [Fact]
     public void PlayerList_MultiLineBlocks()
     {

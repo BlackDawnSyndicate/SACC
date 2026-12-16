@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.101
+
+The flight-mode attitude indicator now shows your real bank and pitch, read from the orientation that SCUM includes in each copied position — so the horizon rolls when you bank and pitches to your actual nose attitude, not just a climb/dive angle with the wings always level. If a position arrives without orientation (an older manual paste), it falls back to the flight-path pitch and keeps the wings level as before.
+
 ## 0.8.100
 
 Fixed auto-refresh doing nothing after Autobind: it was choosing Pause, which Windows can't send as a synthetic keypress (its code collides with NumLock), so your manual Pause worked but the timer's didn't. Autobind now prefers keys SACC can actually press — ScrollLock first, then free function keys — and skips Pause. If your copy-location is still on a key SACC can't press (like Pause), auto-refresh now says so instead of silently doing nothing; manual presses keep working. Editing-cluster keys (Insert, Home, End, …) now press correctly too.

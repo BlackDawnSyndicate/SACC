@@ -24,6 +24,11 @@ public static partial class Parsing
     [GeneratedRegex(@"-?\d+(?:\.\d+)?")]
     private static partial Regex AnyNumber();
 
+    // The rotator SCUM appends after the '|' in a Ctrl+C copy: "P=<pitch> Y=<yaw> R=<roll>".
+    // Anchored on P first (it appears only in the rotator), so the Y it captures is the yaw, not the world Y.
+    [GeneratedRegex(@"P\s*[:=]\s*(-?\d+(?:\.\d+)?)\D{0,6}?Y\s*[:=]\s*(-?\d+(?:\.\d+)?)\D{0,6}?R\s*[:=]\s*(-?\d+(?:\.\d+)?)", RegexOptions.IgnoreCase)]
+    private static partial Regex Rotator();
+
     [GeneratedRegex(@"\bFame(?:\s*points)?\s*[:=]\s*(-?\d+)", RegexOptions.IgnoreCase)]
     private static partial Regex Fame();
 
@@ -70,6 +75,33 @@ public static partial class Parsing
         if (!m.Success) return false;
         location = new Vec3(Num(m.Groups[1].Value), Num(m.Groups[2].Value), Num(m.Groups[3].Value));
         return true;
+    }
+
+    /// <summary>
+    /// Pull the orientation rotator out of a Ctrl+C copy ("…|P=… Y=… R=…"). Returns false when no rotator
+    /// is present (older copies, #Location log replies, manual pastes), so callers fall back to motion-derived
+    /// pitch and wings-level. Angles are normalized to [-180, 180] (see <see cref="Model.Attitude"/>).
+    /// </summary>
+    public static bool TryParseRotation(string? text, out Attitude attitude)
+    {
+        attitude = default;
+        if (string.IsNullOrWhiteSpace(text)) return false;
+        var m = Rotator().Match(text);
+        if (!m.Success) return false;
+        // Groups: 1 = pitch (P), 2 = yaw (Y), 3 = roll (R).
+        attitude = new Attitude(NormalizeDeg(Num(m.Groups[1].Value)),
+                                NormalizeDeg(Num(m.Groups[3].Value)),
+                                NormalizeDeg(Num(m.Groups[2].Value)));
+        return true;
+    }
+
+    /// <summary>Wrap a degree value into [-180, 180] so a rotator's 0..360 reads as a signed attitude.</summary>
+    public static double NormalizeDeg(double deg)
+    {
+        deg %= 360.0;
+        if (deg > 180.0) deg -= 360.0;
+        else if (deg < -180.0) deg += 360.0;
+        return deg;
     }
 
     public static bool TryParseLocation(string? text, out Vec3 location)

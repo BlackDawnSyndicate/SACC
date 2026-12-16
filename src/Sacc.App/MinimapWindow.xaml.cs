@@ -101,12 +101,13 @@ public partial class MinimapWindow : Window
 
     /// <summary>
     /// Update the flight instruments. Altitudes and vertical speed read in aviation units (feet, feet/minute)
-    /// regardless of the app's height-unit setting. Altitudes always show; airspeed, ground speed, vertical speed and
-    /// the attitude pitch show only when the fix pair is <see cref="FlightDynamics.Valid"/> (regular fixes), else "—".
-    /// Heading reuses the compass heading so the two always agree. The attitude card pitches 2 px per degree, clamped
-    /// to ±40°; wings stay level.
+    /// regardless of the app's height-unit setting. Altitudes always show; airspeed, ground speed and vertical speed
+    /// show only when the fix pair is <see cref="FlightDynamics.Valid"/> (regular fixes), else "—". Heading reuses the
+    /// compass heading so the two always agree. The attitude card shows the real <paramref name="attitude"/> (pitch +
+    /// bank) from SCUM's copied rotator when present; otherwise it falls back to the motion-derived flight-path angle
+    /// for pitch and keeps the wings level. Pitch translates 2 px per degree, clamped to ±40°; bank rotates the card.
     /// </summary>
-    public void SetFlight(FlightDynamics d, double? aglMetres, double mslMetres)
+    public void SetFlight(FlightDynamics d, double? aglMetres, double mslMetres, Attitude? attitude = null)
     {
         FltMslValue.Text = Units.FormatHeight(mslMetres, HeightUnit.Feet);
         FltAglValue.Text = aglMetres is { } agl ? Units.FormatHeight(agl, HeightUnit.Feet) : "—";
@@ -115,16 +116,20 @@ public partial class MinimapWindow : Window
             FltAirValue.Text = ((int)Math.Round(d.AirspeedKmh)).ToString();
             FltGsValue.Text = ((int)Math.Round(d.GroundSpeedKmh)).ToString();
             FltVsValue.Text = Units.FormatFpm(d.VerticalSpeedMs);
-            var pitch = Math.Max(-40.0, Math.Min(40.0, d.FlightPathAngleDeg));
-            AttPitch.Y = pitch * 2.0;
         }
         else
         {
             FltAirValue.Text = "—";
             FltGsValue.Text = "—";
             FltVsValue.Text = "—";
-            AttPitch.Y = 0;
         }
+
+        // Prefer the real nose attitude from the copied rotator; else the flight-path angle (pitch only), else level.
+        var pitchDeg = attitude?.PitchDeg ?? (d.Valid ? d.FlightPathAngleDeg : 0.0);
+        AttPitch.Y = Math.Max(-40.0, Math.Min(40.0, pitchDeg)) * 2.0;
+        // Right bank (roll positive) tilts the horizon so its right edge rises → rotate the card counter-clockwise.
+        AttRoll.Angle = -(attitude?.RollDeg ?? 0.0);
+
         var hdg = ((int)Math.Round(_heading) % 360 + 360) % 360;
         HdgValue.Text = hdg.ToString("000");
     }

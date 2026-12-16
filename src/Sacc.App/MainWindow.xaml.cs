@@ -100,6 +100,7 @@ public partial class MainWindow : Window
     private ClipboardMonitor? _clipboard;
     private MinimapWindow? _minimap;
     private Vec3? _lastPos;
+    private Attitude? _lastRot;   // orientation from the last copy that carried a rotator (null = none/stale)
     private System.Windows.Threading.DispatcherTimer? _autoCopy;
 
     // Flight mode: derive speeds/pitch from successive timestamped fixes and sound GPWS/stall warnings.
@@ -206,10 +207,11 @@ public partial class MainWindow : Window
         var text = GameLink.TryGetClipboardText();
         if (text == null || text == GameLink.LastSelfWrite) return;
         if (!Parsing.TryParseLabeledLocation(text, out var loc)) return;
-        _ = ShowPositionAsync(loc);
+        Attitude? rot = Parsing.TryParseRotation(text, out var r) ? r : null;
+        _ = ShowPositionAsync(loc, rot);
     }
 
-    private async System.Threading.Tasks.Task ShowPositionAsync(Vec3 loc)
+    private async System.Threading.Tasks.Task ShowPositionAsync(Vec3 loc, Attitude? rot = null)
     {
         _vm.CurrentPosition = loc;   // feed location sharing even if the minimap map isn't loaded
         EnsureMinimap();
@@ -217,9 +219,10 @@ public partial class MainWindow : Window
         if (!_minimap!.HasMap) return;                            // map couldn't load (offline, first run)
         ApplyMapLayers(_minimap.Map);                             // mirror the main map's layers before showing
         _lastPos = loc;
+        _lastRot = rot;
         _minimap.MoveTo(loc, _vm.MinimapZoom, _vm.MinimapRotate);
         PushAltitude(loc);
-        UpdateFlight(loc);
+        UpdateFlight(loc, rot);
         if (_vm.MinimapMode == MinimapMode.Always) _minimap.ShowSteady();
         else _minimap.Pulse(_vm.MinimapFadeSeconds);
     }
@@ -242,7 +245,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Process a new position fix for flight mode: derive instruments, evaluate warnings, drive audio.</summary>
-    private void UpdateFlight(Vec3 loc)
+    private void UpdateFlight(Vec3 loc, Attitude? rot = null)
     {
         if (_minimap == null) return;
         _minimap.SetFlightMode(_vm.FlightMode);
@@ -258,7 +261,7 @@ public partial class MainWindow : Window
         var ground = _vm.MapTerrainGrid?.At(loc.X, loc.Y);
         var aglM = Sacc.Core.Altitude.AglMetres(loc.Z, ground);
         var mslM = Sacc.Core.Altitude.MslMetres(loc.Z);
-        _minimap.SetFlight(dyn, aglM, mslM);
+        _minimap.SetFlight(dyn, aglM, mslM, rot);
 
         _airborne = ComputeAirborne(aglM, dyn);
         // Unknown airspeed/ground speed (no valid fix pair yet) must never trip the stall or the stopped-landing
@@ -332,7 +335,7 @@ public partial class MainWindow : Window
         {
             var ground = _vm.MapTerrainGrid?.At(p.X, p.Y);
             _minimap.SetFlight(FlightDynamics.Invalid,
-                Sacc.Core.Altitude.AglMetres(p.Z, ground), Sacc.Core.Altitude.MslMetres(p.Z));
+                Sacc.Core.Altitude.AglMetres(p.Z, ground), Sacc.Core.Altitude.MslMetres(p.Z), _lastRot);
         }
         // A sound toggle (master or per-alarm) routes here via MinimapChanged; re-sound the current alarms at once.
         ApplyFlightAudio();

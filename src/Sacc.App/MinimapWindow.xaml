@@ -125,13 +125,20 @@
                             </StackPanel>
                         </Border>
                     </StackPanel>
-                    <!-- attitude indicator (bottom center): flight-path pitch + heading; wings stay level (bank not sensed) -->
+                    <!-- attitude indicator (bottom center): real pitch + bank from the copied rotator (flight-path pitch
+                         fallback when a fix carries no rotation); heading. Card pitches (translate) then banks about its
+                         centre (rotate) — the fixed yellow wings read against it like a real artificial horizon. -->
                     <Border Width="96" Height="96" CornerRadius="48" ClipToBounds="True" HorizontalAlignment="Center"
                             VerticalAlignment="Bottom" Margin="0,0,0,10" Background="#101418" BorderBrush="#5FCB6B" BorderThickness="1"
-                            ToolTip="Attitude — flight-path pitch (climb/dive) and heading. SCUM has no bank data, so the wings stay level: this is a flight-path indicator, not a gyro horizon.">
+                            ToolTip="Attitude — real pitch and bank (roll), read from the rotator in SCUM's position copy, plus heading. Falls back to flight-path pitch with wings level if a copy carries no orientation (e.g. an older manual paste).">
                         <Grid ClipToBounds="True">
                             <Canvas x:Name="AttCard" Width="160" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                <Canvas.RenderTransform><TranslateTransform x:Name="AttPitch" Y="0"/></Canvas.RenderTransform>
+                                <Canvas.RenderTransform>
+                                    <TransformGroup>
+                                        <TranslateTransform x:Name="AttPitch" Y="0"/>
+                                        <RotateTransform x:Name="AttRoll" Angle="0" CenterX="80" CenterY="200"/>
+                                    </TransformGroup>
+                                </Canvas.RenderTransform>
                                 <!-- sky and ground meet at the card's vertical middle (y=200) -->
                                 <Rectangle Canvas.Left="0" Canvas.Top="0" Width="160" Height="200" Fill="#2E6FB0"/>
                                 <Rectangle Canvas.Left="0" Canvas.Top="200" Width="160" Height="200" Fill="#6B4A2B"/>

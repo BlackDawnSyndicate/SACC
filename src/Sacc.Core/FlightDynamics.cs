@@ -5,8 +5,9 @@ namespace Sacc.Core;
 /// <summary>
 /// Flight-instrument values derived from two successive timestamped world position fixes (SCUM's Ctrl+C copy).
 /// SCUM has no wind, so <see cref="AirspeedKmh"/> (full 3-D speed) and <see cref="GroundSpeedKmh"/> (horizontal
-/// only) are both honest readings off the fixes. A position fix carries no orientation, so the only attitude we
-/// can derive is the flight-path angle (climb/dive) — never bank/roll. Speeds are km/h; angles are degrees.
+/// only) are both honest readings off the fixes. A single fix pair yields only the flight-path angle (climb/dive);
+/// the true pitch and bank come from the rotator in SCUM's copy (<see cref="Parsing.TryParseRotation"/>), not from
+/// this motion math. Speeds are km/h; angles are degrees.
 /// </summary>
 public readonly record struct FlightDynamics(
     bool Valid,
