@@ -1,5 +1,8 @@
 # SACC standards
 
+**Layer:** project (`S-NNN`). Global standards (`GS-NNN`) in [../Orientation/GLOBAL_STANDARDS.md](../Orientation/GLOBAL_STANDARDS.md)
+override anything here. An exception to a GS is recorded in this file with the GS id.
+
 The canonical home for SACC's engineering and process conventions. This is the single place a
 rule lives; other docs (CLAUDE.md, the private clean-room record, READMEs, code comments) **link here, they do not
 restate** — a rule copied into two places drifts out of sync in one of them. If a convention is

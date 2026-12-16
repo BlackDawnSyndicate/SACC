@@ -5,6 +5,10 @@ Standalone project: the cyberpunk monorepo's process rules (board, testtube, int
 **Conventions live in [STANDARDS.md](STANDARDS.md)** — the canonical registry of SACC's engineering
 and process rules (`S-NNN`). This file links there rather than restating; cite rules by id.
 
+**Global standards:** [../Orientation/GLOBAL_STANDARDS.md](../Orientation/GLOBAL_STANDARDS.md) (`GS-NNN`) apply to SACC and
+override any `S-NNN` that contradicts them. Exceptions are recorded in STANDARDS.md. Start a new chat by reading
+[../Orientation/README.md](../Orientation/README.md).
+
 - **Layout:** `src/Sacc.Core` (pure logic, unit-tested), `src/Sacc.App` (WPF UI and Win32 input), `tests/Sacc.Core.Tests` (xunit), `data/commands.json` (the command catalog, which is data and not code).
 - **Build/test:** `dotnet test tests/Sacc.Core.Tests`, `./build.ps1` for a release zip. Build/release policy: STANDARDS.md S-014..S-016; Debug vs Release: S-015.
 - **Clean room:** never decompile or copy from SCUM Admin Helper — S-008, full provenance in the maintainer's private clean-room record.
