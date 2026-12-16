@@ -880,11 +880,14 @@
                                 <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Fade after (s)"/><TextBox Text="{Binding MinimapFadeSeconds}" AutomationProperties.Name="Minimap fade seconds"/></DockPanel>
                                 <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="OnCopy mode: how long it stays before fading"/>
                                 <CheckBox IsChecked="{Binding MinimapRotate}" Content="Rotate to direction of travel (North arrow)"/>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="off = north up; on = your heading points up (from successive Ctrl+C while moving)"/>
-                                <CheckBox IsChecked="{Binding MinimapAutoCopy}" Content="Auto Ctrl+C (refresh position on a timer)"/>
-                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="presses Ctrl+C for you, only while SCUM is the focused window"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="off = north up; on = your heading points up (from successive position copies while moving)"/>
+                                <CheckBox IsChecked="{Binding MinimapAutoCopy}" Content="Auto-refresh position on a timer"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,0,0,9" Text="presses your SCUM copy-location key for you (auto-detected from Input.ini; default Ctrl+C), only while SCUM is the focused window"/>
                                 <DockPanel Style="{StaticResource Field}"><TextBlock DockPanel.Dock="Left" Width="155" Text="Auto-copy every (s)"/><TextBox Text="{Binding MinimapAutoCopySeconds}" AutomationProperties.Name="Auto-copy interval seconds"/></DockPanel>
                                 <TextBlock Style="{StaticResource Hint}" Margin="155,0,0,9" Text="how often to refresh your position automatically"/>
+                                <Button Command="{Binding AutobindCopyKeyCommand}" Content="Autobind copy key" Margin="155,2,0,0" HorizontalAlignment="Left"
+                                        ToolTip="First-time setup: pick a safe, unused key and write it into SCUM's Input.ini as the copy-location keybind, so auto-refresh never injects Ctrl (which collides with crouch/prone). Close SCUM first — it rewrites Input.ini on exit — then restart it after. A backup is saved as Input.ini.sacc.bak."/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="155,2,0,9" Text="sets a safe dedicated key in SCUM for you, avoiding keys already used in-game (close SCUM first, restart it after). Otherwise SACC just follows whatever copy-location key you've set."/>
 
                                 <Border Height="1" Background="{DynamicResource BorderBrush}" Margin="0,2,0,10"/>
                                 <CheckBox IsChecked="{Binding FlightMode}" Content="Flight mode (flight instruments + warnings)"

@@ -4,6 +4,11 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.99
+
+Auto-refresh now presses whatever key you've set for SCUM's copy-location, read straight from your Input.ini instead of assuming Ctrl+C. Rebind copy-location in SCUM to a spare key (one with no Ctrl), and the minimap's auto-refresh follows it — so it no longer injects Ctrl mid-game, where it could collide with crouch/prone.
+Added an "Autobind copy key" button (Minimap settings) for first-time setup: it picks a safe, unused key — one that isn't already a game control and won't form a dangerous combo like Alt+F4 — and writes it into SCUM's copy-location bind for you, after backing up Input.ini. Close SCUM first (it rewrites that file on exit) and restart it after. If every suggested key is already taken, it tells you and asks you to free one in SCUM yourself.
+
 ## 0.8.98
 
 Teleporting a player from the map is now confirmed for you. Each map teleport is logged on a new Effects tab and checked against your next player read — it reports "confirmed" once that player shows up at the mark, "not where expected" if they don't, or leaves it unconfirmed if no read arrives in time. Re-read players (or just wait) to assess; dry runs and teleporting yourself aren't logged.

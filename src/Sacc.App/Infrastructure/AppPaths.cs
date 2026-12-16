@@ -113,6 +113,10 @@ public static class AppPaths
     /// <summary>SCUM's client log, where #ListItems output ends up.</summary>
     public static string ScumClientLog =>
         Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SCUM", "Saved", "Logs", "SCUM.log");
+
+    /// <summary>SCUM's keybind config, where the copy-location action's key lives (read-only; SACC never writes it).</summary>
+    public static string ScumInputConfig =>
+        Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "SCUM", "Saved", "Config", "WindowsNoEditor", "Input.ini");
 }
 
 public static class FileLog

@@ -300,25 +300,62 @@ public sealed class GameLink
         return g.Found && GetForegroundWindow() == g.Window;
     }
 
+    /// <summary>The virtual-key of SCUM's default copy-location key (C), used when Input.ini can't be read.</summary>
+    public static int DefaultCopyVk => KeyInterop.VirtualKeyFromKey(Key.C);
+
     /// <summary>
-    /// Presses Ctrl+C into whatever window has focus (so the caller must check the game is foreground first).
-    /// Used by the minimap's auto-copy timer to refresh the player's position the same way a manual Ctrl+C would.
-    /// Not wrapped in the clipboard-busy guard: the game — not SACC — writes the clipboard, and the watcher must see it.
+    /// Maps a SCUM/Unreal key name (as written in Input.ini, e.g. <c>C</c>, <c>F9</c>, <c>SpaceBar</c>) to a Windows
+    /// virtual-key, or null when it isn't a key SACC can synthesise (a mouse button, a gamepad input, an unknown name).
+    /// Modifiers are not handled here — SCUM carries those as separate flags on the binding.
+    /// </summary>
+    public static int? ScumKeyVk(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return null;
+        // A few Unreal names don't match the WPF Key enum spelling; translate those, pass the rest through.
+        var n = name switch
+        {
+            "SpaceBar" => "Space",
+            "BackSpace" => "Back",
+            "Zero" => "D0", "One" => "D1", "Two" => "D2", "Three" => "D3", "Four" => "D4",
+            "Five" => "D5", "Six" => "D6", "Seven" => "D7", "Eight" => "D8", "Nine" => "D9",
+            _ => name,
+        };
+        return Enum.TryParse<Key>(n, ignoreCase: true, out var key) && key != Key.None
+            ? KeyInterop.VirtualKeyFromKey(key)
+            : null;
+    }
+
+    /// <summary>Presses SCUM's default copy-location chord (Ctrl+C).</summary>
+    public static void SendCopyChord() =>
+        SendCopyChord(ctrl: true, shift: false, alt: false, keyVk: DefaultCopyVk);
+
+    /// <summary>
+    /// Presses a copy-location key combo into whatever window has focus (so the caller must check the game is
+    /// foreground first). Used by the minimap's auto-copy timer to refresh the player's position the same way the
+    /// manual key would. Not wrapped in the clipboard-busy guard: the game — not SACC — writes the clipboard, and the
+    /// watcher must see it.
     ///
     /// Unlike the chat chords (which type into SCUM's text box and tolerate a single batched SendInput), this fires
-    /// during gameplay, where SCUM reads raw input for movement binds. A batched same-frame Ctrl+C is read there as a
-    /// bare C (crouch) before the Ctrl modifier registers, so hold Ctrl with small gaps around the C tap. Blocks ~80 ms,
-    /// so callers run it off the UI thread.
+    /// during gameplay, where SCUM reads raw input for movement binds. With a modifier held, a batched same-frame press
+    /// is read as the bare key (e.g. Ctrl+C seen as C = crouch) before the modifier registers, so hold the modifier(s)
+    /// with small gaps around the key tap. A modifier-free key (the point of rebinding copy-location to a spare key) is
+    /// a single clean tap with no gameplay collision. Blocks up to ~80 ms with modifiers, so callers run it off the UI thread.
     /// </summary>
-    public static void SendCopyChord()
+    public static void SendCopyChord(bool ctrl, bool shift, bool alt, int keyVk)
     {
-        var ctrl = KeyInterop.VirtualKeyFromKey(Key.LeftCtrl);
-        var c = KeyInterop.VirtualKeyFromKey(Key.C);
-        Send(KeyEvent(ctrl, false));                        // Ctrl down
-        Thread.Sleep(40);                                   // let the gameplay input poll see Ctrl held first,
-        Send(KeyEvent(c, false), KeyEvent(c, true));        // so Ctrl+C copies position instead of C crouching
-        Thread.Sleep(40);
-        Send(KeyEvent(ctrl, true));                         // Ctrl up
+        var mods = new List<int>(3);
+        if (ctrl) mods.Add(KeyInterop.VirtualKeyFromKey(Key.LeftCtrl));
+        if (shift) mods.Add(KeyInterop.VirtualKeyFromKey(Key.LeftShift));
+        if (alt) mods.Add(KeyInterop.VirtualKeyFromKey(Key.LeftAlt));
+
+        foreach (var m in mods) Send(KeyEvent(m, false));           // modifiers down
+        if (mods.Count > 0) Thread.Sleep(40);                       // let the gameplay input poll see them held first
+        Send(KeyEvent(keyVk, false), KeyEvent(keyVk, true));        // tap the copy-location key
+        if (mods.Count > 0)
+        {
+            Thread.Sleep(40);
+            for (var i = mods.Count - 1; i >= 0; i--) Send(KeyEvent(mods[i], true)); // modifiers up, in reverse
+        }
     }
 
     private static void TypeText(string text)

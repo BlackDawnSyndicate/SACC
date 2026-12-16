@@ -521,11 +521,126 @@ public sealed partial class MainViewModel : ObservableObject
         set { Settings.DistanceUnit = value; Raise(); Save(); }
     }
 
-    /// <summary>Press Ctrl+C in the game to copy the current position — but only when the game is focused, so SACC never steals focus.</summary>
+    /// <summary>Press SCUM's copy-location key in the game to copy the current position — but only when the game is focused, so SACC never steals focus.</summary>
     public void TryAutoCopyPosition()
     {
-        // SendCopyChord blocks ~80ms holding Ctrl around the C tap; run it off the UI thread so the tick doesn't hitch.
-        if (_game.IsGameForeground(Settings.ProcessName)) System.Threading.Tasks.Task.Run(GameLink.SendCopyChord);
+        if (!_game.IsGameForeground(Settings.ProcessName)) return;
+        var chord = ResolveCopyChord();
+        // SendCopyChord blocks up to ~80ms holding modifiers around the key tap; run it off the UI thread so the tick doesn't hitch.
+        System.Threading.Tasks.Task.Run(() => GameLink.SendCopyChord(chord.ctrl, chord.shift, chord.alt, chord.vk));
+    }
+
+    // Copy-location chord resolved from SCUM's Input.ini (default Ctrl+C), cached and only re-read when the file changes.
+    private (bool ctrl, bool shift, bool alt, int vk) _copyChord = (true, false, false, GameLink.DefaultCopyVk);
+    private long _copyChordStamp = -1;
+
+    /// <summary>
+    /// Which key SACC presses to make SCUM copy the player's location, read from the player's own keybind in Input.ini
+    /// (default Ctrl+C). Cached and re-read only when the file's timestamp changes, so it's cheap to call every tick.
+    /// Falls back to Ctrl+C — and says so — when the file is missing or the bind isn't a key SACC can synthesise.
+    /// </summary>
+    private (bool ctrl, bool shift, bool alt, int vk) ResolveCopyChord()
+    {
+        try
+        {
+            var path = AppPaths.ScumInputConfig;
+            if (!File.Exists(path)) return _copyChord; // no file: keep the current chord (Ctrl+C until proven otherwise)
+            var stamp = new FileInfo(path).LastWriteTimeUtc.Ticks;
+            if (stamp == _copyChordStamp) return _copyChord; // unchanged since we last read it
+            _copyChordStamp = stamp;
+
+            var text = File.ReadAllText(path);
+            if (!ScumInput.TryParseActionBinding(text, ScumInput.CopyLocationAction, out var b))
+            {
+                _copyChord = (true, false, false, GameLink.DefaultCopyVk);
+                Status = "Couldn't find SCUM's copy-location keybind — using the default Ctrl+C.";
+            }
+            else if (GameLink.ScumKeyVk(b.Key) is int vk)
+            {
+                _copyChord = (b.Ctrl, b.Shift, b.Alt, vk);
+                Status = $"Auto-copy uses SCUM's copy-location key: {DescribeChord(b.Ctrl, b.Shift, b.Alt, b.Key)}.";
+            }
+            else
+            {
+                // Bound, but to something SACC can't press (a mouse button, a gamepad input): don't silently press the wrong key.
+                _copyChord = (true, false, false, GameLink.DefaultCopyVk);
+                Status = $"SCUM's copy-location is bound to '{b.Key}', which SACC can't press — falling back to Ctrl+C. Rebind it to a keyboard key.";
+            }
+        }
+        catch { /* unreadable Input.ini: keep the current chord */ }
+        return _copyChord;
+    }
+
+    private static string DescribeChord(bool ctrl, bool shift, bool alt, string key)
+    {
+        var parts = new List<string>(4);
+        if (ctrl) parts.Add("Ctrl");
+        if (shift) parts.Add("Shift");
+        if (alt) parts.Add("Alt");
+        parts.Add(key);
+        return string.Join("+", parts);
+    }
+
+    private ICommand? _autobind;
+    /// <summary>First-time setup: pick a safe, unused key and write it into SCUM's Input.ini as the copy-location bind.</summary>
+    public ICommand AutobindCopyKeyCommand => _autobind ??= new RelayCommand(AutobindCopyKey);
+
+    private void AutobindCopyKey()
+    {
+        var path = AppPaths.ScumInputConfig;
+        if (!File.Exists(path))
+        {
+            Status = $"Can't find SCUM's keybind file ({path}). Run SCUM once so it creates Input.ini, then try again.";
+            return;
+        }
+        // SCUM rewrites Input.ini from memory when it exits, so editing it under a running game would be undone.
+        if (_game.Probe(Settings.ProcessName).Found)
+        {
+            Status = "Close SCUM first — it rewrites Input.ini when it exits, which would undo the autobind. Then run Autobind and start SCUM.";
+            return;
+        }
+
+        try
+        {
+            var (enc, text) = ReadIniPreservingEncoding(path);
+
+            var key = ScumInput.ChooseCopyKey(text);
+            if (key == null)
+            {
+                var top = ScumInput.SuggestedCopyKeys[0];
+                Status = $"Autobind failed: [{top}] recommended, but that key is already bound in SCUM's controls. Please set an unused key in SCUM for location detection.";
+                return;
+            }
+
+            var updated = ScumInput.WithCopyLocationBoundTo(text, key);
+            File.Copy(path, path + ".sacc.bak", overwrite: true); // keep a restore point beside the original
+            File.WriteAllText(path, updated, enc);
+
+            _copyChordStamp = -1; // make the auto-copy resolver re-read Input.ini on its next tick
+            Status = $"Autobind set SCUM's copy-location key to {key} (backup: Input.ini.sacc.bak). Restart SCUM for it to take effect — SACC will then use {key} automatically.";
+        }
+        catch (Exception ex)
+        {
+            Status = $"Autobind couldn't write Input.ini: {ex.Message}";
+        }
+    }
+
+    /// <summary>Reads Input.ini and returns an encoding that writes the file back with the same BOM (or none).</summary>
+    private static (System.Text.Encoding enc, string text) ReadIniPreservingEncoding(string path)
+    {
+        var raw = File.ReadAllBytes(path);
+        if (raw.Length >= 3 && raw[0] == 0xEF && raw[1] == 0xBB && raw[2] == 0xBF)
+        {
+            var utf8Bom = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: true);
+            return (utf8Bom, utf8Bom.GetString(raw, 3, raw.Length - 3));
+        }
+        if (raw.Length >= 2 && raw[0] == 0xFF && raw[1] == 0xFE)
+            return (System.Text.Encoding.Unicode, System.Text.Encoding.Unicode.GetString(raw, 2, raw.Length - 2));
+        if (raw.Length >= 2 && raw[0] == 0xFE && raw[1] == 0xFF)
+            return (System.Text.Encoding.BigEndianUnicode, System.Text.Encoding.BigEndianUnicode.GetString(raw, 2, raw.Length - 2));
+
+        var utf8NoBom = new System.Text.UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+        return (utf8NoBom, utf8NoBom.GetString(raw));
     }
 
     private string _search = "";
