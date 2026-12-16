@@ -22,14 +22,15 @@ public static class ScumInput
     public const string CopyLocationAction = "Mapping_CopyLocation";
 
     /// <summary>
-    /// Keys SACC may suggest for copy-location, in priority order. Each is modifier-free and chosen to be safe even
-    /// when the player happens to be physically holding Ctrl/Shift/Alt as SACC presses it — so never F4 (Alt+F4 quits
-    /// the game), never Tab/Escape (Alt+Tab / Alt+Esc / Ctrl+Esc switch or close). Pause and ScrollLock are inert keys
-    /// almost never bound in-game, so they head the list; the rest are rarely-used keys that form no dangerous system
-    /// combo. The chooser still skips any of these already bound to a control.
+    /// Keys SACC may suggest for copy-location, in priority order. Each must be (a) one SACC can actually synthesise
+    /// via SendInput, and (b) safe even when the player happens to be physically holding Ctrl/Shift/Alt as SACC presses
+    /// it. That rules out F4 (Alt+F4 quits), Tab/Escape (Alt+Tab / Alt+Esc / Ctrl+Esc), and — crucially — Pause, which
+    /// looks ideal but can't be injected (its scan code collides with NumLock). ScrollLock leads: inert, almost never
+    /// bound in-game, and a clean single-byte scan code. Then the upper function keys, then the editing-cluster keys
+    /// (injected with the extended-key flag). The chooser skips any already bound to a control.
     /// </summary>
     public static readonly string[] SuggestedCopyKeys =
-        { "Pause", "ScrollLock", "F9", "F8", "F7", "F6", "Insert", "F5", "Home", "End" };
+        { "ScrollLock", "F9", "F8", "F7", "F6", "F5", "Insert", "Delete", "Home", "End" };
 
     /// <summary>
     /// Pulls one <c>ActionMappings</c> entry (e.g. <see cref="CopyLocationAction"/>) out of the contents of

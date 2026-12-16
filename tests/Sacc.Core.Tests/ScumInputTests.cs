@@ -106,9 +106,10 @@ public class ScumInputTests
     [Fact]
     public void ChooseCopyKeyPicksFirstFreeSuggestion()
     {
-        // Pause (first choice) is taken, so the chooser should fall to ScrollLock (second choice).
-        const string ini = "ActionMappings=(ActionName=\"Mapping_Something\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key=Pause)";
-        Assert.Equal("ScrollLock", ScumInput.ChooseCopyKey(ini));
+        // The top choice is taken, so the chooser should fall to the second suggestion.
+        var top = ScumInput.SuggestedCopyKeys[0];
+        var ini = $"ActionMappings=(ActionName=\"Mapping_Something\",bShift=False,bCtrl=False,bAlt=False,bCmd=False,Key={top})";
+        Assert.Equal(ScumInput.SuggestedCopyKeys[1], ScumInput.ChooseCopyKey(ini));
     }
 
     [Fact]

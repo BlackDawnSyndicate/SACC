@@ -525,21 +525,23 @@ public sealed partial class MainViewModel : ObservableObject
     public void TryAutoCopyPosition()
     {
         if (!_game.IsGameForeground(Settings.ProcessName)) return;
-        var chord = ResolveCopyChord();
-        // SendCopyChord blocks up to ~80ms holding modifiers around the key tap; run it off the UI thread so the tick doesn't hitch.
-        System.Threading.Tasks.Task.Run(() => GameLink.SendCopyChord(chord.ctrl, chord.shift, chord.alt, chord.vk));
+        if (ResolveCopyChord() is { } chord)
+            // SendCopyChord blocks up to ~80ms holding modifiers around the key tap; run it off the UI thread so the tick doesn't hitch.
+            System.Threading.Tasks.Task.Run(() => GameLink.SendCopyChord(chord.ctrl, chord.shift, chord.alt, chord.vk));
     }
 
     // Copy-location chord resolved from SCUM's Input.ini (default Ctrl+C), cached and only re-read when the file changes.
-    private (bool ctrl, bool shift, bool alt, int vk) _copyChord = (true, false, false, GameLink.DefaultCopyVk);
+    // Null means the bound key can't be synthesised (e.g. Pause); auto-refresh then presses nothing and the status says why.
+    private (bool ctrl, bool shift, bool alt, int vk)? _copyChord = (true, false, false, GameLink.DefaultCopyVk);
     private long _copyChordStamp = -1;
 
     /// <summary>
     /// Which key SACC presses to make SCUM copy the player's location, read from the player's own keybind in Input.ini
     /// (default Ctrl+C). Cached and re-read only when the file's timestamp changes, so it's cheap to call every tick.
-    /// Falls back to Ctrl+C — and says so — when the file is missing or the bind isn't a key SACC can synthesise.
+    /// Returns null — and says so — when the bind is a key SACC can't synthesise, so auto-refresh never presses the
+    /// wrong key; manual presses of that key still work.
     /// </summary>
-    private (bool ctrl, bool shift, bool alt, int vk) ResolveCopyChord()
+    private (bool ctrl, bool shift, bool alt, int vk)? ResolveCopyChord()
     {
         try
         {
@@ -562,9 +564,9 @@ public sealed partial class MainViewModel : ObservableObject
             }
             else
             {
-                // Bound, but to something SACC can't press (a mouse button, a gamepad input): don't silently press the wrong key.
-                _copyChord = (true, false, false, GameLink.DefaultCopyVk);
-                Status = $"SCUM's copy-location is bound to '{b.Key}', which SACC can't press — falling back to Ctrl+C. Rebind it to a keyboard key.";
+                // Bound to a key SACC can't synthesise (Pause, a mouse button, a gamepad input): press nothing, not the wrong key.
+                _copyChord = null;
+                Status = $"SCUM's copy-location is '{b.Key}', which SACC can't press automatically — manual presses still work. Click \"Autobind copy key\", or set a function/ScrollLock key in SCUM.";
             }
         }
         catch { /* unreadable Input.ini: keep the current chord */ }

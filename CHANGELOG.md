@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.100
+
+Fixed auto-refresh doing nothing after Autobind: it was choosing Pause, which Windows can't send as a synthetic keypress (its code collides with NumLock), so your manual Pause worked but the timer's didn't. Autobind now prefers keys SACC can actually press — ScrollLock first, then free function keys — and skips Pause. If your copy-location is still on a key SACC can't press (like Pause), auto-refresh now says so instead of silently doing nothing; manual presses keep working. Editing-cluster keys (Insert, Home, End, …) now press correctly too.
+
 ## 0.8.99
 
 Auto-refresh now presses whatever key you've set for SCUM's copy-location, read straight from your Input.ini instead of assuming Ctrl+C. Rebind copy-location in SCUM to a spare key (one with no Ctrl), and the minimap's auto-refresh follows it — so it no longer injects Ctrl mid-game, where it could collide with crouch/prone.

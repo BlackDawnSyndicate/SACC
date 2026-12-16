@@ -283,10 +283,23 @@ public sealed class GameLink
             ki = new KEYBDINPUT
             {
                 wScan = (ushort)MapVirtualKey((uint)vk, MAPVK_VK_TO_VSC),
-                dwFlags = KEYEVENTF_SCANCODE | (up ? KEYEVENTF_KEYUP : 0),
+                dwFlags = KEYEVENTF_SCANCODE | (IsExtendedKey(vk) ? KEYEVENTF_EXTENDEDKEY : 0) | (up ? KEYEVENTF_KEYUP : 0),
             },
         },
     };
+
+    // Keys on the E0-prefixed part of the keyboard (editing/arrow cluster, right-hand modifiers, NumLock, numpad divide,
+    // PrintScreen). Without the extended flag, Windows maps their scan code to the numeric-keypad twin — e.g. Insert
+    // would arrive as Numpad0 — so a copy-location bind on one of these keys wouldn't register.
+    private static bool IsExtendedKey(int vk) => vk is
+        0x2D or 0x2E or                 // Insert, Delete
+        0x24 or 0x23 or                 // Home, End
+        0x21 or 0x22 or                 // PageUp, PageDown
+        0x25 or 0x26 or 0x27 or 0x28 or // Left, Up, Right, Down
+        0xA3 or 0xA5 or                 // Right Ctrl, Right Alt
+        0x90 or                         // NumLock
+        0x6F or                         // Numpad Divide
+        0x2C;                           // PrintScreen
 
     private static void Tap(int vk) => Send(KeyEvent(vk, false), KeyEvent(vk, true));
 
@@ -311,11 +324,16 @@ public sealed class GameLink
     public static int? ScumKeyVk(string? name)
     {
         if (string.IsNullOrWhiteSpace(name)) return null;
+        // Pause/Break can't be synthesised: MapVirtualKey hands it NumLock's scan code, and the real key needs a
+        // multi-byte E1 sequence SendInput can't express. Report it as not injectable so callers warn instead of
+        // silently tapping NumLock.
+        if (name.Equals("Pause", StringComparison.OrdinalIgnoreCase)) return null;
         // A few Unreal names don't match the WPF Key enum spelling; translate those, pass the rest through.
         var n = name switch
         {
             "SpaceBar" => "Space",
             "BackSpace" => "Back",
+            "ScrollLock" => "Scroll",
             "Zero" => "D0", "One" => "D1", "Two" => "D2", "Three" => "D3", "Four" => "D4",
             "Five" => "D5", "Six" => "D6", "Seven" => "D7", "Eight" => "D8", "Nine" => "D9",
             _ => name,
