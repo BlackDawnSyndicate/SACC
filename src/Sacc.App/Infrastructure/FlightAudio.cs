@@ -8,8 +8,8 @@ namespace Sacc.App.Infrastructure;
 /// <summary>
 /// Plays the flight-mode GPWS/stall callouts. A single WPF <see cref="MediaPlayer"/> cycles a clip program while one
 /// or more alarms are active and stops when they clear. When several alarms fire at once the program announces them
-/// all in turn (terrain: warble → "terrain"; sink rate: "sink rate"; pull up: "pull up", when not stalled and at least
-/// two of altitude/terrain/sink rate are active; stall: warble → "stall"), concatenated in that order
+/// all in turn (terrain: warble → "terrain"; sink rate: "sink rate"; pull up: "pull up", when not stalled and terrain
+/// is active or any two of altitude/terrain/sink rate are active; stall: warble → "stall"), concatenated in that order
 /// and looped, so no hazard is masked. Clips resolve from the user's flight
 /// folder first, then the bundled set (<see cref="AppPaths.FlightClip"/>), so a player can drop in their own WAVs.
 /// Create and drive this on the UI thread — MediaPlayer is a DispatcherObject.
