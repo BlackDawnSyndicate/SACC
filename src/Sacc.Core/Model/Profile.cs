@@ -296,6 +296,11 @@ public sealed class Settings
     public bool FlightSinkRateAudio { get; set; } = true;
     /// <summary>Play the "stall" callout.</summary>
     public bool FlightStallAudio { get; set; } = true;
+    /// <summary>Attitude-indicator source. False (default) = Camera: real pitch/bank/heading from the view rotator in
+    /// SCUM's copy — exact in first-person, but level/flat in a third-person free-look. True = estimate from motion:
+    /// flight-path pitch, bank inferred from turn rate (coordinated turn), heading from course over ground — works in
+    /// any camera but is an approximation.</summary>
+    public bool FlightAttitudeFromMotion { get; set; }
 
     /// <summary>Global hotkey that toggles flight mode (piloting) on/off, even while SCUM has focus. Stored as a
     /// <see cref="Sacc.Core.Hotkey"/> string; empty = unbound. Pick a combo the game doesn't use — a bound hotkey is

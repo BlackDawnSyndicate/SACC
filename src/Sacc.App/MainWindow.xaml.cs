@@ -110,6 +110,7 @@ public partial class MainWindow : Window
     private readonly System.Diagnostics.Stopwatch _flightClock = System.Diagnostics.Stopwatch.StartNew();
     private Vec3? _prevFlightPos;
     private double _prevFlightT;
+    private double? _prevFlightCourse;   // last valid course, for the motion-estimated (coordinated-turn) bank
     private bool _airborne;
     private FlightAlarms _lastAlarms = FlightAlarms.None;   // last evaluated warnings, re-sounded when an audio toggle changes
 
@@ -249,19 +250,34 @@ public partial class MainWindow : Window
     {
         if (_minimap == null) return;
         _minimap.SetFlightMode(_vm.FlightMode);
-        if (!_vm.FlightMode) { _flightAudio.Stop(); _prevFlightPos = null; _airborne = false; return; }
+        if (!_vm.FlightMode) { _flightAudio.Stop(); _prevFlightPos = null; _prevFlightCourse = null; _airborne = false; return; }
 
         var now = _flightClock.Elapsed.TotalSeconds;
+        var dt = now - _prevFlightT;
         var dyn = _prevFlightPos is { } prev
             ? FlightDynamics.From(prev, _prevFlightT, loc, now)
             : FlightDynamics.Invalid;
         _prevFlightPos = loc;
         _prevFlightT = now;
 
+        // "Estimate from motion" bank: infer a coordinated-turn bank from how fast the course is turning. Needs two
+        // successive valid courses; a gap (invalid dyn) breaks the chain so we never infer a turn across stale fixes.
+        double? inferredBank = null;
+        if (dyn.Valid)
+        {
+            if (_prevFlightCourse is { } pc && dt > 0)
+            {
+                var diff = ((dyn.CourseDeg - pc + 540.0) % 360.0) - 180.0;   // [-180,180], + = turning right
+                inferredBank = CoordinatedTurn.BankDegrees(dyn.GroundSpeedKmh, diff / dt);
+            }
+            _prevFlightCourse = dyn.CourseDeg;
+        }
+        else _prevFlightCourse = null;
+
         var ground = _vm.MapTerrainGrid?.At(loc.X, loc.Y);
         var aglM = Sacc.Core.Altitude.AglMetres(loc.Z, ground);
         var mslM = Sacc.Core.Altitude.MslMetres(loc.Z);
-        _minimap.SetFlight(dyn, aglM, mslM, rot);
+        _minimap.SetFlight(dyn, aglM, mslM, rot, inferredBank, _vm.FlightAttitudeFromMotion);
 
         _airborne = ComputeAirborne(aglM, dyn);
         // Unknown airspeed/ground speed (no valid fix pair yet) must never trip the stall or the stopped-landing
@@ -330,12 +346,14 @@ public partial class MainWindow : Window
     {
         if (_minimap == null) return;
         _minimap.SetFlightMode(_vm.FlightMode);
-        if (!_vm.FlightMode) { _flightAudio.Stop(); _lastAlarms = FlightAlarms.None; _prevFlightPos = null; _airborne = false; return; }
+        if (!_vm.FlightMode) { _flightAudio.Stop(); _lastAlarms = FlightAlarms.None; _prevFlightPos = null; _prevFlightCourse = null; _airborne = false; return; }
         if (_lastPos is { } p)
         {
             var ground = _vm.MapTerrainGrid?.At(p.X, p.Y);
+            // No new fix here, so no fresh motion estimate; the next real fix refreshes pitch/bank/heading.
             _minimap.SetFlight(FlightDynamics.Invalid,
-                Sacc.Core.Altitude.AglMetres(p.Z, ground), Sacc.Core.Altitude.MslMetres(p.Z), _lastRot);
+                Sacc.Core.Altitude.AglMetres(p.Z, ground), Sacc.Core.Altitude.MslMetres(p.Z),
+                _lastRot, null, _vm.FlightAttitudeFromMotion);
         }
         // A sound toggle (master or per-alarm) routes here via MinimapChanged; re-sound the current alarms at once.
         ApplyFlightAudio();

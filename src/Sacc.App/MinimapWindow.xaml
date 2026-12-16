@@ -78,7 +78,7 @@
                 <Grid x:Name="FlightPanel" Visibility="Collapsed">
                     <!-- heading (top center) -->
                     <Border Style="{StaticResource InstrBox}" HorizontalAlignment="Center" VerticalAlignment="Top"
-                            ToolTip="Heading — where the nose points (yaw from SCUM's position copy). Falls back to course over ground (direction of travel) when a copy carries no orientation.">
+                            ToolTip="Heading. Camera mode: where your view points (yaw from SCUM's copy; = the nose in first-person). Motion mode: course over ground (direction of travel). Pick the source under Flight mode in Settings.">
                         <StackPanel>
                             <TextBlock Style="{StaticResource InstrLabel}" Text="HDG"/>
                             <TextBlock x:Name="HdgValue" Style="{StaticResource InstrValue}" Text="---"/>
@@ -125,12 +125,12 @@
                             </StackPanel>
                         </Border>
                     </StackPanel>
-                    <!-- attitude indicator (bottom center): real pitch + bank from the copied rotator (flight-path pitch
-                         fallback when a fix carries no rotation); heading. Card pitches (translate) then banks about its
+                    <!-- attitude indicator (bottom center): pitch + bank, from either the copied view rotator (Camera
+                         mode) or motion estimate (Motion mode); heading. Card pitches (translate) then banks about its
                          centre (rotate) — the fixed yellow wings read against it like a real artificial horizon. -->
                     <Border Width="96" Height="96" CornerRadius="48" ClipToBounds="True" HorizontalAlignment="Center"
                             VerticalAlignment="Bottom" Margin="0,0,0,10" Background="#101418" BorderBrush="#5FCB6B" BorderThickness="1"
-                            ToolTip="Attitude — real pitch and bank (roll), read from the rotator in SCUM's position copy, plus heading. Falls back to flight-path pitch with wings level if a copy carries no orientation (e.g. an older manual paste).">
+                            ToolTip="Attitude — pitch and bank. Camera mode: the real orientation from SCUM's copied view rotator (exact in first-person; a third-person free-look reads your camera, so the horizon stays level). Motion mode: flight-path pitch with bank estimated from your turn rate, so it works in any view but is approximate. Pick the source under Flight mode in Settings.">
                         <Grid ClipToBounds="True">
                             <Canvas x:Name="AttCard" Width="160" Height="400" HorizontalAlignment="Center" VerticalAlignment="Center">
                                 <Canvas.RenderTransform>

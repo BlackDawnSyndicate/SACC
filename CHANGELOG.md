@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.103
+
+Added a choice of attitude source for the flight HUD (Flight mode settings). The orientation SCUM copies is your camera, not the aircraft — so in third person the horizon stayed level no matter how you banked. Leave "Estimate attitude from motion" off to keep the real camera attitude (exact in first person), or turn it on to estimate pitch, bank and heading from your movement instead, so the horizon works in any view (approximate, but it banks in third person too).
+
 ## 0.8.102
 
 The flight-mode heading (HDG) now reads where your nose is actually pointing, taken from the orientation in SCUM's copied position, instead of your direction of travel. When you're crabbing or drifting the two differ, and HDG now shows the true heading. Without orientation in a copy it falls back to course over ground as before. (The minimap still rotates to your direction of travel.)

@@ -267,6 +267,14 @@ public sealed partial class MainViewModel : ObservableObject
         set { Settings.FlightMode = value; Raise(); Save(); MinimapChanged?.Invoke(); }
     }
 
+    /// <summary>Attitude source: false = Camera (real view rotator, exact in first-person), true = estimate from motion
+    /// (flight-path pitch, bank from turn rate, course heading — works in any view but approximate).</summary>
+    public bool FlightAttitudeFromMotion
+    {
+        get => Settings.FlightAttitudeFromMotion;
+        set { Settings.FlightAttitudeFromMotion = value; Raise(); Save(); MinimapChanged?.Invoke(); }
+    }
+
     /// <summary>Raised when a global-hotkey binding changes, so the window owner re-registers the system hotkeys.</summary>
     public event Action? HotkeysChanged;
 

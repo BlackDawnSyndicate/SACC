@@ -102,13 +102,15 @@ public partial class MinimapWindow : Window
     /// <summary>
     /// Update the flight instruments. Altitudes and vertical speed read in aviation units (feet, feet/minute)
     /// regardless of the app's height-unit setting. Altitudes always show; airspeed, ground speed and vertical speed
-    /// show only when the fix pair is <see cref="FlightDynamics.Valid"/> (regular fixes), else "—". Heading shows where
-    /// the nose points (the rotator's yaw) when a copy carries orientation, else course over ground. The attitude card
-    /// shows the real <paramref name="attitude"/> (pitch +
-    /// bank) from SCUM's copied rotator when present; otherwise it falls back to the motion-derived flight-path angle
-    /// for pitch and keeps the wings level. Pitch translates 2 px per degree, clamped to ±40°; bank rotates the card.
+    /// show only when the fix pair is <see cref="FlightDynamics.Valid"/> (regular fixes), else "—". The attitude card
+    /// and heading have two sources chosen by <paramref name="fromMotion"/>: Camera (false) uses the real view
+    /// <paramref name="attitude"/> rotator from SCUM's copy (nose yaw for heading), falling back to flight-path pitch /
+    /// wings level / course when a copy has none; Motion (true) uses the flight-path angle for pitch,
+    /// <paramref name="inferredBankDeg"/> for bank and course over ground for heading, so it works in any camera view.
+    /// Pitch translates 2 px per degree, clamped to ±40°; bank rotates the card.
     /// </summary>
-    public void SetFlight(FlightDynamics d, double? aglMetres, double mslMetres, Attitude? attitude = null)
+    public void SetFlight(FlightDynamics d, double? aglMetres, double mslMetres,
+                          Attitude? attitude = null, double? inferredBankDeg = null, bool fromMotion = false)
     {
         FltMslValue.Text = Units.FormatHeight(mslMetres, HeightUnit.Feet);
         FltAglValue.Text = aglMetres is { } agl ? Units.FormatHeight(agl, HeightUnit.Feet) : "—";
@@ -125,17 +127,29 @@ public partial class MinimapWindow : Window
             FltVsValue.Text = "—";
         }
 
-        // Prefer the real nose attitude from the copied rotator; else the flight-path angle (pitch only), else level.
-        var pitchDeg = attitude?.PitchDeg ?? (d.Valid ? d.FlightPathAngleDeg : 0.0);
+        // Motion mode: attitude estimated from movement (flight-path pitch, bank inferred from turn rate) — works in
+        // any camera. Camera mode (default): the real view rotator from the copy, with the motion-derived pitch and
+        // wings-level as the fallback when a copy carries no rotator.
+        double pitchDeg, rollDeg;
+        if (fromMotion)
+        {
+            pitchDeg = d.Valid ? d.FlightPathAngleDeg : 0.0;
+            rollDeg = inferredBankDeg ?? 0.0;
+        }
+        else
+        {
+            pitchDeg = attitude?.PitchDeg ?? (d.Valid ? d.FlightPathAngleDeg : 0.0);
+            rollDeg = attitude?.RollDeg ?? 0.0;
+        }
         AttPitch.Y = Math.Max(-40.0, Math.Min(40.0, pitchDeg)) * 2.0;
         // Right bank (roll positive) tilts the horizon so its right edge rises → rotate the card counter-clockwise.
-        AttRoll.Angle = -(attitude?.RollDeg ?? 0.0);
+        AttRoll.Angle = -rollDeg;
 
-        // Heading: prefer where the nose points (the rotator's yaw), fall back to course over ground (_heading) with
-        // no rotator. The yaw is turned into a world forward vector and run through the map's own projection, so it
-        // reads on the same compass as course (no guessed north offset); in a crab the two legitimately differ.
+        // Heading: Motion mode uses course over ground (_heading, kept across stationary samples). Camera mode uses
+        // where the view points (the rotator's yaw), turned into a world forward vector and run through the map's own
+        // projection so it reads on the same compass as course; it falls back to _heading when a copy has no rotator.
         var headingDeg = _heading;
-        if (attitude is { } att && MiniMap.SelfPosition is { } here)
+        if (!fromMotion && attitude is { } att && MiniMap.SelfPosition is { } here)
         {
             var yawRad = att.YawDeg * Math.PI / 180.0;
             var nose = MiniMap.MapBearing(here,
