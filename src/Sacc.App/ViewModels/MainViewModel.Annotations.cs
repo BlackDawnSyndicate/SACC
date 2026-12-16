@@ -134,12 +134,12 @@ public sealed partial class MainViewModel
     public ICommand DeleteAnnotationCommand => _deleteAnn ??= new RelayCommand(p =>
     {
         var vm = (p as AnnotationVM) ?? _selectedAnnotation;
-        if (vm == null || _annLayer == null) return;
+        if (vm == null || _annLayer == null || vm.Model.Locked) return;
         _annLayer.Shapes.Remove(vm.Model);
         SelectedAnnotation = null;
         AnnotationSelectPush?.Invoke(null);
         CommitAnnotations();
-    }, p => (p as AnnotationVM ?? _selectedAnnotation) != null);
+    }, p => (p as AnnotationVM ?? _selectedAnnotation) is { Model.Locked: false });
 
     /// <summary>Called by the map after a vertex/shape edit: bank it for undo, save, and refresh the list if the count changed.</summary>
     public void AnnotationEdited() => CommitAnnotations();
@@ -272,6 +272,13 @@ public sealed class AnnotationVM : ObservableObject
     {
         get => Model.Color;
         set { if (Model.Color == value) return; Model.Color = value ?? ""; Raise(); _changed(); }
+    }
+
+    /// <summary>Locked shapes can't be reshaped, moved or deleted; the lock button in the list sets this.</summary>
+    public bool Locked
+    {
+        get => Model.Locked;
+        set { if (Model.Locked == value) return; Model.Locked = value; Raise(); _changed(); }
     }
 
     public bool IsPath => Model.Geometry == AnnotationGeometry.Path;

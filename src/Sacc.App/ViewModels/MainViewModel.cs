@@ -34,6 +34,8 @@ public sealed partial class MainViewModel : ObservableObject
         _confirmDontShowAgain = confirmDontShowAgain ?? (msg => (confirm(msg), false));
         _profile = LoadProfile();
         if (AppPaths.IsPlayerEdition) _profile.Settings.PlayerMode = true;   // --player / SACC_PLAYER forces player mode on at startup
+        PnutServerList.MigrateFromFlat(_profile.Settings);   // a connection typed before saved servers becomes one saved server
+        InitPnutServers();
 
         Players = new(_profile.Players);
         Flags = new(_profile.Flags);
@@ -95,7 +97,7 @@ public sealed partial class MainViewModel : ObservableObject
         RemoveFavoriteVehicleCommand = new RelayCommand(o => { if (o is string s) { FavoriteVehicles.Remove(s); RebuildItemCatalog(); Save(); } });
 
         ResendCommand = new AsyncCommand(o => o is HistoryEntry h ? ExecuteAsync(new[] { h.Text }) : Task.CompletedTask);
-        ToFreeformCommand = new RelayCommand(o => { if (o is HistoryEntry h) FreeformText = h.Text; });
+        ToFreeformCommand = new RelayCommand(o => { if (o is HistoryEntry h) FreeformText = h.Text; NavigateRequested?.Invoke("Console"); });
         ClearHistoryCommand = new RelayCommand(() => { History.Clear(); Save(); });
 
         SaveSettingsCommand = new RelayCommand(() => { Save(); Status = "Settings saved."; });
@@ -157,7 +159,6 @@ public sealed partial class MainViewModel : ObservableObject
 
     public string AppTitle => $"{EditionName} — {EditionTagline} {typeof(MainViewModel).Assembly.GetName().Version?.ToString(3)}";
     public bool SelfElevated => GameLink.SelfElevated;
-    public IEnumerable<InputMode> InputModes => Enum.GetValues<InputMode>();
 
     private string _status = "Ready.";
     public string Status { get => _status; set => Set(ref _status, value); }
@@ -175,6 +176,34 @@ public sealed partial class MainViewModel : ObservableObject
     {
         get => Settings.DryRun;
         set { Settings.DryRun = value; Raise(); Save(); }
+    }
+
+    /// <summary>Header Settings menu: developer settings switch. On shows the Developer Options button.</summary>
+    public bool ShowDeveloperOptions
+    {
+        get => Settings.ShowDeveloperOptions;
+        set { Settings.ShowDeveloperOptions = value; Raise(); Save(); }
+    }
+
+    /// <summary>Developer Options → Input mode. Typed is the default; Paste puts the line on the clipboard and presses Ctrl+V.</summary>
+    public bool InputModeTyped
+    {
+        get => Settings.InputMode == InputMode.Type;
+        set { if (value) SetInputMode(InputMode.Type); }
+    }
+
+    public bool InputModePaste
+    {
+        get => Settings.InputMode == InputMode.Paste;
+        set { if (value) SetInputMode(InputMode.Paste); }
+    }
+
+    private void SetInputMode(InputMode mode)
+    {
+        Settings.InputMode = mode;
+        Raise(nameof(InputModeTyped));
+        Raise(nameof(InputModePaste));
+        Save();
     }
 
     public bool AlwaysOnTop
@@ -329,6 +358,24 @@ public sealed partial class MainViewModel : ObservableObject
         get => Math.Round(Sacc.Core.Units.ToFeet(Settings.FlightTerrainWarnAglM));
         set { Settings.FlightTerrainWarnAglM = Math.Max(0, Sacc.Core.Units.FeetToMetres(value)); Raise(); Raise(nameof(FlightTerrainWarnAglM)); Save(); }
     }
+
+    /// <summary>Predictive terrain warning look-ahead, in seconds: how far ahead along the flight path the ground is checked.
+    /// Clamped to 1–60 s so a typo can't turn the check off or make it crawl.</summary>
+    public double FlightLookaheadS
+    {
+        get => Settings.FlightLookaheadS;
+        set { Settings.FlightLookaheadS = Math.Clamp(value, 1, 60); Raise(); Save(); }
+    }
+
+    /// <summary>Predictive terrain warning clearance in feet (aviation units): the flight path must keep this height above
+    /// the ground. Stored in metres; clamped to 0–1000 ft.</summary>
+    public double FlightClearanceFt
+    {
+        get => Math.Round(Sacc.Core.Units.ToFeet(Settings.FlightClearanceM));
+        set { Settings.FlightClearanceM = Math.Clamp(Sacc.Core.Units.FeetToMetres(value), 0, Sacc.Core.Units.FeetToMetres(1000)); Raise(); Raise(nameof(FlightClearanceM)); Save(); }
+    }
+
+    public double FlightClearanceM => Settings.FlightClearanceM;
 
     public double FlightStallSpeedKmh
     {
@@ -520,6 +567,7 @@ public sealed partial class MainViewModel : ObservableObject
         set
         {
             if (!Set(ref _selectedPlayer, value)) return;
+            if (value != null) NoteTarget(TargetKind.Player);
             CommandManager.InvalidateRequerySuggested();
             Raise(nameof(MapTarget));
             Raise(nameof(TeleportHereHeader));
@@ -663,6 +711,7 @@ public sealed partial class MainViewModel : ObservableObject
         try
         {
             _catalog = JsonStore.LoadCatalog(AppPaths.ActiveCatalog);
+            LoadCustomCommands();
             Status = syncNote ?? $"Loaded {_catalog.Commands.Count} commands from {AppPaths.ActiveCatalog}.";
         }
         catch (Exception ex) when (ex is IOException or System.Text.Json.JsonException or InvalidDataException)
@@ -689,9 +738,20 @@ public sealed partial class MainViewModel : ObservableObject
     private string DefaultFor(ParamDef p) =>
         p.Kind == ParamKind.Player && SelectedPlayer != null ? SelectedPlayer.SteamId : p.Default ?? "";
 
-    private TemplateRenderer.Result? BuildPreview() =>
-        SelectedCommand == null ? null
-        : TemplateRenderer.Render(SelectedCommand, Fields.ToDictionary(f => f.Def.Name, f => (string?)f.Value));
+    private TemplateRenderer.Result? BuildPreview()
+    {
+        if (SelectedCommand == null) return null;
+        // Typed placeholders use what you typed; the rest are filled from your position or the current target right now.
+        var values = Fields.ToDictionary(f => f.Def.Name, f => (string?)f.Value);
+        var problems = new List<string>();
+        foreach (var f in Fields.Where(f => f.Def.Source != ParamSource.Typed))
+        {
+            values[f.Def.Name] = ResolveSourceValue(f.Def, out var problem);
+            if (problem != null) problems.Add(problem);
+        }
+        var r = TemplateRenderer.Render(SelectedCommand, values);
+        return problems.Count == 0 ? r : new TemplateRenderer.Result(r.Text, r.Errors.Concat(problems).ToList());
+    }
 
     private void UpdatePreview()
     {

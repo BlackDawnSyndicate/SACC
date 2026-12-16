@@ -26,11 +26,14 @@ public sealed partial class MapView
     private static readonly Brush SaltWaterFill = Frozen(new SolidColorBrush(Color.FromArgb(0x7A, 0x2E, 0x6C, 0xA6)));
     private static readonly Pen WaterOutlinePen = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0xC0, 0x3D, 0x9B, 0xE0)), 1.3));
 
-    private void DrawEditableWater(DrawingContext dc, AnnotationLayer overlay)
+    // Draws the hand-edited water shapes of one kind: saltwater (sea) and/or freshwater (rivers, lakes). Each layer
+    // toggle passes only its own kind, so the sea and freshwater overlays stay independent.
+    private void DrawEditableWater(DrawingContext dc, AnnotationLayer overlay, bool salt, bool fresh)
     {
         if (_projection == null) return;
         foreach (var f in overlay.Shapes)
         {
+            if (f.IsSalt ? !salt : !fresh) continue;
             if (f.Points.Count < 2) continue;
             var pts = f.Points.Select(ScreenOf).ToList();
             if (f.IsArea)

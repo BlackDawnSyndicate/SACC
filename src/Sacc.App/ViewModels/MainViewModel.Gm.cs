@@ -186,7 +186,14 @@ public sealed partial class MainViewModel
             }
             catch (Exception ex) when (ex is IOException or InvalidDataException)
             {
-                FileLog.Write("WARN", $"Terrain grid unreadable: {ex.Message}");
+                // A Git LFS pointer (a few lines of text) is the usual cause when the grid came from a source archive.
+                var active = AppPaths.ActiveTerrain;
+                var pointer = File.Exists(active) && new FileInfo(active).Length < 4096
+                              && File.ReadAllText(active).StartsWith("version https://git-lfs", StringComparison.Ordinal);
+                var detail = pointer
+                    ? "the file is a Git LFS pointer, not terrain data. Run 'git lfs pull', or load a grid with Terrain: Load…"
+                    : ex.Message;
+                FileLog.Write("WARN", $"Terrain grid unreadable: {detail}");
             }
             return _terrain;
         }
@@ -195,6 +202,11 @@ public sealed partial class MainViewModel
     public string GmTerrainLabel => Terrain is { } t
         ? FormattableString.Invariant($"Terrain grid: {t.Width}×{t.Height}, {t.CellSizeCm / 100:0.#} m cells{(_terrainIsBundled ? " (bundled)" : "")}")
         : "Terrain grid: none loaded";
+
+    /// <summary>TacHUD warning while no terrain grid is readable: the altitude and terrain callouts need one, so say why they're quiet.</summary>
+    public string TerrainGridStatus => Terrain is null
+        ? "No terrain grid is loaded, so the altitude and terrain callouts can't fire. Load one from Map → GM spawn → Terrain: Load…"
+        : "";
 
     /// <summary>The landscape grid's exact ground height, when a grid is loaded; the top source under a set height.</summary>
     private (double Z, string Source)? TerrainGround(Vec3 p)
@@ -228,6 +240,7 @@ public sealed partial class MainViewModel
             _terrainTried = true;
             _terrainIsBundled = false;
             Raise(nameof(GmTerrainLabel));
+            Raise(nameof(TerrainGridStatus));
             UpdateGmSpot();
             Status = $"Loaded terrain grid: {grid.Width}×{grid.Height}, {grid.FilledCells:N0} cells with ground.";
         }
@@ -253,6 +266,7 @@ public sealed partial class MainViewModel
         _terrain = null;
         _terrainTried = false; // re-resolve on next use: picks up the bundled grid if there is one
         Raise(nameof(GmTerrainLabel));
+        Raise(nameof(TerrainGridStatus));
         UpdateGmSpot();
     });
 

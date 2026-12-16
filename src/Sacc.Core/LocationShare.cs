@@ -1,6 +1,7 @@
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using Sacc.Core.Updates;
 
 namespace Sacc.Core;
 
@@ -79,6 +80,16 @@ public sealed record SharedLocation
     /// <summary>A preset status tag (Mayday / Need a Ride / none). Drives the marker's alert icon on friends' maps.</summary>
     public ShareStatusTag Tag { get; init; } = ShareStatusTag.None;
 
+    /// <summary>The SACC version the sharer is running (e.g. "0.8.92"). Blank when the sender did not say.</summary>
+    public string Version { get; init; } = "";
+    /// <summary>The SHA-256 of the SACC.exe the sharer is running, as 64 hex characters. Blank when the sender did not say.</summary>
+    public string Hash { get; init; } = "";
+
+    /// <summary>True when the sender states a valid version and a well-formed build hash. This checks the form of the
+    /// claim only: anyone can write a hash, so a verified sender is not thereby authentic. Compare the hash with the
+    /// one published for that version.</summary>
+    public bool IsVerified => UpdateCheck.TryParseVersion(Version, out _) && UpdateCheck.IsValidSha256Hex(Hash);
+
     /// <summary>Whether this fix is older than <paramref name="maxAge"/> as of <paramref name="now"/> (drop it off the map).</summary>
     public bool IsStale(DateTimeOffset now, TimeSpan maxAge) => now - Updated > maxAge;
 
@@ -113,6 +124,8 @@ public static class LocationShare
         public byte? G { get; set; }  // depart reason (1=stopped, 2=closed), omitted on a live fix
         public string? Ms { get; set; }  // status message (≤144 bytes), omitted when empty
         public byte? St { get; set; }  // status tag (1=mayday, 2=need-a-ride), omitted when none
+        public string? V { get; set; }  // SACC version the sender runs, omitted when blank
+        public string? H { get; set; }  // SHA-256 of the sender's SACC.exe (hex), omitted when blank
     }
 
     /// <summary>The cap on a sharer's status message, in UTF-8 bytes.</summary>
@@ -145,6 +158,8 @@ public static class LocationShare
             G = loc.Depart == DepartReason.None ? null : (byte)loc.Depart,
             Ms = string.IsNullOrEmpty(loc.Status) ? null : ClampStatus(loc.Status),
             St = loc.Tag == ShareStatusTag.None ? null : (byte)loc.Tag,
+            V = string.IsNullOrEmpty(loc.Version) ? null : loc.Version,
+            H = string.IsNullOrEmpty(loc.Hash) ? null : loc.Hash.ToLowerInvariant(),
         };
         return Prefix + JsonSerializer.Serialize(dto, Options);
     }
@@ -171,6 +186,8 @@ public static class LocationShare
                 Depart = dto.G is 1 ? DepartReason.Stopped : dto.G is 2 ? DepartReason.Closed : DepartReason.None,
                 Status = ClampStatus(dto.Ms),
                 Tag = dto.St is 1 ? ShareStatusTag.Mayday : dto.St is 2 ? ShareStatusTag.NeedRide : ShareStatusTag.None,
+                Version = (dto.V ?? "").Trim(),
+                Hash = (dto.H ?? "").Trim().ToLowerInvariant(),
             };
         }
         catch (JsonException)

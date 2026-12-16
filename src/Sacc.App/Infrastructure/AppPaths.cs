@@ -63,6 +63,10 @@ public static class AppPaths
 
     public static string ActiveCatalog => File.Exists(UserCatalog) ? UserCatalog : BundledCatalog;
 
+    /// <summary>Console commands you define yourself (Developer Options → Console → New custom command). Kept apart from
+    /// commands.json so catalog syncs never touch them.</summary>
+    public static string UserCustomCommands => Path.Combine(Root, "custom-commands.json");
+
     /// <summary>SAH item id → spawn code table used to import SAH packs; a copy in the data folder overrides the bundled one.</summary>
     public static string ActiveSahItemMap =>
         File.Exists(Path.Combine(Root, "sah-item-ids.json"))

@@ -232,4 +232,26 @@ public class AnnotationLayerTests
         Assert.Equal("L", original.Label);
         Assert.Equal("a", clone.Id);
     }
+
+    [Fact]
+    public void LockedFlagRoundTripsAndOlderFilesReadUnlocked()
+    {
+        const string json = """
+            {"type":"FeatureCollection","features":[
+              {"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[0,0],[100,0],[100,100],[0,0]]]},
+               "properties":{"id":"a-1","label":"Locked","locked":true}},
+              {"type":"Feature","geometry":{"type":"Polygon","coordinates":[[[0,0],[100,0],[100,100],[0,0]]]},
+               "properties":{"id":"a-2","label":"Old"}}
+            ]}
+            """;
+        var layer = ReadJson(json);
+        Assert.True(layer.Shapes[0].Locked);
+        Assert.False(layer.Shapes[1].Locked);
+
+        var written = WriteJson(layer);
+        Assert.Contains("\"locked\": true", written);
+        Assert.Equal(1, System.Text.RegularExpressions.Regex.Matches(written, "\"locked\"").Count);
+        Assert.True(ReadJson(written).Shapes[0].Locked);
+        Assert.False(ReadJson(written).Shapes[1].Locked);
+    }
 }

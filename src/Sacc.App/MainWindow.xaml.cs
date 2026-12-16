@@ -37,6 +37,13 @@ public partial class MainWindow : Window
 
         _vm.PlayerModeChanged += ApplyEditionLayout;
         ApplyEditionLayout(_vm.IsPlayerEdition);
+
+        // Once the window is up, ask GitHub for a newer release (the setting can turn this off).
+        Loaded += async (_, _) =>
+        {
+            RunFirstTimeSetup();   // asked once: whether to share your location, and which server to use
+            await CheckForUpdatesAtStartupAsync();
+        };
     }
 
     private double _rightBarWidth = 320, _leftPanelWidth = 270;
@@ -179,9 +186,6 @@ public partial class MainWindow : Window
     private void ClearAutoCopyHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyAutoCopy = "";
     private void ClearZoomInHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyZoomIn = "";
     private void ClearZoomOutHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyZoomOut = "";
-    private void ClearGodModeHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyGodMode = "";
-    private void ClearImmortalityHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyImmortality = "";
-    private void ClearInfiniteAmmoHotkey_Click(object sender, RoutedEventArgs e) => _vm.HotkeyInfiniteAmmo = "";
 
     // Start/stop the auto Ctrl+C timer to match the current settings.
     private void ApplyAutoCopy()
@@ -276,7 +280,8 @@ public partial class MainWindow : Window
             var course = dyn.CourseDeg * Math.PI / 180.0;
             var gsMs = dyn.GroundSpeedKmh / 3.6;
             var predicted = TerrainPrediction.Evaluate(groundM, loc.X / 100.0, loc.Y / 100.0, loc.Z / 100.0,
-                                                       gsMs * Math.Sin(course), gsMs * Math.Cos(course), dyn.VerticalSpeedMs);
+                                                       gsMs * Math.Sin(course), gsMs * Math.Cos(course), dyn.VerticalSpeedMs,
+                                                       lookaheadS: _vm.FlightLookaheadS, clearanceM: _vm.FlightClearanceM);
             terrain = predicted.Warn;
         }
         _lastAlarms = alarms.WithTerrain(terrain);
@@ -288,11 +293,15 @@ public partial class MainWindow : Window
     private void ApplyFlightAudio()
     {
         var a = _lastAlarms;
+        // Pull up is derived from the raw alarms (a muted sink-rate or terrain callout still counts toward it) and is
+        // silenced by the terrain/pull-up toggle.
+        // The terrain callout still sounds during a stall; only pull up is held back (FlightAlarms.PullUp).
         var audible = new FlightAlarms(
             a.Altitude && _vm.FlightAltitudeAudio,
             a.Terrain && _vm.FlightTerrainAudio,
             a.SinkRate && _vm.FlightSinkRateAudio,
-            a.Stall && _vm.FlightStallAudio);
+            a.Stall && _vm.FlightStallAudio,
+            a.PullUp && _vm.FlightTerrainAudio);
         _flightAudio.Apply(audible, _vm.FlightAudioEnabled);
     }
 
@@ -415,7 +424,7 @@ public partial class MainWindow : Window
         MapCanvas.ShapeUndoRequested += () => { if (_vm.MapWaterEditMode) _vm.UndoWater(); else if (_vm.MapAnnotateMode) _vm.UndoAnnotation(); };
         MapCanvas.ShapeRedoRequested += () => { if (_vm.MapWaterEditMode) _vm.RedoWater(); else if (_vm.MapAnnotateMode) _vm.RedoAnnotation(); };
         // Fishing map (read-only): legend selection highlights on the map; a water click says what's biting there.
-        _vm.FishSelectPush += f => MapCanvas.SelectedFish = f;
+        _vm.FishSelectPush += f => { MapCanvas.SelectedFish = f; if (_guidebook != null) _guidebook.Map.SelectedFish = f; };
         MapCanvas.FishWaterClicked += _vm.FishWaterPicked;
         _vm.SharedLocationsChanged += SyncMap;   // redraw friends on the map (and minimap) as positions arrive
         _vm.FriendDeparted += d => ShowMapNotice(d.Message);   // flash a fading notice when a friend stops sharing
@@ -460,7 +469,7 @@ public partial class MainWindow : Window
     }
 
     /// <summary>Push the main map's layer state (same toggles, markers and data as the Map tab) onto a map view.</summary>
-    private void ApplyMapLayers(Map.MapView v)
+    private void ApplyMapLayers(Map.MapView v, bool fishing = false)
     {
         v.Categories = _vm.MapCategoryLookup;
         v.Markers = _vm.VisibleMapMarkers;
@@ -488,19 +497,21 @@ public partial class MainWindow : Window
         v.ShowPatrolPaths = _vm.MapShowPatrolPaths;
         v.ShowLocations = _vm.MapShowLocations;
         v.ShowWater = _vm.MapShowWater;
+        v.ShowSea = _vm.MapShowSea;
         v.TracksOpacity = _vm.OverlayOpacity("tracks");
         v.ThreatOpacity = _vm.OverlayOpacity("threat");
         v.HuntingOpacity = _vm.OverlayOpacity("hunting");
         v.PatrolOpacity = _vm.OverlayOpacity("patrol");
         v.LocationsOpacity = _vm.OverlayOpacity("locations");
         v.WaterOpacity = _vm.OverlayOpacity("water");
+        v.SeaOpacity = _vm.OverlayOpacity("sea");
         v.BookmarksOpacity = _vm.OverlayOpacity("bookmarks");
         v.SetAreaOverlayOrder(_vm.AreaOverlayOrderBottomFirst);   // the order the area fills stack in
         v.WaterOverlay = _vm.WaterLayer;   // the editable overlay supersedes the mined water when present
         v.Annotations = _vm.AnnotationsLayer;   // your hand-drawn areas and paths
         v.ShowAnnotations = _vm.MapShowAnnotations;
         v.AnnotationsOpacity = _vm.OverlayOpacity("annotations");
-        v.ShowFishing = _vm.MapShowFishing;
+        v.ShowFishing = fishing && _vm.MapShowFishing;   // the fish overlay lives on the Fishing Guidebook's map only
         v.FishSet = _vm.MapFishSpecies;
         v.FishTint = _vm.FishTint;
         v.FishScatter = _vm.FishScatter;
@@ -585,29 +596,131 @@ public partial class MainWindow : Window
 
     private void PlayerDatabase_Click(object sender, RoutedEventArgs e) => OpenPlayerDatabase();
 
-    // Map is the home view (the only tab left in the strip); the other panels are header-less tabs reached from the
-    // Tools and View menus. Each handler just selects its tab; the Map tab header takes you back home.
-    private void ShowConsoleTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = ConsoleTab;
-    private void ShowLogTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = LogTab;
-    private void ShowSettingsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = SettingsTab;
-    private void ShowKitsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = KitsTab;
-    private void ShowSpawnerTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = SpawnerTab;
-    private void ShowMissionsTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = MissionTab;
-    private void ShowMacrosTab_Click(object sender, RoutedEventArgs e) => MainTabs.SelectedItem = MacrosTab;
+    // ---- Developer Options: a pop-up window with the Options and Console tabs.
+    private DeveloperWindow? _developer;
+    private void OpenDeveloper(bool console)
+    {
+        if (_developer is not { IsLoaded: true })
+        {
+            _developer = new DeveloperWindow(_vm) { Owner = this };
+            _developer.Closed += (_, _) => _developer = null;
+        }
+        if (console) _developer.ShowConsole();
+        _developer.Show();
+        _developer.Activate();
+    }
+
+    private void DeveloperOptions_Click(object sender, RoutedEventArgs e) => OpenDeveloper(console: false);
+
+    // ---- Settings: one window with a tab per category. The header's Settings menu opens it on the category picked.
+    private SettingsWindow? _settings;
+    private void OpenSettings(string? category = null)
+    {
+        if (_settings is not { IsLoaded: true })
+        {
+            _settings = new SettingsWindow(_vm) { Owner = this };
+            _settings.Closed += (_, _) => _settings = null;
+        }
+        if (category is not null) _settings.ShowCategory(category);
+        _settings.Show();
+        _settings.Activate();
+    }
+
+    private void SettingsMenu_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || Resources["SettingsMenu"] is not System.Windows.Controls.ContextMenu menu) return;
+        menu.DataContext = DataContext;   // context menus don't inherit the window's DataContext (S-007)
+        menu.PlacementTarget = button;
+        menu.IsOpen = true;
+    }
+
+    private void SettingsCategory_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is MenuItem item) OpenSettings(item.Tag as string);
+    }
+
+    // ---- Header dropdowns (Tools, Help): each button's Tag names its ContextMenu resource.
+    private void HeaderMenu_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not Button button || button.Tag is not string key) return;
+        if (Resources[key] is not System.Windows.Controls.ContextMenu menu) return;
+        menu.DataContext = DataContext;   // context menus don't inherit the window's DataContext (S-007)
+        menu.PlacementTarget = button;
+        menu.IsOpen = true;
+    }
+
+    private void FishingGuidebook_Click(object sender, RoutedEventArgs e) => OpenFishingGuidebook();
+
+    // ---- Fishing Guidebook: a popout with its own map, fed the same layers as the main map. It always shows the sea
+    // and freshwater under the fish overlay, so it reads correctly even when those layers are hidden on the main map.
+    private FishingGuidebookWindow? _guidebook;
+
+    private async void OpenFishingGuidebook()
+    {
+        if (_guidebook is not { IsLoaded: true })
+        {
+            _guidebook = new FishingGuidebookWindow(_vm);
+            _guidebook.Map.Data = _vm.MapDataService;
+            _guidebook.Map.Players = _vm.Players;
+            _guidebook.Map.Bookmarks = _vm.Bookmarks;
+            _guidebook.Map.Flags = _vm.Flags;
+            _guidebook.Map.FishWaterClicked += _vm.FishWaterPicked;   // a click on any water says what's biting there
+            _guidebook.Show();
+        }
+        _guidebook.Activate();
+        await _vm.EnsureMapLoadedAsync();
+        FeedGuidebook();
+    }
+
+    private void FeedGuidebook()
+    {
+        if (_guidebook is not { } g) return;
+        if (_vm.MapTemplate is { } t && _vm.ActiveTileTemplate is { } tiles) g.Map.SetMap(t, tiles);
+        ApplyMapLayers(g.Map, fishing: true);
+        g.Map.ShowWater = true;   // the guidebook always shows the sea and freshwater under the fish overlay
+        g.Map.ShowSea = true;
+    }
+
+    private void HelpDocument_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is not MenuItem item || item.Tag is not string file) return;
+        var path = System.IO.Path.Combine(AppContext.BaseDirectory, file);
+        if (!System.IO.File.Exists(path))
+        {
+            System.Windows.MessageBox.Show(this, $"{file} isn't in the SACC folder ({AppContext.BaseDirectory}). Reinstall SACC to restore it.",
+                "Document missing", MessageBoxButton.OK, MessageBoxImage.Warning);
+            return;
+        }
+        try
+        {
+            System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(path) { UseShellExecute = true });
+        }
+        catch (Exception ex)
+        {
+            System.Windows.MessageBox.Show(this, $"Couldn't open {file}: {ex.Message}", "Couldn't open document",
+                MessageBoxButton.OK, MessageBoxImage.Warning);
+        }
+    }
 
     // ---- Command palette (Ctrl+K): the view-model raises NavigateRequested with a target; map it to a tab.
+    // The Console is not a tab: it lives in the Developer Options window.
     private void WirePalette()
     {
-        _vm.NavigateRequested += target => MainTabs.SelectedItem = target switch
+        _vm.NavigateRequested += target =>
         {
-            "Kits" => KitsTab,
-            "Spawner" => SpawnerTab,
-            "Missions" => MissionTab,
-            "Macros" => MacrosTab,
-            "Console" => ConsoleTab,
-            "Log" => LogTab,
-            "Settings" => SettingsTab,
-            _ => MapTab,
+            if (target == "Console") { OpenDeveloper(console: true); return; }
+            if (target == "Settings") { OpenSettings(); return; }
+            if (target == "FishingGuidebook") { OpenFishingGuidebook(); return; }
+            MainTabs.SelectedItem = target switch
+            {
+                "Kits" => KitsTab,
+                "Spawner" => SpawnerTab,
+                "Missions" => MissionTab,
+                "Macros" => MacrosTab,
+                "Log" => LogTab,
+                "TacHUD" => TacHudTab,
+                _ => MapTab,
+            };
         };
         _vm.PanelRequested += SelectPanel;
         _vm.PaletteToggled += open =>
@@ -689,6 +802,7 @@ public partial class MainWindow : Window
         if (_vm.MapTemplate is { } t && _vm.ActiveTileTemplate is { } tiles) MapCanvas.SetMap(t, tiles);
         ApplyMapLayers(MapCanvas);
         if (_minimap is { HasMap: true }) ApplyMapLayers(_minimap.Map);  // the minimap mirrors the main map's layer stack
+        if (_guidebook is { IsLoaded: true }) FeedGuidebook();           // the Fishing Guidebook's own map follows the same data
         if (_vm.MapTemplate is { } mt && _vm.ActiveTileTemplate is { } mtiles) MissionCanvas.SetMap(mt, mtiles);
         MissionCanvas.Categories = _vm.MapCategoryLookup;
         MissionCanvas.PlayersListedAt = _vm.PlayersListedAt;
@@ -796,27 +910,6 @@ public partial class MainWindow : Window
     private void MissionTab_PreviewKeyDown(object sender, KeyEventArgs e)
     {
         if (e.Key == Key.Escape) _vm.ToolSelect = true;
-    }
-
-    private void FreeformBox_PreviewKeyDown(object sender, KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Enter:
-                if (_vm.SendFreeformCommand.CanExecute(null)) _vm.SendFreeformCommand.Execute(null);
-                e.Handled = true;
-                break;
-            case Key.Up:
-                _vm.RecallHistory(+1);
-                FreeformBox.CaretIndex = FreeformBox.Text.Length;
-                e.Handled = true;
-                break;
-            case Key.Down:
-                _vm.RecallHistory(-1);
-                FreeformBox.CaretIndex = FreeformBox.Text.Length;
-                e.Handled = true;
-                break;
-        }
     }
 
     // ---- Spawner type-ahead: the code box filters the list; Down moves into it, Enter picks or spawns.

@@ -61,7 +61,14 @@ public sealed class ParamFieldViewModel : ObservableObject
 
     public ParamDef Def { get; }
     public string Label => Def.Optional ? $"{Def.Name} (optional)" : Def.Name;
-    public string Hint => Def.Hint ?? Def.Kind switch
+    public string Hint => Def.Source switch
+    {
+        ParamSource.MyLocation => "filled from your last Ctrl+C",
+        ParamSource.Target => "filled from your current target",
+        _ => TypedHint,
+    };
+
+    private string TypedHint => Def.Hint ?? Def.Kind switch
     {
         ParamKind.Player => "SteamID64 or name",
         ParamKind.Integer => "whole number",

@@ -81,14 +81,16 @@ public sealed partial class MainViewModel
             list.Add(new(PaletteKind.Nav, "nav:Console", "Console", "Open the Console tab", "commands send view"));
             list.Add(new(PaletteKind.Nav, "nav:Log", "Log", "Open the Log tab", "view"));
         }
+        list.Add(new(PaletteKind.Nav, "nav:TacHUD", "TacHUD", "Open the TacHUD tab", "minimap overlay range rings flight units hotkeys view"));
         list.Add(new(PaletteKind.Nav, "nav:Settings", "Settings", "Open Settings", "options preferences view"));
+        list.Add(new(PaletteKind.Nav, "nav:FishingGuidebook", "Fishing Guidebook", "Open the Fishing Guidebook window (what's biting, with its own map)",
+            "fishing fish spots rod guide guidebook map"));
 
         // Sub-panels: deep-link straight to the functionality inside a view (the tab within the tab).
         // Titled by the exact tab header so an exact-title query (e.g. "fishing") ranks it first; gated to
         // match the view's own visibility so we never offer a hidden panel.
         //   Map's left tool tabs (available in both editions unless individually gated):
         list.Add(new(PaletteKind.Panel, "panel:Map/Layers", "Layers", "Map panel", "map layers overlays show hide"));
-        list.Add(new(PaletteKind.Panel, "panel:Map/Fishing", "Fishing", "Map panel", "map fishing fish spots rod"));
         list.Add(new(PaletteKind.Panel, "panel:Map/Locations", "Locations", "Map panel", "map locations bookmarks saved places"));
         list.Add(new(PaletteKind.Panel, "panel:Map/Watch", "Watch", "Map panel", "map watch impersonation ledger pnut"));
         if (IsAdminEdition)

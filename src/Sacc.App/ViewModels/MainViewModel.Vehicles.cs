@@ -46,6 +46,7 @@ public sealed partial class MainViewModel
         set
         {
             if (!Set(ref _selectedVehicle, value)) return;
+            if (value != null) NoteTarget(TargetKind.Vehicle);
             CommandManager.InvalidateRequerySuggested();
             Raise(nameof(SelectedVehicleLabel));
             SelectedVehicleChanged?.Invoke();

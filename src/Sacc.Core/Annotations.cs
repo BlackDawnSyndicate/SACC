@@ -75,7 +75,14 @@ public sealed class Annotation
         return $"{prefix}-{Guid.NewGuid().ToString("N")[..8]}";
     }
 
-    public Annotation Clone() => new(Id, Label, Color, Geometry, new List<(double, double)>(Points), Kind, Water, Width);
+    /// <summary>When true the shape cannot be reshaped, moved or deleted on the map or from the list. It can still be
+    /// selected, relabelled, recoloured and unlocked. Saved as <c>locked: true</c>; absent means unlocked.</summary>
+    public bool Locked { get; set; }
+
+    public Annotation Clone() => new(Id, Label, Color, Geometry, new List<(double, double)>(Points), Kind, Water, Width)
+    {
+        Locked = Locked,
+    };
 }
 
 /// <summary>
@@ -147,7 +154,7 @@ public sealed class AnnotationLayer
             shapes.Add(new Annotation(
                 p.Id ?? "", label, p.Color ?? "",
                 isArea ? AnnotationGeometry.Area : AnnotationGeometry.Path, pts,
-                p.Kind ?? "", NormalizeWater(p.Water), p.Width));
+                p.Kind ?? "", NormalizeWater(p.Water), p.Width) { Locked = p.Locked == true });
         }
 
         return new AnnotationLayer(shapes);
@@ -195,6 +202,7 @@ public sealed class AnnotationLayer
                 Kind = string.IsNullOrEmpty(a.Kind) ? null : a.Kind,
                 Water = string.IsNullOrEmpty(a.Water) ? null : a.Water,
                 Width = a.Geometry == AnnotationGeometry.Path ? a.Width : 0,
+                Locked = a.Locked ? true : null,
             },
         };
     }
@@ -307,5 +315,6 @@ public sealed class AnnotationLayer
         public string? Kind { get; set; }
         public string? Water { get; set; }
         public double Width { get; set; }
+        public bool? Locked { get; set; }    // written only when true; absent on older files (reads as unlocked)
     }
 }

@@ -4,6 +4,90 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.94
+
+SACC now starts on PNUT only: the navigation and location-sharing view, without the admin tools. The first-time setup asks "Are you a server admin?". Admins get the full SACC; everyone else stays on PNUT. The PNUT checkbox in the header switches between them at any time.
+
+New players broadcast "Roaming" as their status until they change it.
+
+## 0.8.93
+
+SACC checks for updates itself. When it starts, it looks for a newer release on GitHub and asks before downloading one. Help → Check for updates runs the check on demand.
+
+Each build now has a fingerprint. Help → About SACC shows this build's version and its build hash, and each release page lists the hash of SACC.exe and of the zip. Compare them to confirm your copy is the published one.
+
+Location sharing broadcasts your version and build hash along with your position. By default SACC hides players whose broadcast has no valid version and hash, and the status line says how many it hid. Settings → Location sharing has a switch to show them.
+
+Saved PNUT servers work like saved sessions. Each one has a nickname, a channel, a webhook, an optional bot token and your character name. The built-in Blood, Sweat, & Tears server is always there. Your existing connection became one saved server, so nothing changed for you.
+
+Location sharing and broadcasting are on by default. On first launch SACC asks whether to keep sharing on, and which server to use. Nothing is posted until you answer.
+
+## 0.8.92
+
+Shapes on the Annotate tab can be locked. Each shape has a Lock button in the Shapes list. A locked shape stays where it is: you can still select it, rename it, and recolor it, but it can't be reshaped, moved, or deleted until you unlock it.
+
+The "Unexpected error" popup that appeared when another program held the clipboard is fixed. SACC now waits longer for the clipboard to free up, and if it still can't write, it tells you to close the clipboard tool and try again.
+
+## 0.8.91
+
+The fishing guide has its own window now: Tools → Fishing Guidebook. It holds the time-of-day slider, the species list, and a map of the sea and rivers with the fish overlay, so you can keep it open beside the main map. The Fishing tab is gone from the Map panel. The sea and the freshwater rivers and lakes are separate layers in the Overlays list, so you can show or hide each one on the main map. The Help menu opens the manual, changelog, readme, and the Helper privacy and terms documents.
+
+## 0.8.90
+
+The "pull up" callout now follows one rule. It sounds when you are not stalled and either the terrain warning is active, or both sink rate and altitude are active. A stall always suppresses it. Sink rate on its own no longer says "pull up." The terrain callout still sounds during a stall; only "pull up" is held back.
+
+## 0.8.89
+
+The flight warnings can now be tuned like a radar altimeter. TacHUD has two new settings for the terrain warning: how far ahead along your flight path the ground is checked (1–60 seconds), and how much height the path must keep above the ground (0–1000 ft). Set the clearance to 0 to warn only on contact.
+
+## 0.8.88
+
+The terrain grid ships with SACC again. The build had only a placeholder, so the altitude and terrain callouts had no ground height to work with.
+
+## 0.8.87
+
+The altitude alert's hint now describes the altitude callout. The altitude and terrain callouts need a terrain grid. When none is loaded, TacHUD now says so, with where to load one, instead of staying silent.
+
+## 0.8.86
+
+The base map layers and overlays list on the Map tab now follows the color scheme. Their rows were stuck on a dark fill, so the labels were hard to read.
+
+## 0.8.85
+
+The header's Settings menu had white strips and lines that didn't match the rest of the app. The popup menus now follow the color scheme, and the Developer settings item shows a tick when it's on.
+
+## 0.8.84
+
+There's a new Settings menu at the right end of the header. It lists the setting categories (Location sharing, Admin self). Picking one opens the Settings window on that tab, and you can move between tabs from there. The Settings tab is gone from the main window.
+
+There's also a "Developer settings" switch in that menu. Turn it on to show the Developer Options button in the header; it stays hidden otherwise.
+
+## 0.8.83
+
+There's a new TacHUD tab, right after Map. It's the home for the position minimap, its flight HUD and hotkeys, range rings, and the height and distance units. Anyone can use it, not just admins. These controls moved off the Settings tab.
+
+## 0.8.82
+
+The Actions buttons (Save settings, Edit command catalog, Reload catalog, Open data folder, Open icons folder, Reload icons, Restart as administrator) moved from Settings into Developer Options, on their own Actions tab.
+
+## 0.8.81
+
+Sending behavior and Spawning now live in Developer Options too, as their own Sending and Spawning tabs, instead of cards on the Settings tab.
+
+## 0.8.80
+
+The Connection & timing settings (your SteamID64, game process name, open-chat key, and the delays) now live in Developer Options, on the Options tab, instead of the Settings tab.
+
+## 0.8.79
+
+Developer Options is now a button in the top bar that opens its own window, with two tabs. Options holds Dry run and the input mode (Typed or Paste). Console holds the command console, moved out of the main window's tab strip.
+
+You can now define your own console commands. Press New custom command in the Console tab and write the chat line with {name} placeholders, for example #SpawnZombie {enemytype} {quantity} Location "{targetcoords}". Each placeholder becomes a parameter you fill in when you send it, and you choose its type. Custom commands show up under Custom in the command list, and you can edit or delete them there. A placeholder can also fill itself in: "My location" uses your last Ctrl+C position, and "Target" uses whichever you picked last, a vehicle, a player, or a map point. So a line like #Teleport {mycoords} {targetcoords} needs nothing typed.
+
+## 0.8.78
+
+The tabs are back. Kits, Spawner, Missions, Macros, Console, Log and Settings open as tabs next to the Map again, and the Tools and View menus are gone. Panels stay panels and pop-out windows stay windows: the player details and player database still open as their own windows. A new Developer Options menu holds Dry run and Input mode. Dry run is off and Typed is the default for new profiles; existing profiles keep the settings they already have.
+
 ## 0.8.77
 
 Flight mode's warnings are split into two. The low-height warning is now an "altitude" callout: it sounds when you're below the set height above ground and not climbing. The "terrain / pull up" warning is now predictive: SACC projects your flight path over the next ten seconds, using your speed, course, climb or sink rate and the terrain heights, and warns if you'd come within 30 m of the ground. It stays silent where the height data is missing. Each has its own on/off switch under the flight warning sounds. (Custom sounds: drop an altitude.wav into the "flight" folder to replace the new callout.)

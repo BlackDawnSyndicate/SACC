@@ -203,6 +203,16 @@ new interactive control ships without one.
 cost of a misunderstood button is high. (cf. Badlands C-027.)
 **Status:** aspirational — adopt on touch and for new controls.
 
+### S-020 — Popup menus and separators are themed, never OS-default
+**Rule:** `ContextMenu` and `Separator` have explicit `ControlTemplate`s in `App.xaml`, drawn from the
+theme brushes (`FieldBrush`, `BorderBrush`, `TextBrush`). Don't rely on the Windows default look for
+either, and don't override a menu's background with a hard-coded color. A new popup menu inherits the
+implicit style; check it in the running app before calling it done.
+**Why:** the default ContextMenu and Separator templates draw white OS-colored gutters and lines that
+clash with SACC's dark header and color schemes (seen in the 0.8.84 Settings menu). Regressions come
+back silently when a new menu skips the implicit style.
+**Status:** adopted (0.8.85).
+
 ---
 
 ## Not imported from the cyberpunk stack

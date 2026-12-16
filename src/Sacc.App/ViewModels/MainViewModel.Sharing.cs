@@ -69,6 +69,7 @@ public sealed partial class MainViewModel
         {
             _currentPosition = value;
             if (value is { } p) RecordSelf(p);   // SACC-as-sensor: your own track goes into the historian too
+            if (SelectedCommand != null) UpdatePreview();   // a custom command's "Will send" follows your position
         }
     }
 
@@ -172,6 +173,13 @@ public sealed partial class MainViewModel
     {
         get => Settings.ShareShowMessageFlags;
         set { if (Settings.ShareShowMessageFlags == value) return; Settings.ShareShowMessageFlags = value; Raise(); Save(); SharedLocationsChanged?.Invoke(); }
+    }
+
+    /// <summary>Settings: show sharers whose broadcast has no valid version and build hash. Off by default (they are hidden).</summary>
+    public bool ShareAcceptUnverified
+    {
+        get => Settings.ShareAcceptUnverified;
+        set { if (Settings.ShareAcceptUnverified == value) return; Settings.ShareAcceptUnverified = value; Raise(); Save(); }
     }
 
     /// <summary>The preset status choices shown in the dropdown (None / MAYDAY! / Need a Ride).</summary>
@@ -424,7 +432,7 @@ public sealed partial class MainViewModel
         var bye = new SharedLocation
         {
             Id = ResolveShareId(),
-            Name = string.IsNullOrWhiteSpace(Settings.ShareName) ? "Player" : Settings.ShareName,
+            Name = PnutServerList.DisplayNameFor(ActivePnutServer, Settings.ShareName),
             SteamId = ShareSteamId,
             DiscordId = Settings.ShareDiscordId,
             DiscordName = Settings.ShareDiscordName,
@@ -433,6 +441,8 @@ public sealed partial class MainViewModel
             Depart = reason,
             Status = Settings.ShareStatusMessage,
             Tag = Settings.ShareStatusTag,
+            Version = BuildIdentity.Version,
+            Hash = BuildIdentity.ExeHash,
         };
         try { await _share.UpsertAsync(bye, ct); } catch { /* best effort on the way out */ }
     }
@@ -451,12 +461,13 @@ public sealed partial class MainViewModel
         _shareBusy = true;
         try
         {
-            if (Settings.ShareBroadcast && CurrentPosition is { } p)
+            // Nothing is posted until the first-time sharing question has been answered.
+            if (Settings.ShareBroadcast && Settings.ShareSetupDone && CurrentPosition is { } p)
             {
                 var me = new SharedLocation
                 {
                     Id = ResolveShareId(),
-                    Name = string.IsNullOrWhiteSpace(Settings.ShareName) ? "Player" : Settings.ShareName,
+                    Name = PnutServerList.DisplayNameFor(ActivePnutServer, Settings.ShareName),
                     SteamId = ShareSteamId,
                     DiscordId = Settings.ShareDiscordId,
                     DiscordName = Settings.ShareDiscordName,
@@ -464,12 +475,14 @@ public sealed partial class MainViewModel
                     Updated = DateTimeOffset.UtcNow,
                     Status = Settings.ShareStatusMessage,
                     Tag = Settings.ShareStatusTag,
+                    Version = BuildIdentity.Version,
+                    Hash = BuildIdentity.ExeHash,
                 };
                 await _share.UpsertAsync(me, default);
             }
 
-            var all = await _share.FetchAsync(default);
-            if (all is null)   // rate-limited this tick: keep the last positions on the map, say so, try again next tick
+            var fetched = await _share.FetchAsync(default);
+            if (fetched is null)   // rate-limited this tick: keep the last positions on the map, say so, try again next tick
             {
                 var until = _share.ThrottledUntil;
                 ShareStatus = until is { } t
@@ -479,6 +492,16 @@ public sealed partial class MainViewModel
             }
             var now = DateTimeOffset.UtcNow;
             var mine = ResolveShareId();
+
+            // Verification: by default a sharer whose broadcast states no valid version and build hash is hidden, so
+            // unverified claims never reach the map, the alerts or the ledger. Our own position always passes.
+            var all = fetched;
+            var unverified = 0;
+            if (!Settings.ShareAcceptUnverified)
+            {
+                all = fetched.Where(l => l.Id == mine || l.IsVerified).ToList();
+                unverified = fetched.Count - all.Count;
+            }
 
             // Departures: announce once when a friend's broadcast ends — their final "stopped"/"closed" reason, or a
             // timeout inferred from a stale/absent fix. Fed the friends-only view (self excluded), expired kept in.
@@ -511,6 +534,7 @@ public sealed partial class MainViewModel
             var flagged = SharedMarkers.Count(m => m.Suspect);
             var summary = $"Sharing: {SharedLocations.Count} friend(s) on the map"
                 + (flagged > 0 ? $" ({flagged} flagged)" : "")
+                + (unverified > 0 ? $" ({unverified} unverified hidden)" : "")
                 + $" • {(Settings.ShareBroadcast ? "broadcasting" : "watching only")}.";
             // Surface this tick's departures ahead of the summary so they're visible in the sharing panel.
             ShareStatus = departed.Count > 0
