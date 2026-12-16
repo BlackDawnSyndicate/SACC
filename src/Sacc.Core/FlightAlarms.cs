@@ -4,7 +4,7 @@ namespace Sacc.Core;
 /// Which audible flight warnings are active, from the current flight state and the player's thresholds. Pure, so the
 /// trigger logic is unit-tested without the audio subsystem. The conditions are independent: several can be true at
 /// once (e.g. low, slow and descending fast), and the audio layer announces each active one rather than letting one
-/// mask the others. <see cref="PullUp"/> is derived from the others, not set on its own.
+/// mask the others. <see cref="PullUp"/> is derived from the others (any two of altitude/terrain/sink rate), not set on its own.
 /// </summary>
 public readonly record struct FlightAlarms(bool Altitude, bool Terrain, bool SinkRate, bool Stall, bool PullUp)
 {
@@ -21,11 +21,13 @@ public readonly record struct FlightAlarms(bool Altitude, bool Terrain, bool Sin
     public const double StoppedKmh = 5;
 
     /// <summary>
-    /// The pull-up warning. Sounds when you are not stalled AND either the terrain warning is active, or both the sink-rate
-    /// and altitude warnings are active. A stall suppresses it: pulling up is the wrong answer to a stall.
+    /// The pull-up warning. Sounds when you are not stalled AND at least two of the three hazards — altitude (too low),
+    /// terrain (predictive), and sink rate (descending too fast) — are active at once: terrain+sink rate, altitude+sink
+    /// rate, or terrain+altitude. A single hazard on its own is an advisory, not a pull-up. A stall suppresses it:
+    /// pulling up is the wrong answer to a stall.
     /// </summary>
     public static bool PullUpActive(bool altitude, bool terrain, bool sinkRate, bool stall) =>
-        !stall && (terrain || (sinkRate && altitude));
+        !stall && ((terrain && sinkRate) || (altitude && sinkRate) || (terrain && altitude));
 
     /// <summary>Build the alarm set and derive <see cref="PullUp"/> from its other flags.</summary>
     public static FlightAlarms Make(bool altitude, bool terrain, bool sinkRate, bool stall) =>

@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.95
+
+The flight-mode "pull up" callout now sounds whenever any two of the three hazards — too low (altitude), predictive terrain, and high sink rate — are active together: terrain+sink rate, altitude+sink rate, or terrain+altitude. A single hazard on its own stays an advisory (its own callout) rather than a pull-up. Note this also means a predictive terrain warning on its own no longer commands "pull up" — it now needs a second hazard, like it already did for the others.
+
 ## 0.8.94
 
 SACC now starts on PNUT only: the navigation and location-sharing view, without the admin tools. The first-time setup asks "Are you a server admin?". Admins get the full SACC; everyone else stays on PNUT. The PNUT checkbox in the header switches between them at any time.
