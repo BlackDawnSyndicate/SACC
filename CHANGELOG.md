@@ -4,6 +4,12 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.94
+
+SACC now starts on PNUT only: the navigation and location-sharing view, without the admin tools. The first-time setup asks "Are you a server admin?". Admins get the full SACC; everyone else stays on PNUT. The PNUT checkbox in the header switches between them at any time.
+
+New players broadcast "Roaming" as their status until they change it.
+
 ## 0.8.93
 
 SACC checks for updates itself. When it starts, it looks for a newer release on GitHub and asks before downloading one. Help → Check for updates runs the check on demand.

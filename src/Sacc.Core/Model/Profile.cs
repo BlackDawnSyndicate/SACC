@@ -168,8 +168,9 @@ public sealed class Settings
     public bool WatchboxChime { get; set; } = true;
     /// <summary>The app's color scheme (see ThemeManager): changes the header and accent colors. "Default" keeps the original look.</summary>
     public string Theme { get; set; } = "Default";
-    /// <summary>Player edition (PNUT-SACC): hide every admin tool and run as a navigation-only app. Toggled from the header.</summary>
-    public bool PlayerMode { get; set; }
+    /// <summary>Player edition (PNUT-SACC): hide every admin tool and run as a navigation-only app. Toggled from the header.
+    /// On by default, so a new install starts on PNUT only; the first-time setup asks whether you are a server admin.</summary>
+    public bool PlayerMode { get; set; } = true;
     /// <summary>Developer settings, switched on from the header's Settings menu. Shows the Developer Options button; off hides it.</summary>
     public bool ShowDeveloperOptions { get; set; } = false;
     /// <summary>Ask GitHub for a newer SACC release each time SACC starts, and offer to download it. On by default; the
@@ -199,7 +200,7 @@ public sealed class Settings
     /// <summary>Your display name on the shared map (defaults to your verified Discord name).</summary>
     public string ShareName { get; set; } = "";
     /// <summary>A short free-text status you broadcast with your position (≤144 bytes); friends see it on click or as a flag.</summary>
-    public string ShareStatusMessage { get; set; } = "";
+    public string ShareStatusMessage { get; set; } = "Roaming";
     /// <summary>A preset status tag (Mayday / Need a Ride / none) broadcast with your position; it changes your marker's icon on friends' maps.</summary>
     public ShareStatusTag ShareStatusTag { get; set; } = ShareStatusTag.None;
     /// <summary>Show every friend's status as a flag on the map (a 12-char preview), not only when you click them.</summary>

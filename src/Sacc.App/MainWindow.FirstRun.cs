@@ -12,10 +12,21 @@ public partial class MainWindow
 {
     private const string ShareOnChoice = "Turn sharing on";
     private const string ShareOffChoice = "Keep it off";
+    private const string AdminChoice = "Yes, I'm a server admin";
+    private const string PlayerChoice = "No, PNUT only";
 
     private void RunFirstTimeSetup()
     {
         if (!_vm.NeedsShareSetup) return;
+
+        var role = ChoiceDialog.Ask(this,
+            "Welcome to SACC.\n\n" +
+            "Are you a server admin? Admins get the full SACC with the admin tools. " +
+            "Everyone else starts on PNUT only, the navigation and location-sharing view.\n\n" +
+            "The PNUT checkbox in the header switches between them at any time.",
+            AdminChoice, PlayerChoice);
+        if (role is null) return;   // closed without choosing: ask again next time
+        _vm.SetServerAdmin(role == AdminChoice);
 
         var answer = ChoiceDialog.Ask(this,
             "Welcome to SACC.\n\n" +
