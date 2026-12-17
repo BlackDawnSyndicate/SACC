@@ -98,6 +98,33 @@ public sealed class GroundGrid
         return raw == NoData ? null : _zMin + raw * (double)_zSpan / MaxRaw;
     }
 
+    /// <summary>
+    /// The ground height (world cm) at world (<paramref name="x"/>, <paramref name="y"/>) by <b>bilinear</b>
+    /// interpolation of the four surrounding cell samples — a smooth height between samples, where <see cref="At"/>
+    /// snaps to the nearest cell. The sharper source for line-of-sight and slope. Where the four-cell stencil has a
+    /// hole (a grid edge or a no-terrain cell) it falls back to <see cref="At"/>; null off the grid or on no terrain.
+    /// </summary>
+    public double? AtBilinear(double x, double y)
+    {
+        var fx = (x - OriginXCm) / CellSizeCm;
+        var fy = (y - OriginYCm) / CellSizeCm;
+        var x0 = (int)Math.Floor(fx);
+        var y0 = (int)Math.Floor(fy);
+        var tx = fx - x0;
+        var ty = fy - y0;
+
+        if (HeightAtCell(x0, y0) is { } h00 && HeightAtCell(x0 + 1, y0) is { } h10
+            && HeightAtCell(x0, y0 + 1) is { } h01 && HeightAtCell(x0 + 1, y0 + 1) is { } h11)
+        {
+            var top = h00 + (h10 - h00) * tx;
+            var bot = h01 + (h11 - h01) * tx;
+            return top + (bot - top) * ty;
+        }
+
+        // A corner is off-grid or no-terrain — can't interpolate cleanly; snap to the nearest real sample.
+        return At(x, y);
+    }
+
     /// <summary>Reads a grid file.</summary>
     public static GroundGrid Load(string path)
     {

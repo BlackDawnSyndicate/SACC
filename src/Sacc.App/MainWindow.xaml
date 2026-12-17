@@ -636,6 +636,33 @@
                                     </StackPanel>
                                 </ScrollViewer>
                             </TabItem>
+                            <TabItem Header="LOS">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,6,0,0">
+                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                                   Text="Line of sight: can the observer see the target across the terrain? Turn on the tool, click the observer's spot on the map, then the target. SACC walks the ground between them and draws the sight line — green if clear, red past the first ridge that blocks it."/>
+                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6" Foreground="#E8A23A"
+                                                   Text="No terrain grid is loaded. Load one from Map → GM spawn → Terrain: Load… to use this tool."
+                                                   Visibility="{Binding HasTerrain, Converter={StaticResource InverseBoolToVisibility}}"/>
+                                        <CheckBox Content="Line-of-sight tool" IsChecked="{Binding LosToolActive}" Margin="0,0,0,6"
+                                                  ToolTip="While on, clicks on the map set the observer, then the target"/>
+                                        <TextBlock Text="{Binding LosHint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <StackPanel Visibility="{Binding LosToolActive, Converter={StaticResource BoolToVisibility}}">
+                                            <DockPanel Style="{StaticResource Field}">
+                                                <TextBlock DockPanel.Dock="Left" Width="155" Text="Observer height (m)"/>
+                                                <TextBox Text="{Binding LosObserverHeightM, StringFormat=N1}" AutomationProperties.Name="Observer height in metres"/>
+                                            </DockPanel>
+                                            <DockPanel Style="{StaticResource Field}">
+                                                <TextBlock DockPanel.Dock="Left" Width="155" Text="Target height (m)"/>
+                                                <TextBox Text="{Binding LosTargetHeightM, StringFormat=N1}" AutomationProperties.Name="Target height in metres"/>
+                                            </DockPanel>
+                                            <CheckBox Content="Account for Earth's curvature" IsChecked="{Binding LosUseCurvature}" Margin="0,4,0,8"
+                                                      ToolTip="Negligible over a SCUM-sized map; useful only for very long shots"/>
+                                            <Button Content="Clear" Command="{Binding ClearLosCommand}" HorizontalAlignment="Left" Padding="10,2"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
                             <TabItem Header="Locations">
                                 <DockPanel>
                                     <WrapPanel DockPanel.Dock="Top">

@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.107
+
+Added a line-of-sight tool (new LOS tab on the map). Turn it on, click the observer's spot and then the target, and SACC traces the ground between them and tells you whether the view is clear or terrain blocks it — drawing the sight line green, turning red past the first ridge that gets in the way, with an X where it's blocked. Set each end's height (eye level by default), and optionally account for Earth's curvature on long shots. It needs a terrain grid loaded, and now reads terrain heights with smooth interpolation between samples instead of snapping to the nearest, so heights and the sight line are sharper.
+
 ## 0.8.106
 
 Added pattern-of-life alerts (Watchbox tab). SACC learns each player's usual hours and usual area from its recorded history, and with "Flag unusual activity" turned on it warns you when one breaks pattern — on at an hour that's odd for them, or turning up far from where they normally are. Breaks surface exactly like a watchbox: a notice flashes on the map, with the same optional chime, and a running list of recent ones sits under your watchboxes. It only speaks up once a player has enough history to judge against, and flags each break once rather than nagging every read.

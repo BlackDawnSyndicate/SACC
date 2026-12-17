@@ -66,6 +66,32 @@ public class GroundGridTests
     }
 
     [Fact]
+    public void BilinearInterpolatesBetweenCells()
+    {
+        // 2x2, 100 cm cells at origin. Row-major y*w+x: (0,0)=0 (1,0)=100 (0,1)=100 (1,1)=200 → the plane x+y.
+        var grid = RoundTrip(2, 2, 100, 0, 0, new[] { 0f, 100f, 100f, 200f });
+
+        // Exact cell centres match At().
+        Assert.Equal(0.0, grid.AtBilinear(0, 0)!.Value, 0.1);
+        Assert.Equal(200.0, grid.AtBilinear(100, 100)!.Value, 0.1);
+        // Midpoints ramp linearly where At() would snap.
+        Assert.Equal(50.0, grid.AtBilinear(50, 0)!.Value, 0.1);   // x edge
+        Assert.Equal(50.0, grid.AtBilinear(0, 50)!.Value, 0.1);   // y edge
+        Assert.Equal(100.0, grid.AtBilinear(50, 50)!.Value, 0.1); // centre of the plane
+    }
+
+    [Fact]
+    public void BilinearFallsBackToNearestWhenStencilHasAHole()
+    {
+        // (1,1) is no-terrain, so the four-cell stencil around (10,10) is incomplete.
+        var grid = RoundTrip(2, 2, 100, 0, 0, new[] { 0f, 100f, 0f, float.NaN });
+        // Falls back to At(10,10), which snaps to cell (0,0) = 0 — a real value, not null.
+        Assert.Equal(0.0, grid.AtBilinear(10, 10)!.Value, 0.1);
+        // Off the grid is still null.
+        Assert.Null(grid.AtBilinear(-300, 0));
+    }
+
+    [Fact]
     public void RejectsBadMagic()
     {
         using var ms = new MemoryStream();

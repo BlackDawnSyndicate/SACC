@@ -160,6 +160,14 @@ public sealed class Settings
     /// usual area, judged against their recorded history. Surfaced through the watchbox alert surface (on-map
     /// notice + optional chime). Off by default (it scans history on each read). Additive (S-018).</summary>
     public bool FlagPatternBreaks { get; set; }
+    /// <summary>Line-of-sight tool: the observer's eye height above the ground, in cm (default ~1.8 m).
+    /// Additive — the initializer keeps old profiles (which lack the key) at a sensible height, not 0 (S-018).</summary>
+    public double LosObserverHeightCm { get; set; } = 180;
+    /// <summary>Line-of-sight tool: the target's height above the ground, in cm (default ~1.8 m). Additive (S-018).</summary>
+    public double LosTargetHeightCm { get; set; } = 180;
+    /// <summary>Line-of-sight tool: account for Earth's curvature along the sight line. Off by default (negligible
+    /// over a SCUM-sized map, but available for long shots). Additive (S-018).</summary>
+    public bool LosUseCurvature { get; set; }
     /// <summary>Map tab: draw the altitude-based average-temperature heatmap (needs the terrain grid), off by default.</summary>
     public bool MapShowTemperature { get; set; }
     /// <summary>Map tab: the base-map layer stack (tile types + temperature), top-to-bottom, with per-layer

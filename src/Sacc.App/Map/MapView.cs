@@ -124,6 +124,18 @@ public sealed partial class MapView : FrameworkElement
         Frozen(new SolidColorBrush(Color.FromArgb(0xB4, 0xE8, 0x3A, 0x3A))),  // busiest — red
     };
 
+    /// <summary>Line-of-sight overlay (Phase F): a sight line drawn observer→target, green while clear and red
+    /// past the first obstruction. Null = the LOS tool is off. Endpoints carry a gold dot; a blocked line gets an X.</summary>
+    public (Vec3 Observer, Vec3 Target, bool Visible, Vec3? Obstruction)? Los
+    {
+        get => _los;
+        set { _los = value; InvalidateVisual(); }
+    }
+    private (Vec3 Observer, Vec3 Target, bool Visible, Vec3? Obstruction)? _los;
+    private static readonly Pen LosClearPen = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0xE6, 0x4C, 0xFF, 0x7A)), 2.2));
+    private static readonly Pen LosBlockedPen = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0xE6, 0xE8, 0x3A, 0x3A)), 2.2));
+    private static readonly Brush LosEndFill = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0xD7, 0x3B)));
+
     public bool ShowOnline { get => _showOnline; set { _showOnline = value; InvalidateVisual(); } }
     private bool _showOnline = true;
     /// <summary>Players not in the last list, at their last known position.</summary>
@@ -427,6 +439,39 @@ public sealed partial class MapView : FrameworkElement
         return i < 0 ? 0 : i >= HeatRamp.Length ? HeatRamp.Length - 1 : i;
     }
 
+    // Phase F: draw the line-of-sight overlay on top of the markers. Clear in green; if blocked, green up to the
+    // obstruction then red beyond it, with an X at the blocking ground point. Endpoints get a gold dot. Pens/brush
+    // are pre-frozen (S-001). Projected through the same world→map→screen chain as every other marker.
+    private void DrawLos(DrawingContext dc)
+    {
+        if (_los is not { } los || _projection == null) return;
+        var (omx, omy) = _projection.ToMap(los.Observer.X, los.Observer.Y);
+        var (tmx, tmy) = _projection.ToMap(los.Target.X, los.Target.Y);
+        var o = ToScreen(omx, omy);
+        var t = ToScreen(tmx, tmy);
+
+        if (los.Visible)
+        {
+            dc.DrawLine(LosClearPen, o, t);
+        }
+        else if (los.Obstruction is { } obs)
+        {
+            var (bmx, bmy) = _projection.ToMap(obs.X, obs.Y);
+            var b = ToScreen(bmx, bmy);
+            dc.DrawLine(LosClearPen, o, b);     // clear up to the obstruction
+            dc.DrawLine(LosBlockedPen, b, t);   // blocked beyond it
+            dc.DrawLine(LosBlockedPen, new Point(b.X - 5, b.Y - 5), new Point(b.X + 5, b.Y + 5));
+            dc.DrawLine(LosBlockedPen, new Point(b.X - 5, b.Y + 5), new Point(b.X + 5, b.Y - 5));
+        }
+        else
+        {
+            dc.DrawLine(LosBlockedPen, o, t);
+        }
+
+        dc.DrawEllipse(LosEndFill, MarkerOutline, o, 4, 4);
+        dc.DrawEllipse(LosEndFill, MarkerOutline, t, 4, 4);
+    }
+
     // ---------------------------------------------------------------- drawing
 
     protected override void OnRender(DrawingContext dc)
@@ -593,6 +638,7 @@ public sealed partial class MapView : FrameworkElement
         if (anyTemperature && _terrain != null) DrawTemperatureLegend(dc);
         if (_showRangeRings) DrawRangeRings(dc);
         DrawSelf(dc);
+        DrawLos(dc);
         DrawHoverLabel(dc);
         if (ShapeActive) DrawShapeEditing(dc);
     }
