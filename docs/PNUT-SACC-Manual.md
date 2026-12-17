@@ -358,4 +358,4 @@ A deeper, more technical write-up of the sharing setup (`SHARING.md`) lives in t
 
 ---
 
-*PNUT-SACC is a mode of SACC — SCUM Admin Command Console. Clean-room, no RCON, no game files touched.*
+*PNUT-SACC is a mode of SACC — SCUM Admin Command Console. No RCON, no game files touched.*
