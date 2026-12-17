@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.105
+
+Added association analysis — a new Links tab (next to Effects) that works out which players keep turning up together. Turn on "Analyse associations" and SACC scores every pair of players it's seen within about 50 metres of each other across its player reads; the more reads they share a spot, the stronger the link. Select a player to see just their known associates, or Show all for the whole web. Each link shows how often they were near each other (e.g. "near in 12 of 15 reads"). Like the heatmap, it's built entirely from SACC's own recorded sightings, so it gets richer the longer you run.
+
 ## 0.8.104
 
 Added a player presence heatmap to the map. Turn on Heatmap (next to the player layer toggles) to shade where players have actually been, built from SACC's own recorded sightings — denser areas glow hotter. Select a player and it's just their haunts; with none selected it's everyone. Pick how far back it looks: last 24 hours, last 7 days, or all recorded history.

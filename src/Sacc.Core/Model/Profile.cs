@@ -153,6 +153,9 @@ public sealed class Settings
     public bool MapShowHeatmap { get; set; }
     /// <summary>Heatmap time window in hours; 0 = all recorded history. Additive (S-018).</summary>
     public int MapHeatmapWindowHours { get; set; }
+    /// <summary>Intel tab: run co-location / link analysis over the observation log — which players are most
+    /// often seen near each other. Off by default (it scans history on each read). Additive (S-018).</summary>
+    public bool ShowAssociations { get; set; }
     /// <summary>Map tab: draw the altitude-based average-temperature heatmap (needs the terrain grid), off by default.</summary>
     public bool MapShowTemperature { get; set; }
     /// <summary>Map tab: the base-map layer stack (tile types + temperature), top-to-bottom, with per-layer

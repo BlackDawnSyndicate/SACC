@@ -577,6 +577,38 @@
                                     </StackPanel>
                                 </ScrollViewer>
                             </TabItem>
+                            <TabItem Header="Links">
+                                <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                                    <StackPanel Margin="0,6,0,0">
+                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                                   Text="Who turns up together? SACC scores players seen within ~50 m of each other across its player reads — the more reads they share a spot, the stronger the link. Select a player to see just their associates."/>
+                                        <CheckBox Content="Analyse associations" IsChecked="{Binding ShowAssociations}" Margin="0,0,0,6"
+                                                  ToolTip="Runs co-location analysis over the recorded player history. Off by default because it scans history on each read."/>
+                                        <StackPanel Visibility="{Binding ShowAssociations, Converter={StaticResource BoolToVisibility}}">
+                                            <DockPanel Margin="0,0,0,4">
+                                                <TextBlock DockPanel.Dock="Left" Text="{Binding AssociationsLabel}" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
+                                                <Button DockPanel.Dock="Right" Content="Show all" Command="{Binding ClearAssociationsScopeCommand}" Padding="10,2" HorizontalAlignment="Right"/>
+                                            </DockPanel>
+                                            <TextBlock Text="{Binding AssociationsScopeLabel}" Style="{StaticResource Muted}" Margin="0,0,0,6"/>
+                                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                                       Text="No links yet. SACC needs several player reads over time to spot who moves together — keep reading players and they'll appear here."
+                                                       Visibility="{Binding HasAssociations, Converter={StaticResource InverseBoolToVisibility}}"/>
+                                            <ItemsControl ItemsSource="{Binding Associations}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Margin="0,1" Padding="6,4" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="3">
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                                                <TextBlock Text="{Binding Detail}" Style="{StaticResource Muted}" TextWrapping="Wrap"/>
+                                                            </StackPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </ScrollViewer>
+                            </TabItem>
                             <TabItem Header="Locations">
                                 <DockPanel>
                                     <WrapPanel DockPanel.Dock="Top">

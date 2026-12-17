@@ -698,6 +698,7 @@ public sealed partial class MainViewModel : ObservableObject
             Raise(nameof(TeleportHereHeader));
             SelectedPlayerChanged?.Invoke();
             RecomputeHeatmap();   // a per-player heatmap follows the selection (no-op while the heatmap is off)
+            RecomputeAssociations(); // the link list refocuses on the selection too (no-op while off)
             // Selecting a player only highlights them; it never recentres the map. Centring is an explicit
             // action: the player list's right-click "Show last location" (ShowLastLocationCommand).
         }
