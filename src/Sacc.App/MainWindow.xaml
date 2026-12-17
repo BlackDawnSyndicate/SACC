@@ -750,9 +750,16 @@
                                           ToolTip="{Binding MapOnlineTip}"/>
                                 <CheckBox Content="Offline dots" IsChecked="{Binding MapShowPlayers}" VerticalAlignment="Center" Margin="0,0,10,0"
                                           ToolTip="Everyone else, where they were last seen (gray)"/>
-                                <CheckBox Content="Fade stale" IsChecked="{Binding MapFadeByAge}" VerticalAlignment="Center"
+                                <CheckBox Content="Fade stale" IsChecked="{Binding MapFadeByAge}" VerticalAlignment="Center" Margin="0,0,10,0"
                                           ToolTip="Dim player and friend markers by how long ago they were last seen: bright for the first 5 min, fading to 25% by an hour old"/>
+                                <CheckBox Content="Heatmap" IsChecked="{Binding MapShowHeatmap}" VerticalAlignment="Center" Margin="0,0,6,0"
+                                          ToolTip="Shade where players have been, from the recorded sighting log. With a player selected it's just them; otherwise everyone."/>
+                                <ComboBox Width="118" VerticalAlignment="Center" ItemsSource="{Binding HeatmapWindowChoices}" SelectedItem="{Binding HeatmapWindowText}"
+                                          Visibility="{Binding MapShowHeatmap, Converter={StaticResource BoolToVisibility}}"
+                                          ToolTip="How far back the heatmap looks"/>
                             </WrapPanel>
+                            <TextBlock DockPanel.Dock="Top" Text="{Binding HeatmapScopeLabel}" Style="{StaticResource Muted}" Margin="0,0,0,4"
+                                       Visibility="{Binding MapShowHeatmap, Converter={StaticResource BoolToVisibility}}"/>
                             <Border DockPanel.Dock="Bottom" Background="{DynamicResource FieldBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" Padding="8,6" Margin="0,6,0,0">
                                 <StackPanel>
                                     <TextBlock Text="{Binding SelectedPlayer.Display, FallbackValue='Select a player'}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,4"/>

@@ -110,6 +110,20 @@ public sealed partial class MapView : FrameworkElement
     private IReadOnlySet<string>? _highlightPlayerIds;
     private static readonly Pen SpotlightRing = Frozen(new Pen(new SolidColorBrush(Color.FromRgb(0xFF, 0xD7, 0x3B)), 2.0));
 
+    /// <summary>Player presence density grid (Phase E). Painted as a translucent wash under the markers; null = off.</summary>
+    public HeatMapResult? Heat { get => _heat; set { _heat = value; InvalidateVisual(); } }
+    private HeatMapResult? _heat;
+    // Cool→hot density ramp, pre-frozen (S-001: no per-frame brush allocation). Alpha climbs with density so
+    // faint cells don't bury the map. Index via HeatBucket.
+    private static readonly Brush[] HeatRamp =
+    {
+        Frozen(new SolidColorBrush(Color.FromArgb(0x55, 0x2E, 0x6B, 0xE0))),  // sparse — blue
+        Frozen(new SolidColorBrush(Color.FromArgb(0x66, 0x2E, 0xC8, 0xE0))),  // cyan
+        Frozen(new SolidColorBrush(Color.FromArgb(0x7A, 0x4C, 0xFF, 0x7A))),  // green
+        Frozen(new SolidColorBrush(Color.FromArgb(0x96, 0xF2, 0xD7, 0x4E))),  // yellow
+        Frozen(new SolidColorBrush(Color.FromArgb(0xB4, 0xE8, 0x3A, 0x3A))),  // busiest — red
+    };
+
     public bool ShowOnline { get => _showOnline; set { _showOnline = value; InvalidateVisual(); } }
     private bool _showOnline = true;
     /// <summary>Players not in the last list, at their last known position.</summary>
@@ -387,6 +401,32 @@ public sealed partial class MapView : FrameworkElement
     private (double X, double Y) ToMapUnits(Point p) =>
         (_cx + (p.X - ActualWidth / 2) / Scale, _cy + (p.Y - ActualHeight / 2) / Scale);
 
+    // Phase E: paint the presence density grid as a translucent wash. Each world-cm cell projects to a map-unit
+    // rect; cull anything off the visible window (left/top/right/bottom are the current view bounds in map units).
+    // No per-frame allocation beyond the bounding Rects WPF needs (S-001: brushes come from the frozen ramp).
+    private void DrawHeatMap(DrawingContext dc, double left, double top, double right, double bottom)
+    {
+        if (_heat is not { IsEmpty: false } heat || _projection == null) return;
+        var cell = heat.CellCm;
+        foreach (var c in heat.Cells)
+        {
+            var minX = c.MinX(cell);
+            var minY = c.MinY(cell);
+            var (mx0, my0) = _projection.ToMap(minX, minY);
+            var (mx1, my1) = _projection.ToMap(minX + cell, minY + cell);
+            double mnx = Math.Min(mx0, mx1), mxx = Math.Max(mx0, mx1);
+            double mny = Math.Min(my0, my1), mxy = Math.Max(my0, my1);
+            if (mxx < left || mnx > right || mxy < top || mny > bottom) continue;   // offscreen
+            dc.DrawRectangle(HeatRamp[HeatBucket(heat.Intensity(c))], null, new Rect(ToScreen(mnx, mny), ToScreen(mxx, mxy)));
+        }
+    }
+
+    private static int HeatBucket(double intensity)
+    {
+        var i = (int)(intensity * HeatRamp.Length);   // 0..1 → 0..len
+        return i < 0 ? 0 : i >= HeatRamp.Length ? HeatRamp.Length - 1 : i;
+    }
+
     // ---------------------------------------------------------------- drawing
 
     protected override void OnRender(DrawingContext dc)
@@ -435,6 +475,7 @@ public sealed partial class MapView : FrameworkElement
             if (pushed) dc.Pop();
         }
 
+        DrawHeatMap(dc, left, top, right, bottom);
         DrawGrid(dc);
         DrawFeatures(dc);
         DrawFishing(dc);

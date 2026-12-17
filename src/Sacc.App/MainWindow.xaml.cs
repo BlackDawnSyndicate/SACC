@@ -499,6 +499,7 @@ public partial class MainWindow : Window
         v.ShowPlayers = _vm.MapShowPlayers;
         v.MarkerAgeFade = _vm.MarkerAgeFade;   // dim stale player/friend markers by age (null = off)
         v.HighlightPlayerIds = _vm.SpotlightPlayerIds;   // ring the players inside the selected area (Phase D targeting)
+        v.Heat = _vm.MapHeat;                            // player presence heatmap over the observation log (Phase E)
         v.HistoricMode = _vm.MapHistoricMode;  // time-slider replay: hide live markers, draw the as-of snapshot
         if (_vm.MapHistoricMode)
         {

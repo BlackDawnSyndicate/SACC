@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.104
+
+Added a player presence heatmap to the map. Turn on Heatmap (next to the player layer toggles) to shade where players have actually been, built from SACC's own recorded sightings — denser areas glow hotter. Select a player and it's just their haunts; with none selected it's everyone. Pick how far back it looks: last 24 hours, last 7 days, or all recorded history.
+
 ## 0.8.103
 
 Added a choice of attitude source for the flight HUD (Flight mode settings). The orientation SCUM copies is your camera, not the aircraft — so in third person the horizon stayed level no matter how you banked. Leave "Estimate attitude from motion" off to keep the real camera attitude (exact in first person), or turn it on to estimate pitch, bank and heading from your movement instead, so the horizon works in any view (approximate, but it banks in third person too).

@@ -55,6 +55,7 @@ public sealed partial class MainViewModel
         _feeds.Add(_shareFeed);
 
         InitTimeline();   // the time-slider span tracks the historian from here on
+        InitHeatmap();    // the presence heatmap tracks the historian too
     }
 
     private void PersistObservations(IReadOnlyList<Observation> batch)

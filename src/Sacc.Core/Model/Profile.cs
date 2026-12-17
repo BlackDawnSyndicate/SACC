@@ -148,6 +148,11 @@ public sealed class Settings
     /// fresh-vs-historic cue), on by default. Recent reads stay bright; stale positions fade toward a floor.
     /// Additive — never renames an existing setting (S-018).</summary>
     public bool MapFadeByAge { get; set; } = true;
+    /// <summary>Map tab: draw a player presence heatmap over the observation log — where the selected player (or
+    /// everyone, if none is selected) has been seen, binned by density. Off by default. Additive (S-018).</summary>
+    public bool MapShowHeatmap { get; set; }
+    /// <summary>Heatmap time window in hours; 0 = all recorded history. Additive (S-018).</summary>
+    public int MapHeatmapWindowHours { get; set; }
     /// <summary>Map tab: draw the altitude-based average-temperature heatmap (needs the terrain grid), off by default.</summary>
     public bool MapShowTemperature { get; set; }
     /// <summary>Map tab: the base-map layer stack (tile types + temperature), top-to-bottom, with per-layer
