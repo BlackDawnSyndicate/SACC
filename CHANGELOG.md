@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.108
+
+Fixed a crash on startup introduced in 0.8.107 — the new LOS tab used a style it couldn't reach, so SACC failed to open. The line-of-sight tool now loads normally.
+
 ## 0.8.107
 
 Added a line-of-sight tool (new LOS tab on the map). Turn it on, click the observer's spot and then the target, and SACC traces the ground between them and tells you whether the view is clear or terrain blocks it — drawing the sight line green, turning red past the first ridge that gets in the way, with an X where it's blocked. Set each end's height (eye level by default), and optionally account for Earth's curvature on long shots. It needs a terrain grid loaded, and now reads terrain heights with smooth interpolation between samples instead of snapping to the nearest, so heights and the sight line are sharper.

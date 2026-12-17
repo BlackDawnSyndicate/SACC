@@ -648,11 +648,11 @@
                                                   ToolTip="While on, clicks on the map set the observer, then the target"/>
                                         <TextBlock Text="{Binding LosHint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
                                         <StackPanel Visibility="{Binding LosToolActive, Converter={StaticResource BoolToVisibility}}">
-                                            <DockPanel Style="{StaticResource Field}">
+                                            <DockPanel Margin="0,0,0,2">
                                                 <TextBlock DockPanel.Dock="Left" Width="155" Text="Observer height (m)"/>
                                                 <TextBox Text="{Binding LosObserverHeightM, StringFormat=N1}" AutomationProperties.Name="Observer height in metres"/>
                                             </DockPanel>
-                                            <DockPanel Style="{StaticResource Field}">
+                                            <DockPanel Margin="0,0,0,2">
                                                 <TextBlock DockPanel.Dock="Left" Width="155" Text="Target height (m)"/>
                                                 <TextBox Text="{Binding LosTargetHeightM, StringFormat=N1}" AutomationProperties.Name="Target height in metres"/>
                                             </DockPanel>
