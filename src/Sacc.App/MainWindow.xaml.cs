@@ -451,6 +451,7 @@ public partial class MainWindow : Window
         _vm.FriendDeparted += d => ShowMapNotice(d.Message);   // flash a fading notice when a friend stops sharing
         _vm.ShareAlerted += PlayShareAlert;                    // gentle chime on online/offline/imposter/distress events
         _vm.WatchboxAlerted += OnWatchboxAlerted;              // Phase D: a player crossed a watched area's edge
+        _vm.PatternBreakAlerted += OnPatternBreakAlerted;      // Phase E3: a player broke their pattern of life
         _vm.WaterEditPush += PushWaterEdit;
         _vm.WaterSelectPush += f => MapCanvas.SelectedShape = f;
         _vm.AnnotationEditPush += PushAnnotationEdit;
@@ -908,6 +909,15 @@ public partial class MainWindow : Window
         ShowMapNotice(alert.Message);
         if (_vm.Settings.WatchboxChime)
             _eventAudio.Play(alert.Direction == WatchboxTrigger.Leave ? "offline.wav" : "online.wav");
+    }
+
+    // A pattern-of-life break (Phase E3): a player on at an odd hour or far from home. Routed through the same
+    // surface as watchboxes — an on-map notice and, unless muted, the arrival chime.
+    private void OnPatternBreakAlerted(string message)
+    {
+        ShowMapNotice(message);
+        if (_vm.Settings.WatchboxChime)
+            _eventAudio.Play("online.wav");
     }
 
     protected override void OnClosing(CancelEventArgs e)

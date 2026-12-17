@@ -530,6 +530,33 @@
                                                 </DataTemplate>
                                             </ListBox.ItemTemplate>
                                         </ListBox>
+                                        <Separator Margin="0,10,0,8"/>
+                                        <TextBlock Text="Pattern of life" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
+                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                                   Text="SACC learns each player's usual hours and usual area from its recorded history, then flags a break — on at an hour that's odd for them, or turning up far from home. Breaks surface like a watchbox alert (map notice and chime)."/>
+                                        <CheckBox Content="Flag unusual activity" IsChecked="{Binding FlagPatternBreaks}" Margin="0,0,0,6"
+                                                  ToolTip="Watch for players deviating from their established pattern of life. Off by default because it scans history on each read."/>
+                                        <StackPanel Visibility="{Binding FlagPatternBreaks, Converter={StaticResource BoolToVisibility}}">
+                                            <DockPanel Margin="0,0,0,4">
+                                                <TextBlock DockPanel.Dock="Left" Text="{Binding PatternBreaksLabel}" Style="{StaticResource SectionLabel}" VerticalAlignment="Center"/>
+                                                <Button DockPanel.Dock="Right" Content="Clear" Command="{Binding ClearPatternBreaksCommand}" Padding="10,2" HorizontalAlignment="Right"/>
+                                            </DockPanel>
+                                            <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap"
+                                                       Text="Nothing unusual yet. SACC needs enough recorded history of a player before it can tell when they're off-pattern — keep reading players and anything odd will appear here."
+                                                       Visibility="{Binding HasPatternBreaks, Converter={StaticResource InverseBoolToVisibility}}"/>
+                                            <ItemsControl ItemsSource="{Binding RecentPatternBreaks}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <Border Margin="0,1" Padding="6,4" Background="{DynamicResource PanelBrush}" BorderBrush="{DynamicResource BorderBrush}" BorderThickness="1" CornerRadius="3">
+                                                            <DockPanel>
+                                                                <TextBlock DockPanel.Dock="Right" Text="{Binding TimeText}" Style="{StaticResource Muted}" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                                                <TextBlock Text="{Binding Message}" TextWrapping="Wrap"/>
+                                                            </DockPanel>
+                                                        </Border>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                        </StackPanel>
                                     </StackPanel>
                                 </ScrollViewer>
                             </TabItem>

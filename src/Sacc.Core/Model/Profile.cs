@@ -156,6 +156,10 @@ public sealed class Settings
     /// <summary>Intel tab: run co-location / link analysis over the observation log — which players are most
     /// often seen near each other. Off by default (it scans history on each read). Additive (S-018).</summary>
     public bool ShowAssociations { get; set; }
+    /// <summary>Watchbox tab: flag pattern-of-life breaks — a player seen at an unusual hour or far from their
+    /// usual area, judged against their recorded history. Surfaced through the watchbox alert surface (on-map
+    /// notice + optional chime). Off by default (it scans history on each read). Additive (S-018).</summary>
+    public bool FlagPatternBreaks { get; set; }
     /// <summary>Map tab: draw the altitude-based average-temperature heatmap (needs the terrain grid), off by default.</summary>
     public bool MapShowTemperature { get; set; }
     /// <summary>Map tab: the base-map layer stack (tile types + temperature), top-to-bottom, with per-layer

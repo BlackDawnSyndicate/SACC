@@ -1073,6 +1073,7 @@ public sealed partial class MainViewModel : ObservableObject
         Raise(nameof(MapOnlineTip));
         RecomputeAreaTargeting();   // area occupancy + spotlight follow the players
         EvaluateWatchboxes();       // enter/leave alerts fire off the same refresh
+        EvaluatePatternBreaks();    // pattern-of-life: flag a player on at an odd hour / far from home
         EvaluateEffects();          // BDA: a fresh read can now confirm a teleport landed
         MapChanged?.Invoke();
     }

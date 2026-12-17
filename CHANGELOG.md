@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.106
+
+Added pattern-of-life alerts (Watchbox tab). SACC learns each player's usual hours and usual area from its recorded history, and with "Flag unusual activity" turned on it warns you when one breaks pattern — on at an hour that's odd for them, or turning up far from where they normally are. Breaks surface exactly like a watchbox: a notice flashes on the map, with the same optional chime, and a running list of recent ones sits under your watchboxes. It only speaks up once a player has enough history to judge against, and flags each break once rather than nagging every read.
+
 ## 0.8.105
 
 Added association analysis — a new Links tab (next to Effects) that works out which players keep turning up together. Turn on "Analyse associations" and SACC scores every pair of players it's seen within about 50 metres of each other across its player reads; the more reads they share a spot, the stronger the link. Select a player to see just their known associates, or Show all for the whole web. Each link shows how often they were near each other (e.g. "near in 12 of 15 reads"). Like the heatmap, it's built entirely from SACC's own recorded sightings, so it gets richer the longer you run.
