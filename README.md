@@ -3,6 +3,15 @@
 A desktop console for SCUM server admins. Pick a command, fill in its fields, and SACC types it into the game's chat for you. It also handles player lists, saved locations, item and vehicle favorites, and multi-step macros.
 
 
+## Download and install
+
+Grab the latest build from the [Releases page](https://github.com/BlackDawnSyndicate/SACC/releases/latest). Two downloads are offered:
+
+- **`SACC-<version>-win-x64.zip` — recommended.** The smaller build. It needs the **.NET 8 Desktop Runtime** on your PC — a free, one-time Microsoft install ([download it here](https://dotnet.microsoft.com/download/dotnet/8.0/runtime), pick *.NET Desktop Runtime 8.x · Windows · x64* under "Run desktop apps"). Most PCs already have it; if not, Windows offers a link the first time you run SACC. This is the build to use, and the one to send other admins to — it's a fraction of the size and the runtime is shared with every other .NET app.
+- **`SACC-<version>-win-x64-selfcontained.zip`** — larger, because it bundles the .NET runtime inside, so it runs on a bare Windows x64 with nothing to install. Use it only if you can't install the runtime.
+
+To install either: unzip it anywhere and run **`SACC.exe`** — there's no installer. Your profile and settings live in `%LOCALAPPDATA%\SACC\` (see [Data](#data)), not in the unzipped folder, so to update you just download the new zip and replace the folder. Each zip ships with a matching `.sha256` file if you want to check the download.
+
 ## How it sends commands
 
 SACC sends commands the same way you would by hand. It focuses the SCUM window, presses the open-chat key, pastes (or types) the line, and presses Enter. It never touches the game process or its memory.
