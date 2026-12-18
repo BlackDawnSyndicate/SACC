@@ -660,6 +660,27 @@
                                                       ToolTip="Negligible over a SCUM-sized map; useful only for very long shots"/>
                                             <Button Content="Clear" Command="{Binding ClearLosCommand}" HorizontalAlignment="Left" Padding="10,2"/>
                                         </StackPanel>
+
+                                        <Separator Margin="0,10,0,8"/>
+                                        <TextBlock Text="Viewshed" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"/>
+                                        <TextBlock Style="{StaticResource Muted}" TextWrapping="Wrap" Margin="0,0,0,6"
+                                                   Text="Viewshed: everywhere one observer can see. Turn it on and click a spot — SACC sweeps sightlines all around and shades the visible ground out to the radius. Uses the observer height and curvature above."/>
+                                        <CheckBox Content="Viewshed tool" IsChecked="{Binding ViewshedActive}" Margin="0,0,0,6"
+                                                  ToolTip="While on, a click on the map sets the observer and sweeps what they can see"/>
+                                        <TextBlock Text="{Binding ViewshedHint}" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                                        <StackPanel Visibility="{Binding ViewshedActive, Converter={StaticResource BoolToVisibility}}">
+                                            <DockPanel Margin="0,0,0,2">
+                                                <TextBlock DockPanel.Dock="Left" Width="155" Text="Observer height (m)"/>
+                                                <TextBox Text="{Binding LosObserverHeightM, StringFormat=N1}" AutomationProperties.Name="Viewshed observer height in metres"/>
+                                            </DockPanel>
+                                            <DockPanel Margin="0,0,0,2">
+                                                <TextBlock DockPanel.Dock="Left" Width="155" Text="Radius (m)"/>
+                                                <TextBox Text="{Binding ViewshedRadiusM, StringFormat=N0}" AutomationProperties.Name="Viewshed radius in metres"/>
+                                            </DockPanel>
+                                            <CheckBox Content="Account for Earth's curvature" IsChecked="{Binding LosUseCurvature}" Margin="0,4,0,8"
+                                                      ToolTip="Negligible over a SCUM-sized map; useful only for very long sweeps"/>
+                                            <Button Content="Clear" Command="{Binding ClearViewshedCommand}" HorizontalAlignment="Left" Padding="10,2"/>
+                                        </StackPanel>
                                     </StackPanel>
                                 </ScrollViewer>
                             </TabItem>

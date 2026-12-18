@@ -168,6 +168,9 @@ public sealed class Settings
     /// <summary>Line-of-sight tool: account for Earth's curvature along the sight line. Off by default (negligible
     /// over a SCUM-sized map, but available for long shots). Additive (S-018).</summary>
     public bool LosUseCurvature { get; set; }
+    /// <summary>Viewshed tool: how far the sweep looks, in cm (default 500 m). Reuses the LOS eye/target heights and
+    /// curvature. Additive — the initializer keeps old profiles off 0 so the tool has a sensible radius (S-018).</summary>
+    public double ViewshedRadiusCm { get; set; } = 50_000;
     /// <summary>Map tab: draw the altitude-based average-temperature heatmap (needs the terrain grid), off by default.</summary>
     public bool MapShowTemperature { get; set; }
     /// <summary>Map tab: the base-map layer stack (tile types + temperature), top-to-bottom, with per-layer

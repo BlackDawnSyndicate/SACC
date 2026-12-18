@@ -474,7 +474,8 @@ public sealed partial class MainViewModel
     /// <summary>Remember the clicked spot (snapping to a marker under the cursor) for the context actions.</summary>
     public void MapPointPicked(Vec3 world, MapMarker? marker)
     {
-        if (_losToolActive) LosClick(world);   // Phase F: the LOS tool consumes clicks as observer/target picks
+        if (_losToolActive) LosClick(world);            // Phase F: the LOS tool consumes clicks as observer/target picks
+        else if (_viewshedActive) ViewshedClick(world); // Phase F: the viewshed tool consumes a click as the observer
         if (marker != null && _map != null)
         {
             var w = new MapProjection(_map.Template.Settings).ToWorld(marker.MapX, marker.MapY, marker.Height ?? Settings.MapTeleportZ);

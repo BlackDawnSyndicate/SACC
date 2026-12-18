@@ -31,7 +31,8 @@ public sealed partial class MainViewModel
         set
         {
             if (!Set(ref _losToolActive, value)) return;
-            if (!value) ResetLos();   // disarming clears the points and the overlay
+            if (value) ViewshedActive = false;   // the two click-tools can't both own the map click
+            else ResetLos();                     // disarming clears the points and the overlay
             Raise(nameof(LosHint));
         }
     }

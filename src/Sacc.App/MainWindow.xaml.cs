@@ -502,6 +502,7 @@ public partial class MainWindow : Window
         v.HighlightPlayerIds = _vm.SpotlightPlayerIds;   // ring the players inside the selected area (Phase D targeting)
         v.Heat = _vm.MapHeat;                            // player presence heatmap over the observation log (Phase E)
         v.Los = _vm.MapLos;                              // line-of-sight overlay (Phase F)
+        v.Viewshed = _vm.MapViewshed;                    // viewshed sweep overlay (Phase F)
         v.HistoricMode = _vm.MapHistoricMode;  // time-slider replay: hide live markers, draw the as-of snapshot
         if (_vm.MapHistoricMode)
         {

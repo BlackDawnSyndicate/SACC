@@ -241,6 +241,8 @@ public sealed partial class MainViewModel
             _terrainIsBundled = false;
             Raise(nameof(GmTerrainLabel));
             Raise(nameof(TerrainGridStatus));
+            Raise(nameof(HasTerrain));   // the LOS / viewshed tools gate on this
+            ComputeLos(); ComputeViewshed();   // a NoTerrain result can now resolve
             UpdateGmSpot();
             Status = $"Loaded terrain grid: {grid.Width}×{grid.Height}, {grid.FilledCells:N0} cells with ground.";
         }
@@ -267,6 +269,8 @@ public sealed partial class MainViewModel
         _terrainTried = false; // re-resolve on next use: picks up the bundled grid if there is one
         Raise(nameof(GmTerrainLabel));
         Raise(nameof(TerrainGridStatus));
+        Raise(nameof(HasTerrain));   // the LOS / viewshed tools gate on this
+        ComputeLos(); ComputeViewshed();   // results fall back to NoTerrain / empty
         UpdateGmSpot();
     });
 

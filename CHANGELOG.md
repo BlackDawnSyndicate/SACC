@@ -4,6 +4,10 @@ Player-facing history of SACC — the SCUM Admin Command Console. Newest first.
 
 Versions up to 0.4.41 are reconstructed from each release's own notes. The 0.4.42–0.7.3 run was recorded as one batch, so a few middle versions are grouped as closely as the record allows.
 
+## 0.8.109
+
+Added a viewshed to the LOS tab — shade everywhere a single observer can see. Turn on the viewshed tool, click a spot, and SACC sweeps sightlines all around and tints the ground that's in view out to a radius you set, leaving the ground behind ridges and hills in shadow. It uses the same observer height and curvature setting as the line-of-sight tool, and needs a terrain grid loaded.
+
 ## 0.8.108
 
 Fixed a crash on startup introduced in 0.8.107 — the new LOS tab used a style it couldn't reach, so SACC failed to open. The line-of-sight tool now loads normally.

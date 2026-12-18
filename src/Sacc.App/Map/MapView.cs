@@ -136,6 +136,12 @@ public sealed partial class MapView : FrameworkElement
     private static readonly Pen LosBlockedPen = Frozen(new Pen(new SolidColorBrush(Color.FromArgb(0xE6, 0xE8, 0x3A, 0x3A)), 2.2));
     private static readonly Brush LosEndFill = Frozen(new SolidColorBrush(Color.FromRgb(0xFF, 0xD7, 0x3B)));
 
+    /// <summary>Viewshed overlay (Phase F): the area an observer can see, shaded as a fan of wedges from the observer
+    /// out to the swept radius. Null = the viewshed tool is off or there's nothing to show.</summary>
+    public ViewshedResult? Viewshed { get => _viewshed; set { _viewshed = value; InvalidateVisual(); } }
+    private ViewshedResult? _viewshed;
+    private static readonly Brush ViewshedFill = Frozen(new SolidColorBrush(Color.FromArgb(0x4A, 0x6F, 0xD9, 0x8A)));
+
     public bool ShowOnline { get => _showOnline; set { _showOnline = value; InvalidateVisual(); } }
     private bool _showOnline = true;
     /// <summary>Players not in the last list, at their last known position.</summary>
@@ -472,6 +478,42 @@ public sealed partial class MapView : FrameworkElement
         dc.DrawEllipse(LosEndFill, MarkerOutline, t, 4, 4);
     }
 
+    // Phase F: shade the viewshed as a fan of wedges from the observer. Each ray owns an angular slice (half the gap
+    // on each side); its visible spans become filled quads out along that slice. One geometry, one frozen fill, no
+    // per-render resource allocation (S-001) — geometry per frame matches the water/patrol polygons. Projected through
+    // the same world→map→screen chain as every other overlay, so it tracks pan and zoom.
+    private void DrawViewshed(DrawingContext dc)
+    {
+        if (_viewshed is not { IsEmpty: false } vs || _projection == null || vs.RayCount <= 0) return;
+        var half = Math.PI / vs.RayCount;
+
+        var geo = new StreamGeometry();
+        using (var ctx = geo.Open())
+        {
+            foreach (var ray in vs.Rays)
+            {
+                if (ray.Spans.Count == 0) continue;
+                double cosLo = Math.Cos(ray.Bearing - half), sinLo = Math.Sin(ray.Bearing - half);
+                double cosHi = Math.Cos(ray.Bearing + half), sinHi = Math.Sin(ray.Bearing + half);
+                foreach (var s in ray.Spans)
+                {
+                    ctx.BeginFigure(WedgePoint(vs.ObserverX, vs.ObserverY, cosLo, sinLo, s.FromCm), true, true);
+                    ctx.LineTo(WedgePoint(vs.ObserverX, vs.ObserverY, cosLo, sinLo, s.ToCm), false, false);
+                    ctx.LineTo(WedgePoint(vs.ObserverX, vs.ObserverY, cosHi, sinHi, s.ToCm), false, false);
+                    ctx.LineTo(WedgePoint(vs.ObserverX, vs.ObserverY, cosHi, sinHi, s.FromCm), false, false);
+                }
+            }
+        }
+        geo.Freeze();
+        dc.DrawGeometry(ViewshedFill, null, geo);
+    }
+
+    private Point WedgePoint(double ox, double oy, double cos, double sin, double distCm)
+    {
+        var (mx, my) = _projection!.ToMap(ox + cos * distCm, oy + sin * distCm);
+        return ToScreen(mx, my);
+    }
+
     // ---------------------------------------------------------------- drawing
 
     protected override void OnRender(DrawingContext dc)
@@ -521,6 +563,7 @@ public sealed partial class MapView : FrameworkElement
         }
 
         DrawHeatMap(dc, left, top, right, bottom);
+        DrawViewshed(dc);
         DrawGrid(dc);
         DrawFeatures(dc);
         DrawFishing(dc);
